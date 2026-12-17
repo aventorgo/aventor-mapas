@@ -1,0 +1,5 @@
+[
+ {"id": "base", "name": "Estilos e letras do mapa", "files": [{"name": "base.zip", "asset": "base.zip"}]},
+ {"id": "iberia", "name": "Portugal e Espanha", "countries": ["pt", "es"], "bbox": [-31.5, 27.4, 4.6, 44.2],
+  "files": [{"name": "rota.tar", "asset": "iberia-rota.tar"}, {"name": "mapa.pmtiles", "asset": "iberia-mapa.pmtiles"}, {"name": "busca.sqlite", "asset": "iberia-busca.sqlite"}]}
+]

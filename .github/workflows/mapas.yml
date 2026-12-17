@@ -1,0 +1,68 @@
+# AVENTOR – prepara os mapas offline grátis (OpenStreetMap via Geofabrik) e publica-os numa "release" deste repositório.
+# Correr à mão: Actions → Mapas offline → Run workflow. Também corre sozinho no dia 1 de cada mês (dados novos).
+name: Mapas offline
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '0 2 1 * *'
+permissions:
+  contents: write
+jobs:
+  iberia:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      - uses: actions/checkout@v4
+      - name: Libertar espaço no disco
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          docker image prune -af || true
+          df -h /
+      - name: Ferramentas
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq osmium-tool
+          pip install --quiet osmium
+          curl -sSfL -o planetiler.jar https://github.com/onthegomap/planetiler/releases/latest/download/planetiler.jar
+      - name: Dados OpenStreetMap (Portugal + Espanha)
+        run: |
+          mkdir -p dados saida
+          curl -sSfL -o dados/pt.osm.pbf https://download.geofabrik.de/europe/portugal-latest.osm.pbf
+          curl -sSfL -o dados/es.osm.pbf https://download.geofabrik.de/europe/spain-latest.osm.pbf
+          curl -sSfL -o dados/gi.osm.pbf https://download.geofabrik.de/europe/gibraltar-latest.osm.pbf || true
+          curl -sSfL -o dados/ad.osm.pbf https://download.geofabrik.de/europe/andorra-latest.osm.pbf || true
+          osmium merge dados/*.osm.pbf -o dados/iberia.osm.pbf --overwrite
+          rm dados/pt.osm.pbf dados/es.osm.pbf dados/gi.osm.pbf dados/ad.osm.pbf 2>/dev/null || true
+          ls -la dados
+      - name: Busca e pontos (busca.sqlite)
+        run: python3 scripts/busca.py dados/iberia.osm.pbf saida/iberia-busca.sqlite pt,es,ad,gi
+      - name: Rota de camião (Valhalla 3.6.3, igual ao motor do app)
+        run: |
+          docker run --rm -v "$PWD/dados:/data" ghcr.io/valhalla/valhalla:3.6.3 bash -c '
+            set -e; cd /data
+            valhalla_build_config --mjolnir-tile-dir /data/rota --mjolnir-tile-extract /data/rota.tar --mjolnir-admin /data/admin.sqlite --mjolnir-timezone /data/tz.sqlite --mjolnir-concurrency 4 > valhalla.json
+            valhalla_build_admins -c valhalla.json iberia.osm.pbf
+            valhalla_build_timezones > tz.sqlite || true
+            valhalla_build_tiles -c valhalla.json iberia.osm.pbf
+            valhalla_build_extract -c valhalla.json -v --overwrite
+            rm -rf /data/rota'
+          sudo mv dados/rota.tar saida/iberia-rota.tar
+          ls -la saida
+      - name: Mapa (PMTiles, esquema OpenMapTiles)
+        run: |
+          java -Xmx10g -jar planetiler.jar --osm-path=dados/iberia.osm.pbf --download --output=saida/iberia-mapa.pmtiles --maxzoom=14 --nodemap-type=sparsearray --storage=mmap --force
+          rm -rf data/sources data/tmp
+      - name: Estilos e letras (base.zip)
+        run: python3 scripts/base.py saida/base.zip
+      - name: Partir ficheiros maiores que 1,9 GB (limite das releases)
+        run: |
+          cd saida
+          for f in *; do s=$(stat -c %s "$f"); if [ "$s" -gt 1900000000 ]; then split -b 1900000000 -d -a 1 "$f" "$f.part"; rm "$f"; fi; done
+          ls -la
+      - name: Lista para o app (manifest.json)
+        run: python3 scripts/manifest.py "$GITHUB_REPOSITORY" mapas saida pacotes.json
+      - name: Publicar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release view mapas >/dev/null 2>&1 || gh release create mapas --title "Mapas offline AVENTOR" --notes "Dados © colaboradores do OpenStreetMap (ODbL). Gerado automaticamente."
+          gh release upload mapas saida/* --clobber
