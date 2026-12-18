@@ -29,7 +29,7 @@ on:
   workflow_dispatch:
     inputs:
       paises:
-        description: 'Países a refazer (ex.: pt,es). Vazio = todos'
+        description: 'Países a refazer (ex.: pt,es). Vazio = todos. lista = só a lista do app'
         required: false
         default: ''
   schedule:
@@ -38,6 +38,7 @@ permissions:
   contents: write
 jobs:
   dados:
+    if: ${{{{ github.event.inputs.paises != 'lista' }}}}   # paises=lista: só refaz a lista do app (rápido)
     runs-on: ubuntu-latest
     timeout-minutes: 300
     steps:
