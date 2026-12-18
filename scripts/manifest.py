@@ -29,6 +29,18 @@ for p in json.load(open(packs)):
     date = max(A[f['url'].rsplit('/', 1)[1]]['updated_at'][:10] for f in files)
     q = {'id': i, 'name': p['name'], 'countries': p['countries'], 'nb': p['nb'], 'date': date, 'bbox': info['bbox'], 'area': rnd(info['area']), 'crossings': info['crossings'], 'files': files}
     res['packs'].append(q)
+# pacote antigo Portugal + Espanha: fica na lista até os pacotes 'pt' e 'es' existirem (quem já o tem continua a usá-lo)
+ids = {p['id'] for p in res['packs']}
+if not {'pt', 'es'} <= ids and 'iberia-mapa.pmtiles' in A:
+    fl = []
+    for nm in ('rota.tar', 'mapa.pmtiles', 'busca.sqlite'):
+        an = 'iberia-' + nm
+        if an in A: fl.append({'name': nm, 'url': A[an]['browser_download_url'], 'size': A[an]['size']}); continue
+        parts = sorted((x for x in A if re.match(re.escape(an) + r'\.part\d+$', x)), key=lambda x: int(x.rsplit('part', 1)[1]))
+        for k, x in enumerate(parts): fl.append({'name': nm + '.part' + str(k), 'url': A[x]['browser_download_url'], 'size': A[x]['size']})
+    if len({f['name'].split('.part')[0] for f in fl}) == 3:
+        res['packs'].append({'id': 'iberia', 'name': 'Portugal e Espanha', 'countries': ['pt', 'es'], 'bbox': [-31.5, 27.4, 4.6, 44.2],
+                             'date': max(A[f['url'].rsplit('/', 1)[1]]['updated_at'][:10] for f in fl), 'files': fl})
 if os.path.exists('app.json'): res['app'] = json.load(open('app.json'))   # aviso de nova versão do app (offline.js)
 json.dump(res, open(out, 'w'), ensure_ascii=False, separators=(',', ':'))
 print('pacotes:', [p['id'] for p in res['packs']])
