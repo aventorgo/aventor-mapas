@@ -140,14 +140,19 @@ jobs:
           osmium tags-filter dados/mais.osm.pbf w/highway=motorway,trunk,primary -o dados/estradas.osm.pbf --overwrite
           python3 scripts/fronteiras.py dados/estradas.osm.pbf dados/pais.geojson dados/vizinhos.geojson saida/$I-info.json
           rm dados/estradas.osm.pbf
+          # limites de peso franceses (maxweightrating) que o Valhalla não lê → maxweight / hgv=destination (scripts/pesos_camiao.py)
+          osmium tags-filter -R dados/mais.osm.pbf w/maxweightrating w/maxweightrating:hgv -o dados/peso-sel.osm.pbf --overwrite
+          python3 scripts/pesos_camiao.py dados/peso-sel.osm.pbf dados/peso.osc
+          osmium apply-changes dados/mais.osm.pbf dados/peso.osc -o dados/rota.osm.pbf --overwrite
+          rm -f dados/peso-sel.osm.pbf dados/peso.osc
           docker run --rm -v "$PWD/dados:/data" ghcr.io/valhalla/valhalla:3.6.3 bash -c '
             set -e; cd /data
             valhalla_build_config --mjolnir-tile-dir /data/rota --mjolnir-tile-extract /data/rota.tar --mjolnir-admin /data/admin.sqlite --mjolnir-timezone /data/tz.sqlite --mjolnir-concurrency 4 > valhalla.json
             valhalla_build_admins -c valhalla.json mais.osm.pbf
             valhalla_build_timezones > tz.sqlite || true
-            valhalla_build_tiles -c valhalla.json mais.osm.pbf
+            valhalla_build_tiles -c valhalla.json rota.osm.pbf
             valhalla_build_extract -c valhalla.json -v --overwrite
-            rm -rf /data/rota'
+            rm -rf /data/rota /data/rota.osm.pbf'
           sudo mv dados/rota.tar saida/$I-rota.tar
       - name: Mapa (PMTiles, só o país + 20 km) e busca (só o país)
         if: steps.q.outputs.sim && matrix.parte == 'mapa'
