@@ -14,55 +14,77 @@ on:
 permissions:
   contents: write
 jobs:
-  dados:
+  fonte:
     if: ${{ github.event.inputs.paises != 'lista' }}   # paises=lista: só refaz a lista do app (rápido)
     runs-on: ubuntu-latest
     timeout-minutes: 300
+    continue-on-error: true   # microestado sem extrato próprio: o país fica sem ele (preparar.py avisa)
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        f: [{"n": "portugal", "s": "europe/portugal"}, {"n": "spain", "s": "europe/spain"}, {"n": "andorra", "s": "europe/andorra"}, {"n": "france", "s": "europe/france"}, {"n": "monaco", "s": "europe/monaco"}, {"n": "italy", "s": "europe/italy"}, {"n": "germany", "s": "europe/germany"}, {"n": "belgium", "s": "europe/belgium"}, {"n": "netherlands", "s": "europe/netherlands"}, {"n": "luxembourg", "s": "europe/luxembourg"}, {"n": "switzerland", "s": "europe/switzerland"}, {"n": "liechtenstein", "s": "europe/liechtenstein"}, {"n": "austria", "s": "europe/austria"}, {"n": "united-kingdom", "s": "europe/united-kingdom"}, {"n": "ireland-and-northern-ireland", "s": "europe/ireland-and-northern-ireland"}, {"n": "denmark", "s": "europe/denmark"}, {"n": "poland", "s": "europe/poland"}, {"n": "czech-republic", "s": "europe/czech-republic"}]
     steps:
+      - name: Baixar ${{ matrix.f.s }} (Geofabrik)
+        run: |
+          sudo mkdir -p /mnt/fontes && sudo chown -R $USER /mnt/fontes
+          sudo apt-get install -y -qq aria2 >/dev/null 2>&1 || true
+          U=https://download.geofabrik.de/${{ matrix.f.s }}
+          N=${{ matrix.f.n }}
+          if command -v aria2c >/dev/null; then aria2c -q -x 4 -s 4 -k 50M --max-tries=10 --retry-wait=30 -d /mnt/fontes -o $N.osm.pbf $U-latest.osm.pbf; else curl -sSfL --retry 10 -o /mnt/fontes/$N.osm.pbf $U-latest.osm.pbf; fi
+          curl -sSfL --retry 10 -o /mnt/fontes/$N.poly $U.poly
+          ls -la /mnt/fontes
+      - uses: actions/upload-artifact@v4
+        with: { name: 'fonte-${{ matrix.f.n }}', path: /mnt/fontes, compression-level: 0, retention-days: 2 }
+
+  dados:
+    needs: fonte
+    if: ${{ !cancelled() && github.event.inputs.paises != 'lista' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        id: ["pt", "es", "fr", "it", "de", "be", "nl", "lu", "ch", "at", "gb", "ie", "dk", "pl", "cz"]
+    steps:
+      - name: Este país?
+        id: q
+        run: |
+          P="${{ github.event.inputs.paises }}"
+          if [ -z "$P" ] || echo ",$P," | grep -q ",${{ matrix.id }},"; then echo "sim=1" >> $GITHUB_OUTPUT; fi
       - uses: actions/checkout@v4
+        if: steps.q.outputs.sim
       - name: Libertar espaço no disco
+        if: steps.q.outputs.sim
         run: |
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost
           docker image prune -af || true
           sudo mkdir -p /mnt/saida /mnt/fontes && sudo chown -R $USER /mnt/saida /mnt/fontes
           df -h / /mnt
       - name: Ferramentas
+        if: steps.q.outputs.sim
         run: sudo apt-get update -qq && sudo apt-get install -y -qq osmium-tool && pip install --quiet shapely
-      - name: Baixar países e cortar 20 km dos vizinhos
-        run: python3 scripts/preparar.py pacotes.json /mnt/fontes /mnt/saida && rm -rf /mnt/fontes && du -sh /mnt/saida/*
+      - name: Que extratos (o do país e os dos vizinhos)
+        if: steps.q.outputs.sim
+        id: f
+        run: |
+          L=$(python3 scripts/preparar.py --fontes pacotes.json ${{ matrix.id }} | tr ' ' ',')
+          case "$L" in *,*) ;; *) L="$L,$L";; esac   # chaves com um só nome não se expandem
+          echo "lista=$L" >> $GITHUB_OUTPUT; echo "$L"
+      - uses: actions/download-artifact@v4   # do trabalho "fonte" desta mesma execução (rápido, dentro do GitHub)
+        if: steps.q.outputs.sim
+        with: { pattern: 'fonte-{${{ steps.f.outputs.lista }}}', path: /mnt/fontes, merge-multiple: true }
+      - name: Cortar 20 km dos vizinhos
+        if: steps.q.outputs.sim
+        run: python3 scripts/preparar.py pacotes.json /mnt/fontes /mnt/saida ${{ matrix.id }} && rm -rf /mnt/fontes && du -sh /mnt/saida/*
       - uses: actions/upload-artifact@v4
-        with: { name: dados-pt, path: /mnt/saida/pt, compression-level: 0, retention-days: 3 }
-      - uses: actions/upload-artifact@v4
-        with: { name: dados-es, path: /mnt/saida/es, compression-level: 0, retention-days: 3 }
-      - uses: actions/upload-artifact@v4
-        with: { name: dados-fr, path: /mnt/saida/fr, compression-level: 0, retention-days: 3 }
-      - uses: actions/upload-artifact@v4
-        with: { name: dados-it, path: /mnt/saida/it, compression-level: 0, retention-days: 3 }
-      - uses: actions/upload-artifact@v4
-        with: { name: dados-de, path: /mnt/saida/de, compression-level: 0, retention-days: 3 }
-      - uses: actions/upload-artifact@v4
-        with: { name: dados-be, path: /mnt/saida/be, compression-level: 0, retention-days: 3 }
-      - uses: actions/upload-artifact@v4
-        with: { name: dados-nl, path: /mnt/saida/nl, compression-level: 0, retention-days: 3 }
-      - uses: actions/upload-artifact@v4
-        with: { name: dados-lu, path: /mnt/saida/lu, compression-level: 0, retention-days: 3 }
-      - uses: actions/upload-artifact@v4
-        with: { name: dados-ch, path: /mnt/saida/ch, compression-level: 0, retention-days: 3 }
-      - uses: actions/upload-artifact@v4
-        with: { name: dados-at, path: /mnt/saida/at, compression-level: 0, retention-days: 3 }
-      - uses: actions/upload-artifact@v4
-        with: { name: dados-gb, path: /mnt/saida/gb, compression-level: 0, retention-days: 3 }
-      - uses: actions/upload-artifact@v4
-        with: { name: dados-ie, path: /mnt/saida/ie, compression-level: 0, retention-days: 3 }
-      - uses: actions/upload-artifact@v4
-        with: { name: dados-dk, path: /mnt/saida/dk, compression-level: 0, retention-days: 3 }
-      - uses: actions/upload-artifact@v4
-        with: { name: dados-pl, path: /mnt/saida/pl, compression-level: 0, retention-days: 3 }
-      - uses: actions/upload-artifact@v4
-        with: { name: dados-cz, path: /mnt/saida/cz, compression-level: 0, retention-days: 3 }
+        if: steps.q.outputs.sim
+        with: { name: 'dados-${{ matrix.id }}', path: '/mnt/saida/${{ matrix.id }}', compression-level: 0, retention-days: 3 }
 
   pais:
     needs: dados
+    if: ${{ !cancelled() && github.event.inputs.paises != 'lista' }}
     runs-on: ubuntu-latest
     timeout-minutes: 350
     strategy:

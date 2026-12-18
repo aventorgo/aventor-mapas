@@ -1,10 +1,15 @@
 #!/usr/bin/env python3
 """Gera .github/workflows/mapas.yml a partir de pacotes.json (um passo de upload por país: o GitHub não deixa repetir passos em ciclo)."""
 import json
-ids = [p['id'] for p in json.load(open('pacotes.json')) if p['id'] != 'base']
-up = ''.join(f'''      - uses: actions/upload-artifact@v4
-        with: {{ name: dados-{i}, path: /mnt/saida/{i}, compression-level: 0, retention-days: 3 }}
-''' for i in ids)
+PK = [p for p in json.load(open('pacotes.json')) if p['id'] != 'base']
+ids = [p['id'] for p in PK]
+# cada extrato Geofabrik é baixado num trabalho próprio, todos ao mesmo tempo (18/12: num só trabalho, um a seguir ao outro,
+# a Geofabrik dava ~1 MB/s e 15 países passavam das 5 h do limite; a França sozinha levou 95 min)
+srcs = []
+for p in PK:
+    for x in p['src']:
+        if x not in srcs: srcs.append(x)
+fonte = [{'n': x.split('/')[-1], 's': x} for x in srcs]
 FREE = '''      - name: Libertar espaço no disco
         run: |
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost
@@ -21,6 +26,7 @@ SPLIT = '''      - name: Partir ficheiros maiores que 1,9 GB e publicar
           ls -la
           cd .. && python3 scripts/publicar.py saida
 '''
+FREEQ = FREE.replace('      - name: Libertar espaço no disco\n', '      - name: Libertar espaço no disco\n        if: steps.q.outputs.sim\n')
 y = f'''# AVENTOR – prepara os mapas offline grátis (OpenStreetMap via Geofabrik), UM PACOTE POR PAÍS, e publica-os na release "mapas".
 # Gerado por scripts/gerar_workflow.py a partir de pacotes.json (não editar à mão).
 # Correr: Actions → Mapas offline → Run workflow. Também corre sozinho no dia 1 de cada mês (dados novos).
@@ -37,19 +43,70 @@ on:
 permissions:
   contents: write
 jobs:
-  dados:
+  fonte:
     if: ${{{{ github.event.inputs.paises != 'lista' }}}}   # paises=lista: só refaz a lista do app (rápido)
     runs-on: ubuntu-latest
     timeout-minutes: 300
+    continue-on-error: true   # microestado sem extrato próprio: o país fica sem ele (preparar.py avisa)
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        f: {json.dumps(fonte)}
     steps:
+      - name: Baixar ${{{{ matrix.f.s }}}} (Geofabrik)
+        run: |
+          sudo mkdir -p /mnt/fontes && sudo chown -R $USER /mnt/fontes
+          sudo apt-get install -y -qq aria2 >/dev/null 2>&1 || true
+          U=https://download.geofabrik.de/${{{{ matrix.f.s }}}}
+          N=${{{{ matrix.f.n }}}}
+          if command -v aria2c >/dev/null; then aria2c -q -x 4 -s 4 -k 50M --max-tries=10 --retry-wait=30 -d /mnt/fontes -o $N.osm.pbf $U-latest.osm.pbf; else curl -sSfL --retry 10 -o /mnt/fontes/$N.osm.pbf $U-latest.osm.pbf; fi
+          curl -sSfL --retry 10 -o /mnt/fontes/$N.poly $U.poly
+          ls -la /mnt/fontes
+      - uses: actions/upload-artifact@v4
+        with: {{ name: 'fonte-${{{{ matrix.f.n }}}}', path: /mnt/fontes, compression-level: 0, retention-days: 2 }}
+
+  dados:
+    needs: fonte
+    if: ${{{{ !cancelled() && github.event.inputs.paises != 'lista' }}}}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        id: {json.dumps(ids)}
+    steps:
+      - name: Este país?
+        id: q
+        run: |
+          P="${{{{ github.event.inputs.paises }}}}"
+          if [ -z "$P" ] || echo ",$P," | grep -q ",${{{{ matrix.id }}}},"; then echo "sim=1" >> $GITHUB_OUTPUT; fi
       - uses: actions/checkout@v4
-{FREE}      - name: Ferramentas
+        if: steps.q.outputs.sim
+{FREEQ}      - name: Ferramentas
+        if: steps.q.outputs.sim
         run: sudo apt-get update -qq && sudo apt-get install -y -qq osmium-tool && pip install --quiet shapely
-      - name: Baixar países e cortar 20 km dos vizinhos
-        run: python3 scripts/preparar.py pacotes.json /mnt/fontes /mnt/saida && rm -rf /mnt/fontes && du -sh /mnt/saida/*
-{up}
+      - name: Que extratos (o do país e os dos vizinhos)
+        if: steps.q.outputs.sim
+        id: f
+        run: |
+          L=$(python3 scripts/preparar.py --fontes pacotes.json ${{{{ matrix.id }}}} | tr ' ' ',')
+          case "$L" in *,*) ;; *) L="$L,$L";; esac   # chaves com um só nome não se expandem
+          echo "lista=$L" >> $GITHUB_OUTPUT; echo "$L"
+      - uses: actions/download-artifact@v4   # do trabalho "fonte" desta mesma execução (rápido, dentro do GitHub)
+        if: steps.q.outputs.sim
+        with: {{ pattern: 'fonte-{{${{{{ steps.f.outputs.lista }}}}}}', path: /mnt/fontes, merge-multiple: true }}
+      - name: Cortar 20 km dos vizinhos
+        if: steps.q.outputs.sim
+        run: python3 scripts/preparar.py pacotes.json /mnt/fontes /mnt/saida ${{{{ matrix.id }}}} && rm -rf /mnt/fontes && du -sh /mnt/saida/*
+      - uses: actions/upload-artifact@v4
+        if: steps.q.outputs.sim
+        with: {{ name: 'dados-${{{{ matrix.id }}}}', path: '/mnt/saida/${{{{ matrix.id }}}}', compression-level: 0, retention-days: 3 }}
+
   pais:
     needs: dados
+    if: ${{{{ !cancelled() && github.event.inputs.paises != 'lista' }}}}
     runs-on: ubuntu-latest
     timeout-minutes: 350
     strategy:

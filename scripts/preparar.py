@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """AVENTOR – prepara os dados de cada país (um pacote por país, utilizador 18/12: "separe os mapas por países").
-Uso: preparar.py <pacotes.json> <pasta fontes> <pasta saida>
+Uso: preparar.py <pacotes.json> <pasta fontes> <pasta saida> [id]   (com id: só esse país; os vizinhos só dão a faixa de 20 km)
+     preparar.py --fontes <pacotes.json> <id>   escreve os extratos de que o país precisa (o dele + os dos vizinhos)
 Para cada país grava <saida>/<id>/:
   mais.osm.pbf   o país + 20 km dos vizinhos (a rota de camião continua até lá dentro: é aí que o app junta duas rotas na fronteira)
   pais.geojson / pais.poly   contorno do país (Geofabrik) = o que o mapa e a busca mostram
@@ -9,7 +10,16 @@ import json, os, subprocess, sys
 from shapely.geometry import Polygon, MultiPolygon, mapping
 from shapely.ops import unary_union
 
+if sys.argv[1] == '--fontes':
+    pk = {p['id']: p for p in json.load(open(sys.argv[2])) if p['id'] != 'base'}
+    me = pk[sys.argv[3]]; seen = []
+    for q in [me] + [pk[n] for n in me['nb'] if n in pk]:
+        for s in q['src']:
+            n = s.split('/')[-1]
+            if n not in seen: seen.append(n)
+    print(' '.join(seen)); sys.exit(0)
 PACKS, SRC, OUT = sys.argv[1:4]
+ONLY = sys.argv[4] if len(sys.argv) > 4 else None
 BUF = 0.2   # graus (~15–22 km)
 GF = 'https://download.geofabrik.de/'
 
@@ -46,6 +56,9 @@ def write_poly(g, path, name):
 
 packs = [p for p in json.load(open(PACKS)) if p['id'] != 'base']
 byid = {p['id']: p for p in packs}
+if ONLY:   # só este país + os vizinhos (estes só para a faixa de 20 km e os contornos)
+    need = {ONLY} | set(n for n in byid[ONLY]['nb'] if n in byid)
+    packs = [p for p in packs if p['id'] in need]
 os.makedirs(SRC, exist_ok=True)
 for p in packs:
     ok = []
@@ -56,13 +69,17 @@ for p in packs:
             if not os.path.exists(f'{SRC}/{n}.poly'): run('curl', '-sSfL', '--retry', '5', '-o', f'{SRC}/{n}.poly', GF + s + '.poly')
             ok.append(s)
         except subprocess.CalledProcessError:
-            if k == 0: raise   # o país principal tem de existir
+            if k == 0 and (not ONLY or p['id'] == ONLY): raise   # o país principal tem de existir
+            if k == 0: print('AVISO: vizinho', p['id'], 'sem extrato - fica sem faixa desse lado', flush=True)
             print('AVISO: sem extrato Geofabrik para', s, '- fica de fora', flush=True)   # ex.: microestados sem extrato próprio
             for x in (f'{SRC}/{n}.osm.pbf', f'{SRC}/{n}.poly'):
                 if os.path.exists(x): os.remove(x)
     p['src'] = ok
+packs = [p for p in packs if p['src']]
 area = {p['id']: unary_union([read_poly(f"{SRC}/{s.split('/')[-1]}.poly") for s in p['src']]) for p in packs}
+byid = {p['id']: p for p in packs}
 for p in packs:
+    if ONLY and p['id'] != ONLY: continue
     i = p['id']; d = f'{OUT}/{i}'; os.makedirs(d, exist_ok=True)
     g = area[i]
     write_poly(g, f'{d}/pais.poly', i)
