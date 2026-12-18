@@ -1,18 +1,246 @@
 [
- {"id": "base", "name": "Estilos e letras do mapa", "files": [{"name": "base.zip", "asset": "base.zip"}]},
- {"id": "pt", "name": "Portugal", "countries": ["pt"], "src": ["europe/portugal"], "nb": ["es"]},
- {"id": "es", "name": "Espanha", "countries": ["es", "ad", "gi"], "src": ["europe/spain", "europe/andorra", "europe/gibraltar"], "nb": ["pt", "fr"]},
- {"id": "fr", "name": "França", "countries": ["fr", "mc"], "src": ["europe/france", "europe/monaco"], "nb": ["es", "be", "lu", "de", "ch", "it"]},
- {"id": "it", "name": "Itália", "countries": ["it", "sm", "va"], "src": ["europe/italy"], "nb": ["fr", "ch", "at"]},
- {"id": "de", "name": "Alemanha", "countries": ["de"], "src": ["europe/germany"], "nb": ["dk", "nl", "be", "lu", "fr", "ch", "at", "cz", "pl"]},
- {"id": "be", "name": "Bélgica", "countries": ["be"], "src": ["europe/belgium"], "nb": ["nl", "de", "lu", "fr"]},
- {"id": "nl", "name": "Países Baixos", "countries": ["nl"], "src": ["europe/netherlands"], "nb": ["be", "de"]},
- {"id": "lu", "name": "Luxemburgo", "countries": ["lu"], "src": ["europe/luxembourg"], "nb": ["be", "de", "fr"]},
- {"id": "ch", "name": "Suíça", "countries": ["ch", "li"], "src": ["europe/switzerland", "europe/liechtenstein"], "nb": ["fr", "de", "at", "it"]},
- {"id": "at", "name": "Áustria", "countries": ["at"], "src": ["europe/austria"], "nb": ["de", "cz", "ch", "it"]},
- {"id": "gb", "name": "Reino Unido", "countries": ["gb"], "src": ["europe/united-kingdom"], "nb": ["ie"]},
- {"id": "ie", "name": "Irlanda", "countries": ["ie"], "src": ["europe/ireland-and-northern-ireland"], "nb": ["gb"]},
- {"id": "dk", "name": "Dinamarca", "countries": ["dk"], "src": ["europe/denmark"], "nb": ["de"]},
- {"id": "pl", "name": "Polónia", "countries": ["pl"], "src": ["europe/poland"], "nb": ["de", "cz"]},
- {"id": "cz", "name": "Chéquia", "countries": ["cz"], "src": ["europe/czech-republic"], "nb": ["de", "pl", "at"]}
+ {
+  "id": "base",
+  "name": "Estilos e letras do mapa",
+  "files": [
+   {
+    "name": "base.zip",
+    "asset": "base.zip"
+   }
+  ]
+ },
+ {
+  "id": "pt",
+  "name": "Portugal",
+  "countries": [
+   "pt"
+  ],
+  "src": [
+   "europe/portugal"
+  ],
+  "nb": [
+   "es"
+  ]
+ },
+ {
+  "id": "es",
+  "name": "Espanha",
+  "countries": [
+   "es",
+   "ad"
+  ],
+  "src": [
+   "europe/spain",
+   "europe/andorra"
+  ],
+  "nb": [
+   "pt",
+   "fr"
+  ]
+ },
+ {
+  "id": "fr",
+  "name": "França",
+  "countries": [
+   "fr",
+   "mc"
+  ],
+  "src": [
+   "europe/france",
+   "europe/monaco"
+  ],
+  "nb": [
+   "es",
+   "be",
+   "lu",
+   "de",
+   "ch",
+   "it"
+  ]
+ },
+ {
+  "id": "it",
+  "name": "Itália",
+  "countries": [
+   "it",
+   "sm",
+   "va"
+  ],
+  "src": [
+   "europe/italy"
+  ],
+  "nb": [
+   "fr",
+   "ch",
+   "at"
+  ]
+ },
+ {
+  "id": "de",
+  "name": "Alemanha",
+  "countries": [
+   "de"
+  ],
+  "src": [
+   "europe/germany"
+  ],
+  "nb": [
+   "dk",
+   "nl",
+   "be",
+   "lu",
+   "fr",
+   "ch",
+   "at",
+   "cz",
+   "pl"
+  ]
+ },
+ {
+  "id": "be",
+  "name": "Bélgica",
+  "countries": [
+   "be"
+  ],
+  "src": [
+   "europe/belgium"
+  ],
+  "nb": [
+   "nl",
+   "de",
+   "lu",
+   "fr"
+  ]
+ },
+ {
+  "id": "nl",
+  "name": "Países Baixos",
+  "countries": [
+   "nl"
+  ],
+  "src": [
+   "europe/netherlands"
+  ],
+  "nb": [
+   "be",
+   "de"
+  ]
+ },
+ {
+  "id": "lu",
+  "name": "Luxemburgo",
+  "countries": [
+   "lu"
+  ],
+  "src": [
+   "europe/luxembourg"
+  ],
+  "nb": [
+   "be",
+   "de",
+   "fr"
+  ]
+ },
+ {
+  "id": "ch",
+  "name": "Suíça",
+  "countries": [
+   "ch",
+   "li"
+  ],
+  "src": [
+   "europe/switzerland",
+   "europe/liechtenstein"
+  ],
+  "nb": [
+   "fr",
+   "de",
+   "at",
+   "it"
+  ]
+ },
+ {
+  "id": "at",
+  "name": "Áustria",
+  "countries": [
+   "at"
+  ],
+  "src": [
+   "europe/austria"
+  ],
+  "nb": [
+   "de",
+   "cz",
+   "ch",
+   "it"
+  ]
+ },
+ {
+  "id": "gb",
+  "name": "Reino Unido",
+  "countries": [
+   "gb"
+  ],
+  "src": [
+   "europe/united-kingdom"
+  ],
+  "nb": [
+   "ie"
+  ]
+ },
+ {
+  "id": "ie",
+  "name": "Irlanda",
+  "countries": [
+   "ie"
+  ],
+  "src": [
+   "europe/ireland-and-northern-ireland"
+  ],
+  "nb": [
+   "gb"
+  ]
+ },
+ {
+  "id": "dk",
+  "name": "Dinamarca",
+  "countries": [
+   "dk"
+  ],
+  "src": [
+   "europe/denmark"
+  ],
+  "nb": [
+   "de"
+  ]
+ },
+ {
+  "id": "pl",
+  "name": "Polónia",
+  "countries": [
+   "pl"
+  ],
+  "src": [
+   "europe/poland"
+  ],
+  "nb": [
+   "de",
+   "cz"
+  ]
+ },
+ {
+  "id": "cz",
+  "name": "Chéquia",
+  "countries": [
+   "cz"
+  ],
+  "src": [
+   "europe/czech-republic"
+  ],
+  "nb": [
+   "de",
+   "pl",
+   "at"
+  ]
+ }
 ]

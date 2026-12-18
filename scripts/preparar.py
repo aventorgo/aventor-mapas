@@ -48,10 +48,19 @@ packs = [p for p in json.load(open(PACKS)) if p['id'] != 'base']
 byid = {p['id']: p for p in packs}
 os.makedirs(SRC, exist_ok=True)
 for p in packs:
-    for s in p['src']:
+    ok = []
+    for k, s in enumerate(p['src']):
         n = s.split('/')[-1]
-        if not os.path.exists(f'{SRC}/{n}.osm.pbf'): run('curl', '-sSfL', '--retry', '5', '-o', f'{SRC}/{n}.osm.pbf', GF + s + '-latest.osm.pbf')
-        if not os.path.exists(f'{SRC}/{n}.poly'): run('curl', '-sSfL', '--retry', '5', '-o', f'{SRC}/{n}.poly', GF + s + '.poly')
+        try:
+            if not os.path.exists(f'{SRC}/{n}.osm.pbf'): run('curl', '-sSfL', '--retry', '5', '-o', f'{SRC}/{n}.osm.pbf', GF + s + '-latest.osm.pbf')
+            if not os.path.exists(f'{SRC}/{n}.poly'): run('curl', '-sSfL', '--retry', '5', '-o', f'{SRC}/{n}.poly', GF + s + '.poly')
+            ok.append(s)
+        except subprocess.CalledProcessError:
+            if k == 0: raise   # o país principal tem de existir
+            print('AVISO: sem extrato Geofabrik para', s, '- fica de fora', flush=True)   # ex.: microestados sem extrato próprio
+            for x in (f'{SRC}/{n}.osm.pbf', f'{SRC}/{n}.poly'):
+                if os.path.exists(x): os.remove(x)
+    p['src'] = ok
 area = {p['id']: unary_union([read_poly(f"{SRC}/{s.split('/')[-1]}.poly") for s in p['src']]) for p in packs}
 for p in packs:
     i = p['id']; d = f'{OUT}/{i}'; os.makedirs(d, exist_ok=True)
