@@ -28,10 +28,11 @@ jobs:
       - name: Baixar ${{ matrix.f.s }} (Geofabrik)
         run: |
           sudo mkdir -p /mnt/fontes && sudo chown -R $USER /mnt/fontes
-          sudo apt-get install -y -qq aria2 >/dev/null 2>&1 || true
+          sudo apt-get update -qq && sudo apt-get install -y -qq aria2 || true
           U=https://download.geofabrik.de/${{ matrix.f.s }}
           N=${{ matrix.f.n }}
-          if command -v aria2c >/dev/null; then aria2c -q -x 4 -s 4 -k 50M --max-tries=10 --retry-wait=30 -d /mnt/fontes -o $N.osm.pbf $U-latest.osm.pbf; else curl -sSfL --retry 10 -o /mnt/fontes/$N.osm.pbf $U-latest.osm.pbf; fi
+          # 4 ligações (aria2c); se a Geofabrik recusar, uma só (curl)
+          aria2c --console-log-level=warn --summary-interval=120 -x 4 -s 4 -k 50M --max-tries=5 --retry-wait=30 -d /mnt/fontes -o $N.osm.pbf $U-latest.osm.pbf || { rm -f /mnt/fontes/$N.osm.pbf*; curl -sSfL --retry 10 -o /mnt/fontes/$N.osm.pbf $U-latest.osm.pbf; }
           curl -sSfL --retry 10 -o /mnt/fontes/$N.poly $U.poly
           ls -la /mnt/fontes
       - uses: actions/upload-artifact@v4
