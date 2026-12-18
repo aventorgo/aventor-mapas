@@ -1,0 +1,39 @@
+# AVENTOR – análise (não mexe nos mapas nem na release): extrai do OpenStreetMap (Geofabrik) todas as restrições
+# de camião (altura, peso, peso por eixo, comprimento, largura, proibição a camiões, ADR) de Espanha, Portugal e das
+# regiões de França da rota Girona → Belfort, e guarda-as num artefacto para comparar rotas Valhalla vs HERE.
+# Corre só quando há um push neste ramo (analise-restricoes).
+name: analise-restricoes
+on:
+  push:
+    branches: [analise-restricoes]
+  workflow_dispatch:
+jobs:
+  restricoes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - name: Ferramentas
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq osmium-tool aria2
+      - name: Baixar e filtrar
+        run: |
+          set -e
+          mkdir -p r
+          for s in europe/spain europe/portugal europe/france/occitanie europe/france/provence-alpes-cote-d-azur europe/france/auvergne-rhone-alpes europe/france/bourgogne-franche-comte; do
+            n=$(basename $s)
+            aria2c -q -x 8 -s 8 -o $n.osm.pbf https://download.geofabrik.de/$s-latest.osm.pbf
+            curl -sI https://download.geofabrik.de/$s-latest.osm.pbf | grep -i last-modified | sed "s/^/$n /" >> r/datas.txt
+            osmium tags-filter $n.osm.pbf \
+              nw/maxheight nw/maxheight:physical nw/maxweight nw/maxweightrating nw/maxaxleload nw/maxlength nw/maxwidth \
+              nw/hgv=no,destination,delivery,private,agricultural nw/hazmat=no nw/hazmat:water=no \
+              -o $n-r.osm.pbf --overwrite
+            osmium export $n-r.osm.pbf -f geojsonseq --geometry-types=point,linestring -a type,id -o r/$n.geojsonseq --overwrite
+            echo "$n $(wc -l < r/$n.geojsonseq) objetos"
+            rm -f $n.osm.pbf
+          done
+          gzip -9 r/*.geojsonseq
+          ls -la r
+      - uses: actions/upload-artifact@v4
+        with:
+          name: restricoes-osm
+          path: r/
+          retention-days: 14
