@@ -100,7 +100,7 @@ jobs:
         with: {{ pattern: 'fonte-{{${{{{ steps.f.outputs.lista }}}}}}', path: /mnt/fontes, merge-multiple: true }}
       - name: Cortar 20 km dos vizinhos
         if: steps.q.outputs.sim
-        run: python3 scripts/preparar.py pacotes.json /mnt/fontes /mnt/saida ${{{{ matrix.id }}}} && rm -rf /mnt/fontes && du -sh /mnt/saida/*
+        run: python3 scripts/preparar.py pacotes.json /mnt/fontes /mnt/saida ${{{{ matrix.id }}}} && (sudo rm -rf /mnt/fontes || true) && du -sh /mnt/saida/*
       - uses: actions/upload-artifact@v4
         if: steps.q.outputs.sim
         with: {{ name: 'dados-${{{{ matrix.id }}}}', path: '/mnt/saida/${{{{ matrix.id }}}}', compression-level: 0, retention-days: 3 }}
