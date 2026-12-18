@@ -22,7 +22,7 @@ jobs:
           mkdir -p r
           for s in europe/spain europe/portugal europe/france/languedoc-roussillon europe/france/provence-alpes-cote-d-azur europe/france/rhone-alpes europe/france/franche-comte europe/france/bourgogne; do
             n=$(basename $s)
-            aria2c -q -x 8 -s 8 -o $n.osm.pbf https://download.geofabrik.de/$s-latest.osm.pbf || { echo "FALHOU $s"; continue; }
+            curl -fsSL --retry 6 --retry-delay 30 --retry-all-errors -o $n.osm.pbf https://download.geofabrik.de/$s-latest.osm.pbf || { echo "FALHOU $s"; continue; }
             curl -sI https://download.geofabrik.de/$s-latest.osm.pbf | grep -i last-modified | sed "s/^/$n /" >> r/datas.txt
             osmium tags-filter $n.osm.pbf \
               nw/maxheight nw/maxheight:physical nw/maxweight nw/maxweightrating nw/maxaxleload nw/maxlength nw/maxwidth \
