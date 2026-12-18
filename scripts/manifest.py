@@ -29,5 +29,6 @@ for p in json.load(open(packs)):
     date = max(A[f['url'].rsplit('/', 1)[1]]['updated_at'][:10] for f in files)
     q = {'id': i, 'name': p['name'], 'countries': p['countries'], 'nb': p['nb'], 'date': date, 'bbox': info['bbox'], 'area': rnd(info['area']), 'crossings': info['crossings'], 'files': files}
     res['packs'].append(q)
+if os.path.exists('app.json'): res['app'] = json.load(open('app.json'))   # aviso de nova versão do app (offline.js)
 json.dump(res, open(out, 'w'), ensure_ascii=False, separators=(',', ':'))
 print('pacotes:', [p['id'] for p in res['packs']])
