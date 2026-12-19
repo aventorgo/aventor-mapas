@@ -1,0 +1,166 @@
+/* AVENTOR – servidor próprio (Cloudflare Worker + D1): marcações de serviços pelos motoristas.
+   Contrato: app/servidor/api-marcas-servicos.md
+   POST /v1/poi-marcas  { dev, app, marcas:[{id,k,v,ll,nome,tipo,t}] }  -> { ok:true, gravadas:N }
+   GET  /v1/poi-marcas?id=<id>                                           -> { marcas:{ k:{v,n} } }
+   GET  /v1/saude                                                        -> { ok:true }
+   --- v2 "AVENTOR que aprende" (19/12/2026) ---
+   POST /v1/aprender  { dev, app, vel:[{c,d,h,v,n}], evit:[{c,d}], parque:[{id,ll,e,t}] }
+        c = quadrícula ~200 m "lat_i:lon_i" (lat_i=round(lat/0.002), lon_i=round(lon/0.002)), d = rumo 0-7 (45°), h = hora local 0-23,
+        v = velocidade média km/h do camião nesse troço, n = nº de amostras; e = 'cheio'|'meio'|'livre'
+   GET  /v1/velocidades?bbox=lon1,lat1,lon2,lat2   -> { cel:[{c,d,v,n}] }  (só com >=5 amostras)
+   GET  /v1/evitados?bbox=lon1,lat1,lon2,lat2      -> { cel:[{c,d,m}] }    (m = nº de motoristas, só >=3)
+   GET  /v1/parques?id=<id>                         -> { agora:{e,n,t}|null, horas:{ "<dia 0-6>-<hora>": {cheio, n} } }
+   Limpeza automática (cron diário): avisos de parque > 180 dias e troços evitados > 120 dias.
+   Precisa de uma base D1 ligada com o nome DB (ver LEIA-ME.md). As tabelas criam-se sozinhas no 1.º pedido. */
+const KEYS = new Set(['toilets', 'shower', 'parking', 'gate', 'rest', 'cafe', 'shop']);
+const VALS = new Set(['free', 'paid', 'tag', 'no', 'yes']);
+const MAX_MARCAS = 500, MAX_BODY = 200000;
+const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '86400' };
+const json = (o, s = 200, extra = {}) => new Response(JSON.stringify(o), { status: s, headers: { 'Content-Type': 'application/json; charset=utf-8', ...CORS, ...extra } });
+const str = (x, n) => (typeof x === 'string' ? x.slice(0, n) : '');
+// quadrícula ~50 m: 0,0005° de latitude ≈ 55 m
+const cellOf = ll => (Array.isArray(ll) && ll.length === 2 && isFinite(ll[0]) && isFinite(ll[1]) && Math.abs(ll[1]) <= 90 && Math.abs(ll[0]) <= 180)
+  ? Math.round(ll[1] / 0.0005) + ':' + Math.round(ll[0] / 0.0005 * Math.cos(ll[1] * Math.PI / 180)) : null;
+
+let pronto = false;
+async function tabelas(env) {
+  if (pronto) return;
+  await env.DB.batch([
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS poi (id TEXT PRIMARY KEY, cell TEXT, lon REAL, lat REAL, nome TEXT, tipo TEXT, t INTEGER)'),
+    env.DB.prepare('CREATE INDEX IF NOT EXISTS poi_cell ON poi(cell)'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS voto (poi TEXT NOT NULL, k TEXT NOT NULL, dev TEXT NOT NULL, v TEXT NOT NULL, cell TEXT, t INTEGER NOT NULL, PRIMARY KEY (poi, k, dev))'),
+    env.DB.prepare('CREATE INDEX IF NOT EXISTS voto_cell ON voto(cell)'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS vel (la INTEGER, lo INTEGER, d INTEGER, soma REAL, n INTEGER, t INTEGER, PRIMARY KEY (la, lo, d))'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS evit (la INTEGER, lo INTEGER, d INTEGER, dev TEXT, t INTEGER, PRIMARY KEY (la, lo, d, dev))'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS parq (poi TEXT, dev TEXT, wd INTEGER, h INTEGER, e TEXT, t INTEGER, PRIMARY KEY (poi, dev, wd, h))'),
+    env.DB.prepare('CREATE INDEX IF NOT EXISTS parq_poi ON parq(poi, t)')]);
+  pronto = true;
+}
+
+async function post(req, env) {
+  const len = +(req.headers.get('Content-Length') || 0); if (len > MAX_BODY) return json({ erro: 'demasiado grande' }, 413);
+  let b; try { const txt = await req.text(); if (txt.length > MAX_BODY) return json({ erro: 'demasiado grande' }, 413); b = JSON.parse(txt); } catch (e) { return json({ erro: 'JSON inválido' }, 400); }
+  const dev = str(b && b.dev, 64); if (!/^[A-Za-z0-9_-]{6,64}$/.test(dev)) return json({ erro: 'dev inválido' }, 400);
+  const lista = Array.isArray(b.marcas) ? b.marcas.slice(-MAX_MARCAS) : []; if (!lista.length) return json({ ok: true, gravadas: 0 });
+  const agora = Date.now(), st = [], pois = new Map();
+  for (const m of lista) {
+    if (!m || typeof m !== 'object') continue;
+    const id = str(m.id, 120), k = str(m.k, 16), v = m.v == null ? null : str(m.v, 8);
+    if (!id || !KEYS.has(k) || (v !== null && !VALS.has(v))) continue;
+    const t = Math.min(isFinite(m.t) ? Math.floor(m.t) : agora, agora);
+    const ll = Array.isArray(m.ll) ? [Number(m.ll[0]), Number(m.ll[1])] : null, cell = cellOf(ll);
+    if (cell) pois.set(id, [id, cell, ll[0], ll[1], str(m.nome, 120), str(m.tipo, 40), t]);
+    if (v === null) st.push(env.DB.prepare('DELETE FROM voto WHERE poi=?1 AND k=?2 AND dev=?3 AND t<=?4').bind(id, k, dev, t));
+    else st.push(env.DB.prepare('INSERT INTO voto(poi,k,dev,v,cell,t) VALUES(?1,?2,?3,?4,?5,?6) ON CONFLICT(poi,k,dev) DO UPDATE SET v=excluded.v, cell=COALESCE(excluded.cell, voto.cell), t=excluded.t WHERE excluded.t>=voto.t').bind(id, k, dev, v, cell, t));
+  }
+  for (const p of pois.values()) st.push(env.DB.prepare('INSERT INTO poi(id,cell,lon,lat,nome,tipo,t) VALUES(?1,?2,?3,?4,?5,?6,?7) ON CONFLICT(id) DO UPDATE SET cell=excluded.cell, lon=excluded.lon, lat=excluded.lat, nome=CASE WHEN excluded.nome<>\'\' THEN excluded.nome ELSE poi.nome END, tipo=CASE WHEN excluded.tipo<>\'\' THEN excluded.tipo ELSE poi.tipo END, t=excluded.t').bind(...p));
+  if (st.length) await env.DB.batch(st);
+  return json({ ok: true, gravadas: st.length - pois.size });
+}
+
+async function get(url, env) {
+  const id = str(url.searchParams.get('id') || '', 120); if (!id) return json({ erro: 'falta id' }, 400);
+  const p = await env.DB.prepare('SELECT cell FROM poi WHERE id=?1').bind(id).first();
+  const q = p && p.cell
+    ? env.DB.prepare('SELECT k, v, COUNT(*) AS n, MAX(t) AS t FROM (SELECT k, dev, v, MAX(t) AS t FROM voto WHERE poi=?1 OR cell=?2 GROUP BY k, dev) GROUP BY k, v').bind(id, p.cell)
+    : env.DB.prepare('SELECT k, v, COUNT(*) AS n, MAX(t) AS t FROM voto WHERE poi=?1 GROUP BY k, v').bind(id);
+  const { results } = await q.all(), marcas = {};
+  for (const r of results || []) {
+    const a = marcas[r.k] || (marcas[r.k] = { v: r.v, n: 0, _n: -1, _t: 0 });
+    a.n += r.n;
+    if (r.n > a._n || (r.n === a._n && r.t > a._t)) { a.v = r.v; a._n = r.n; a._t = r.t; }
+  }
+  for (const k in marcas) { delete marcas[k]._n; delete marcas[k]._t; }
+  return json({ marcas }, 200, { 'Cache-Control': 'public, max-age=60' });
+}
+
+
+/* ---------- v2: aprender com todos os motoristas ---------- */
+const G = 0.002, MAX_ITENS = 1500;
+const cel = c => { const m = /^(-?\d{1,6}):(-?\d{1,6})$/.exec(typeof c === 'string' ? c : ''); if (!m) return null; const la = +m[1], lo = +m[2]; return Math.abs(la * G) <= 90 && Math.abs(lo * G) <= 180 ? [la, lo] : null; };
+const dir = d => (Number.isInteger(d) && d >= 0 && d <= 7 ? d : null);
+const bbox = url => { const b = (url.searchParams.get('bbox') || '').split(',').map(Number); if (b.length !== 4 || b.some(x => !isFinite(x))) return null;
+  const [x1, y1, x2, y2] = b; if (Math.abs(x2 - x1) > 1 || Math.abs(y2 - y1) > 1) return null;   // no máximo ~1° x 1° por pedido
+  return [Math.floor(Math.min(y1, y2) / G), Math.ceil(Math.max(y1, y2) / G), Math.floor(Math.min(x1, x2) / G), Math.ceil(Math.max(x1, x2) / G)]; };
+
+async function aprender(req, env) {
+  let b; try { const txt = await req.text(); if (txt.length > MAX_BODY) return json({ erro: 'demasiado grande' }, 413); b = JSON.parse(txt); } catch (e) { return json({ erro: 'JSON inválido' }, 400); }
+  const dev = str(b && b.dev, 64); if (!/^[A-Za-z0-9_-]{6,64}$/.test(dev)) return json({ erro: 'dev inválido' }, 400);
+  const agora = Date.now(), st = [];
+  for (const x of (Array.isArray(b.vel) ? b.vel : []).slice(0, MAX_ITENS)) {
+    const c = x && cel(x.c), d = x && dir(x.d), v = x && Number(x.v), n = x && Math.min(Math.max(1, Math.floor(Number(x.n) || 1)), 60);
+    if (!c || d === null || !(v >= 3 && v <= 130)) continue;          // camião: ignora parado e valores impossíveis
+    st.push(env.DB.prepare('INSERT INTO vel(la,lo,d,soma,n,t) VALUES(?1,?2,?3,?4,?5,?6) ON CONFLICT(la,lo,d) DO UPDATE SET soma=vel.soma+excluded.soma, n=vel.n+excluded.n, t=excluded.t').bind(c[0], c[1], d, v * n, n, agora));
+  }
+  for (const x of (Array.isArray(b.evit) ? b.evit : []).slice(0, 200)) {
+    const c = x && cel(x.c), d = x && dir(x.d); if (!c || d === null) continue;
+    st.push(env.DB.prepare('INSERT INTO evit(la,lo,d,dev,t) VALUES(?1,?2,?3,?4,?5) ON CONFLICT(la,lo,d,dev) DO UPDATE SET t=excluded.t').bind(c[0], c[1], d, dev, agora));
+  }
+  for (const x of (Array.isArray(b.parque) ? b.parque : []).slice(0, 50)) {
+    const id = x && str(x.id, 120), e = x && str(x.e, 8); if (!id || !/^(cheio|meio|livre)$/.test(e)) continue;
+    const t = Math.min(isFinite(x.t) ? Math.floor(x.t) : agora, agora), dt = new Date(t);
+    // dia e hora em UTC+1 (Europa central); o app pode mandar wd/h locais
+    const wd = Number.isInteger(x.wd) && x.wd >= 0 && x.wd <= 6 ? x.wd : new Date(t + 3600000).getUTCDay();
+    const h = Number.isInteger(x.h) && x.h >= 0 && x.h <= 23 ? x.h : new Date(t + 3600000).getUTCHours();
+    st.push(env.DB.prepare('INSERT INTO parq(poi,dev,wd,h,e,t) VALUES(?1,?2,?3,?4,?5,?6) ON CONFLICT(poi,dev,wd,h) DO UPDATE SET e=excluded.e, t=excluded.t').bind(id, dev, wd, h, e, t));
+  }
+  for (let i = 0; i < st.length; i += 100) await env.DB.batch(st.slice(i, i + 100));
+  return json({ ok: true, gravadas: st.length });
+}
+
+async function velocidades(url, env) {
+  const q = bbox(url); if (!q) return json({ erro: 'bbox inválida (máx. 1°)' }, 400);
+  const { results } = await env.DB.prepare('SELECT la, lo, d, soma, n FROM vel WHERE la BETWEEN ?1 AND ?2 AND lo BETWEEN ?3 AND ?4 AND n >= 5 LIMIT 20000').bind(...q).all();
+  return json({ g: G, cel: (results || []).map(r => ({ c: r.la + ':' + r.lo, d: r.d, v: Math.round(r.soma / r.n), n: r.n })) }, 200, { 'Cache-Control': 'public, max-age=3600' });
+}
+
+async function evitados(url, env) {
+  const q = bbox(url); if (!q) return json({ erro: 'bbox inválida (máx. 1°)' }, 400);
+  const { results } = await env.DB.prepare('SELECT la, lo, d, COUNT(*) AS m FROM evit WHERE la BETWEEN ?1 AND ?2 AND lo BETWEEN ?3 AND ?4 GROUP BY la, lo, d HAVING m >= 3 LIMIT 5000').bind(...q).all();
+  return json({ g: G, cel: (results || []).map(r => ({ c: r.la + ':' + r.lo, d: r.d, m: r.m })) }, 200, { 'Cache-Control': 'public, max-age=3600' });
+}
+
+async function parques(url, env) {
+  const id = str(url.searchParams.get('id') || '', 120); if (!id) return json({ erro: 'falta id' }, 400);
+  const desde = Date.now() - 2 * 3600000;
+  const r1 = await env.DB.prepare('SELECT e, COUNT(*) AS n, MAX(t) AS t FROM parq WHERE poi=?1 AND t>=?2 GROUP BY e ORDER BY n DESC, t DESC').bind(id, desde).all();
+  const a = (r1.results || [])[0];
+  const r2 = await env.DB.prepare("SELECT wd, h, SUM(CASE WHEN e='cheio' THEN 1.0 WHEN e='meio' THEN 0.5 ELSE 0 END) AS c, COUNT(*) AS n FROM parq WHERE poi=?1 GROUP BY wd, h").bind(id).all();
+  const horas = {}; for (const r of r2.results || []) horas[r.wd + '-' + r.h] = { cheio: Math.round(r.c / r.n * 100) / 100, n: r.n };
+  return json({ agora: a ? { e: a.e, n: a.n, t: a.t } : null, horas }, 200, { 'Cache-Control': 'public, max-age=120' });
+}
+
+async function limpar(env) {
+  await tabelas(env);
+  const agora = Date.now();
+  await env.DB.batch([
+    env.DB.prepare('DELETE FROM parq WHERE t < ?1').bind(agora - 180 * 86400000),
+    env.DB.prepare('DELETE FROM evit WHERE t < ?1').bind(agora - 120 * 86400000)]);
+}
+
+export default {
+  async fetch(req, env) {
+    const url = new URL(req.url);
+    if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
+    try {
+      if (url.pathname === '/v1/saude') { if (env.DB) await tabelas(env); return json({ ok: true, servico: 'aventor-marcas', versao: 2, base: !!env.DB }); }
+      if (url.pathname === '/v1/poi-marcas') {
+        if (!env.DB) return json({ erro: 'base de dados DB não ligada' }, 500);
+        await tabelas(env);
+        if (req.method === 'POST') return await post(req, env);
+        if (req.method === 'GET') return await get(url, env);
+        return json({ erro: 'método não suportado' }, 405);
+      }
+      const rotas = { '/v1/aprender': ['POST', aprender], '/v1/velocidades': ['GET', velocidades], '/v1/evitados': ['GET', evitados], '/v1/parques': ['GET', parques] };
+      const r = rotas[url.pathname];
+      if (r) {
+        if (!env.DB) return json({ erro: 'base de dados DB não ligada' }, 500);
+        if (req.method !== r[0]) return json({ erro: 'método não suportado' }, 405);
+        await tabelas(env);
+        return await (r[0] === 'POST' ? r[1](req, env) : r[1](url, env));
+      }
+      return json({ erro: 'não encontrado' }, 404);
+    } catch (e) { return json({ erro: 'erro interno' }, 500); }
+  },
+  async scheduled(ev, env, ctx) { if (env.DB) ctx.waitUntil(limpar(env)); },
+};

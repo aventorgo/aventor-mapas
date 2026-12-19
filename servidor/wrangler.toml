@@ -1,0 +1,15 @@
+# Servidor AVENTOR (Cloudflare Workers + D1). Publicado sozinho pela Cloudflare (Workers Builds) a cada push na branch main
+# que mude esta pasta. O nome tem de ser igual ao do Worker no painel.
+name = "aventor-marcas"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+workers_dev = true
+
+[[d1_databases]]
+binding = "DB"
+database_name = "aventor"
+database_id = "c43994bf-a890-4607-b648-e10e63878bed"
+
+# limpeza diária dos dados antigos (04:10 UTC)
+[triggers]
+crons = ["10 4 * * *"]
