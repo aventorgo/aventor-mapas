@@ -12,7 +12,9 @@
    GET  /v1/evitados?bbox=lon1,lat1,lon2,lat2      -> { cel:[{c,d,m}] }    (m = nº de motoristas, só >=3)
    GET  /v1/parques?id=<id>                         -> { agora:{e,n,t}|null, horas:{ "<dia 0-6>-<hora>": {cheio, n} } }
    Limpeza automática (cron diário): avisos de parque > 180 dias e troços evitados > 120 dias.
+   --- v3 Amigos, chat e mural de riscos: ver amigos.js ---
    Precisa de uma base D1 ligada com o nome DB (ver LEIA-ME.md). As tabelas criam-se sozinhas no 1.º pedido. */
+import { rotaAmigos, tratarAmigos, limparAmigos } from './amigos.js';
 const KEYS = new Set(['toilets', 'shower', 'parking', 'gate', 'rest', 'cafe', 'shop']);
 const VALS = new Set(['free', 'paid', 'tag', 'no', 'yes']);
 const MAX_MARCAS = 500, MAX_BODY = 200000;
@@ -144,7 +146,7 @@ export default {
     const url = new URL(req.url);
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
     try {
-      if (url.pathname === '/v1/saude') { if (env.DB) await tabelas(env); return json({ ok: true, servico: 'aventor-marcas', versao: 2, base: !!env.DB }); }
+      if (url.pathname === '/v1/saude') { if (env.DB) await tabelas(env); return json({ ok: true, servico: 'aventor-marcas', versao: 3, base: !!env.DB }); }
       if (url.pathname === '/v1/poi-marcas') {
         if (!env.DB) return json({ erro: 'base de dados DB não ligada' }, 500);
         await tabelas(env);
@@ -152,6 +154,8 @@ export default {
         if (req.method === 'GET') return await get(url, env);
         return json({ erro: 'método não suportado' }, 405);
       }
+      const fa = rotaAmigos(url.pathname);
+      if (fa) { if (!env.DB) return json({ erro: 'base de dados DB não ligada' }, 500); const [o, st] = await tratarAmigos(fa, url.pathname, req, env); return json(o, st || 200, { 'Cache-Control': 'no-store' }); }
       const rotas = { '/v1/aprender': ['POST', aprender], '/v1/velocidades': ['GET', velocidades], '/v1/evitados': ['GET', evitados], '/v1/parques': ['GET', parques] };
       const r = rotas[url.pathname];
       if (r) {
@@ -163,5 +167,5 @@ export default {
       return json({ erro: 'não encontrado' }, 404);
     } catch (e) { return json({ erro: 'erro interno' }, 500); }
   },
-  async scheduled(ev, env, ctx) { if (env.DB) ctx.waitUntil(limpar(env)); },
+  async scheduled(ev, env, ctx) { if (env.DB) ctx.waitUntil(Promise.all([limpar(env), limparAmigos(env)])); },
 };

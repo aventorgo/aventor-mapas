@@ -1,0 +1,183 @@
+/* AVENTOR – Amigos, chat e mural de riscos (fase 2b, 19/12/2026). Mesmo Worker + D1, plano grátis.
+   Sem palavra-passe: cada telemóvel cria sozinho { dev, chave } (chave aleatória, 32+ caracteres) e guarda-a.
+   O servidor só guarda o SHA-256 da chave. Todos os pedidos são POST com JSON que inclui dev e chave.
+
+   POST /v1/amigos/perfil   { dev, chave, nick, nome, cor, vis }        -> { ok, nick }   (1.º pedido regista o telemóvel; 409 se o @apelido já existe)
+        vis = 'invisivel' | 'amigos' | 'todos'
+   POST /v1/amigos/sync     { dev, chave, ll?, mov?, vel?, desde?, msgs?:[{para,t}] }
+        -> { amigos:[{nick,nome,cor,ll|null,mov,vel,at}], pedidos:[{nick,nome,out}], msgs:[{id,de,t,at}], agora }
+        Partilha mútua: só recebe a posição de um amigo se ele não estiver invisível E você também não.
+        Guarda só a última posição (sem histórico). msgs: até 20 por pedido, 500 caracteres cada, só para amigos.
+   POST /v1/amigos/pedido   { dev, chave, nick }                         -> { ok, estado:'pedido'|'amigos' }
+   POST /v1/amigos/responder{ dev, chave, nick, aceitar }                -> { ok }
+   POST /v1/amigos/remover  { dev, chave, nick }                         -> { ok }   (também cancela pedidos)
+   POST /v1/amigos/procurar { dev, chave, nick?, ll? }                   -> { r:[{nick,nome,km?}] }
+        nick: procura exata na rede; ll: motoristas "Visível para todos" a menos de 50 km (distância arredondada, nunca a posição).
+   POST /v1/amigos/apagar   { dev, chave }                               -> { ok }   (apaga conta, amizades e mensagens: RGPD)
+   POST /v1/riscos          { dev, chave, tipo, txt, area, ll }          -> { ok, id }
+   POST /v1/riscos/ver      { dev, chave, ll }                           -> { r:[{id,tipo,txt,area,at,by,util,meu}] } (raio ~100 km, 7 dias)
+   POST /v1/riscos/util     { dev, chave, id }  /  /v1/riscos/denunciar  -> { ok }   (3 denúncias escondem o aviso)
+   Mensagens entregues apagam-se ao fim de 30 dias; não entregues ao fim de 60. Riscos expiram em 7 dias. */
+
+const VIS = new Set(['invisivel', 'amigos', 'todos']);
+const RTIPOS = new Set(['Furto de carga', 'Pessoas a tentar entrar no camião', 'Parque inseguro', 'Assalto', 'Estrada perigosa', 'Outro']);
+const DIA = 86400000;
+const s = (x, n) => (typeof x === 'string' ? x.trim().slice(0, n) : '');
+const okLL = ll => Array.isArray(ll) && ll.length === 2 && isFinite(ll[0]) && isFinite(ll[1]) && Math.abs(ll[0]) <= 180 && Math.abs(ll[1]) <= 90;
+const nickOk = n => /^[a-z0-9._]{3,24}$/.test(n);
+const normNick = n => s(n, 30).replace(/^@/, '').toLowerCase();
+const km = (a, b) => { const R = 6371, r = Math.PI / 180, dl = (b[1] - a[1]) * r, dn = (b[0] - a[0]) * r; const h = Math.sin(dl / 2) ** 2 + Math.cos(a[1] * r) * Math.cos(b[1] * r) * Math.sin(dn / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
+
+async function sha(t) { const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(d)].map(x => x.toString(16).padStart(2, '0')).join(''); }
+
+let pronto = false;
+export async function tabelasAmigos(env) {
+  if (pronto) return;
+  await env.DB.batch([
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS us (dev TEXT PRIMARY KEY, hash TEXT NOT NULL, nick TEXT UNIQUE, nome TEXT, cor TEXT, vis TEXT DEFAULT \'invisivel\', la REAL, lo REAL, mov INTEGER, vel INTEGER, pt INTEGER, t INTEGER)'),
+    env.DB.prepare('CREATE INDEX IF NOT EXISTS us_pos ON us(vis, la)'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS am (a TEXT NOT NULL, b TEXT NOT NULL, estado TEXT NOT NULL, t INTEGER, PRIMARY KEY (a, b))'),
+    env.DB.prepare('CREATE INDEX IF NOT EXISTS am_b ON am(b, estado)'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS msg (id INTEGER PRIMARY KEY AUTOINCREMENT, de TEXT, para TEXT, t TEXT, at INTEGER, ent INTEGER)'),
+    env.DB.prepare('CREATE INDEX IF NOT EXISTS msg_para ON msg(para, id)'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS risco (id INTEGER PRIMARY KEY AUTOINCREMENT, dev TEXT, tipo TEXT, txt TEXT, area TEXT, la REAL, lo REAL, at INTEGER, util INTEGER DEFAULT 0, denun INTEGER DEFAULT 0)'),
+    env.DB.prepare('CREATE INDEX IF NOT EXISTS risco_pos ON risco(la, at)'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS rvoto (id INTEGER, dev TEXT, k TEXT, PRIMARY KEY (id, dev, k))')]);
+  pronto = true;
+}
+
+/* identifica o telemóvel; regista-o no 1.º pedido de /perfil */
+async function quem(env, b, registar) {
+  const dev = s(b.dev, 64), chave = s(b.chave, 128);
+  if (!/^[A-Za-z0-9_-]{6,64}$/.test(dev) || chave.length < 32) return null;
+  const h = await sha(dev + ':' + chave);
+  const u = await env.DB.prepare('SELECT * FROM us WHERE dev=?1').bind(dev).first();
+  if (u) return u.hash === h ? u : null;
+  if (!registar) return null;
+  await env.DB.prepare('INSERT INTO us(dev,hash,vis,t) VALUES(?1,?2,\'invisivel\',?3)').bind(dev, h, Date.now()).run();
+  return { dev, hash: h, nick: null, vis: 'invisivel' };
+}
+const porNick = (env, n) => env.DB.prepare('SELECT dev,nick,nome,cor,vis,la,lo,mov,vel,pt FROM us WHERE nick=?1').bind(n).first();
+
+async function perfil(env, b, u) {
+  const nick = normNick(b.nick); if (!nickOk(nick)) return [{ erro: '@apelido: 3-24 letras minúsculas, números, ponto ou _' }, 400];
+  const vis = VIS.has(b.vis) ? b.vis : (u.vis || 'invisivel');
+  const outro = await porNick(env, nick); if (outro && outro.dev !== u.dev) return [{ erro: '@apelido já existe', nick }, 409];
+  await env.DB.prepare('UPDATE us SET nick=?2, nome=?3, cor=?4, vis=?5, t=?6 WHERE dev=?1').bind(u.dev, nick, s(b.nome, 40) || nick, /^#[0-9a-fA-F]{6}$/.test(b.cor) ? b.cor : '#2f8fe8', vis, Date.now()).run();
+  if (vis === 'invisivel') await env.DB.prepare('UPDATE us SET la=NULL, lo=NULL WHERE dev=?1').bind(u.dev).run();
+  return [{ ok: true, nick, vis }];
+}
+
+async function sync(env, b, u) {
+  const agora = Date.now(), st = [];
+  if (u.vis !== 'invisivel' && okLL(b.ll)) st.push(env.DB.prepare('UPDATE us SET la=?2, lo=?3, mov=?4, vel=?5, pt=?6 WHERE dev=?1').bind(u.dev, +(+b.ll[1]).toFixed(5), +(+b.ll[0]).toFixed(5), b.mov ? 1 : 0, Math.max(0, Math.min(200, Math.round(+b.vel || 0))), agora));
+  // amigos (os dois lados 'amigos')
+  const am = (await env.DB.prepare('SELECT u.dev,u.nick,u.nome,u.cor,u.vis,u.la,u.lo,u.mov,u.vel,u.pt FROM am JOIN us u ON u.dev=am.b WHERE am.a=?1 AND am.estado=\'amigos\'').bind(u.dev).all()).results || [];
+  const devs = new Map(am.map(f => [f.nick, f.dev]));
+  // mensagens a enviar
+  const msgs = Array.isArray(b.msgs) ? b.msgs.slice(0, 20) : [];
+  for (const m of msgs) { const para = devs.get(normNick(m && m.para)), t = s(m && m.t, 500); if (para && t) st.push(env.DB.prepare('INSERT INTO msg(de,para,t,at) VALUES(?1,?2,?3,?4)').bind(u.dev, para, t, agora)); }
+  if (st.length) await env.DB.batch(st);
+  const euVisivel = u.vis !== 'invisivel';
+  const amigos = am.map(f => ({ nick: f.nick, nome: f.nome, cor: f.cor, ll: (euVisivel && f.vis !== 'invisivel' && f.la != null && agora - f.pt < DIA) ? [f.lo, f.la] : null, mov: !!f.mov, vel: f.vel || 0, at: f.pt || 0 }));
+  const pr = (await env.DB.prepare('SELECT am.a AS x, am.b AS y, u1.nick AS n1, u1.nome AS m1, u2.nick AS n2, u2.nome AS m2 FROM am JOIN us u1 ON u1.dev=am.a JOIN us u2 ON u2.dev=am.b WHERE am.estado=\'pedido\' AND (am.a=?1 OR am.b=?1)').bind(u.dev).all()).results || [];
+  const pedidos = pr.map(p => p.x === u.dev ? { nick: p.n2, nome: p.m2, out: true } : { nick: p.n1, nome: p.m1, out: false });
+  const desde = Math.max(0, Math.floor(+b.desde || 0));
+  const mr = (await env.DB.prepare('SELECT m.id,u.nick AS de,m.t,m.at FROM msg m JOIN us u ON u.dev=m.de WHERE m.para=?1 AND m.id>?2 ORDER BY m.id LIMIT 200').bind(u.dev, desde).all()).results || [];
+  if (mr.length) await env.DB.prepare('UPDATE msg SET ent=?3 WHERE para=?1 AND id<=?2 AND ent IS NULL').bind(u.dev, mr[mr.length - 1].id, agora).run();
+  return [{ amigos, pedidos, msgs: mr, agora }];
+}
+
+async function pedido(env, b, u) {
+  if (!u.nick) return [{ erro: 'escolha primeiro o seu @apelido' }, 400];
+  const o = await porNick(env, normNick(b.nick)); if (!o) return [{ erro: '@apelido não encontrado' }, 404];
+  if (o.dev === u.dev) return [{ erro: 'é o seu próprio @apelido' }, 400];
+  const inv = await env.DB.prepare('SELECT estado FROM am WHERE a=?1 AND b=?2').bind(o.dev, u.dev).first();
+  if (inv && inv.estado === 'amigos') return [{ ok: true, estado: 'amigos' }];
+  if (inv && inv.estado === 'pedido') { await amizade(env, u.dev, o.dev); return [{ ok: true, estado: 'amigos' }]; }
+  const n = await env.DB.prepare('SELECT COUNT(*) AS n FROM am WHERE a=?1 AND estado=\'pedido\' AND t>?2').bind(u.dev, Date.now() - DIA).first();
+  if (n && n.n >= 30) return [{ erro: 'demasiados pedidos hoje' }, 429];
+  await env.DB.prepare('INSERT INTO am(a,b,estado,t) VALUES(?1,?2,\'pedido\',?3) ON CONFLICT(a,b) DO NOTHING').bind(u.dev, o.dev, Date.now()).run();
+  return [{ ok: true, estado: 'pedido' }];
+}
+const amizade = (env, a, b) => env.DB.batch([
+  env.DB.prepare('INSERT INTO am(a,b,estado,t) VALUES(?1,?2,\'amigos\',?3) ON CONFLICT(a,b) DO UPDATE SET estado=\'amigos\', t=?3').bind(a, b, Date.now()),
+  env.DB.prepare('INSERT INTO am(a,b,estado,t) VALUES(?1,?2,\'amigos\',?3) ON CONFLICT(a,b) DO UPDATE SET estado=\'amigos\', t=?3').bind(b, a, Date.now())]);
+
+async function responder(env, b, u) {
+  const o = await porNick(env, normNick(b.nick)); if (!o) return [{ erro: '@apelido não encontrado' }, 404];
+  const p = await env.DB.prepare('SELECT 1 AS x FROM am WHERE a=?1 AND b=?2 AND estado=\'pedido\'').bind(o.dev, u.dev).first();
+  if (!p) return [{ erro: 'sem pedido' }, 404];
+  if (b.aceitar) await amizade(env, u.dev, o.dev); else await env.DB.prepare('DELETE FROM am WHERE a=?1 AND b=?2').bind(o.dev, u.dev).run();
+  return [{ ok: true }];
+}
+async function remover(env, b, u) {
+  const o = await porNick(env, normNick(b.nick)); if (!o) return [{ ok: true }];
+  await env.DB.prepare('DELETE FROM am WHERE (a=?1 AND b=?2) OR (a=?2 AND b=?1)').bind(u.dev, o.dev).run();
+  return [{ ok: true }];
+}
+async function procurar(env, b, u) {
+  const n = normNick(b.nick);
+  if (n) { const o = await porNick(env, n); return [{ r: o && o.dev !== u.dev ? [{ nick: o.nick, nome: o.nome }] : [] }]; }
+  if (!okLL(b.ll)) return [{ erro: 'falta nick ou ll' }, 400];
+  const la = +b.ll[1], lo = +b.ll[0], dla = 0.46, dlo = 0.46 / Math.max(0.2, Math.cos(la * Math.PI / 180));
+  const rs = (await env.DB.prepare('SELECT nick,nome,la,lo FROM us WHERE vis=\'todos\' AND la BETWEEN ?1 AND ?2 AND lo BETWEEN ?3 AND ?4 AND pt>?5 AND dev<>?6 LIMIT 100').bind(la - dla, la + dla, lo - dlo, lo + dlo, Date.now() - DIA, u.dev).all()).results || [];
+  const r = rs.map(x => ({ nick: x.nick, nome: x.nome, km: Math.max(1, Math.round(km([lo, la], [x.lo, x.la]))) })).filter(x => x.km <= 50).sort((a, c) => a.km - c.km).slice(0, 30);
+  return [{ r }];
+}
+async function apagar(env, b, u) {
+  await env.DB.batch([
+    env.DB.prepare('DELETE FROM am WHERE a=?1 OR b=?1').bind(u.dev),
+    env.DB.prepare('DELETE FROM msg WHERE de=?1 OR para=?1').bind(u.dev),
+    env.DB.prepare('DELETE FROM risco WHERE dev=?1').bind(u.dev),
+    env.DB.prepare('DELETE FROM us WHERE dev=?1').bind(u.dev)]);
+  return [{ ok: true }];
+}
+
+async function riscoNovo(env, b, u) {
+  const tipo = RTIPOS.has(b.tipo) ? b.tipo : 'Outro', txt = s(b.txt, 280); if (!txt || !okLL(b.ll)) return [{ erro: 'falta texto ou posição' }, 400];
+  const n = await env.DB.prepare('SELECT COUNT(*) AS n FROM risco WHERE dev=?1 AND at>?2').bind(u.dev, Date.now() - DIA).first();
+  if (n && n.n >= 10) return [{ erro: 'demasiados avisos hoje' }, 429];
+  const r = await env.DB.prepare('INSERT INTO risco(dev,tipo,txt,area,la,lo,at) VALUES(?1,?2,?3,?4,?5,?6,?7)').bind(u.dev, tipo, txt, s(b.area, 80), +(+b.ll[1]).toFixed(3), +(+b.ll[0]).toFixed(3), Date.now()).run();
+  return [{ ok: true, id: r.meta.last_row_id }];
+}
+async function riscoVer(env, b, u) {
+  if (!okLL(b.ll)) return [{ erro: 'falta posição' }, 400];
+  const la = +b.ll[1], lo = +b.ll[0], dla = 0.9, dlo = 0.9 / Math.max(0.2, Math.cos(la * Math.PI / 180));
+  const rs = (await env.DB.prepare('SELECT r.id,r.tipo,r.txt,r.area,r.at,r.util,r.dev,u.nick FROM risco r LEFT JOIN us u ON u.dev=r.dev WHERE r.la BETWEEN ?1 AND ?2 AND r.lo BETWEEN ?3 AND ?4 AND r.at>?5 AND r.denun<3 ORDER BY r.at DESC LIMIT 50').bind(la - dla, la + dla, lo - dlo, lo + dlo, Date.now() - 7 * DIA).all()).results || [];
+  return [{ r: rs.map(x => ({ id: x.id, tipo: x.tipo, txt: x.txt, area: x.area, at: x.at, by: x.nick ? '@' + x.nick : 'motorista', util: x.util, meu: x.dev === u.dev })) }];
+}
+async function riscoVoto(env, b, u, k) {
+  const id = Math.floor(+b.id); if (!id) return [{ erro: 'id' }, 400];
+  const r = await env.DB.prepare('INSERT INTO rvoto(id,dev,k) VALUES(?1,?2,?3) ON CONFLICT DO NOTHING').bind(id, u.dev, k).run();
+  if (r.meta.changes) await env.DB.prepare(k === 'u' ? 'UPDATE risco SET util=util+1 WHERE id=?1' : 'UPDATE risco SET denun=denun+1 WHERE id=?1').bind(id).run();
+  return [{ ok: true }];
+}
+
+const ROTAS = {
+  '/v1/amigos/perfil': perfil, '/v1/amigos/sync': sync, '/v1/amigos/pedido': pedido, '/v1/amigos/responder': responder,
+  '/v1/amigos/remover': remover, '/v1/amigos/procurar': procurar, '/v1/amigos/apagar': apagar,
+  '/v1/riscos': riscoNovo, '/v1/riscos/ver': riscoVer, '/v1/riscos/util': (e, b, u) => riscoVoto(e, b, u, 'u'), '/v1/riscos/denunciar': (e, b, u) => riscoVoto(e, b, u, 'd'),
+};
+export const rotaAmigos = p => ROTAS[p];
+
+export async function tratarAmigos(fn, path, req, env) {
+  if (req.method !== 'POST') return [{ erro: 'use POST' }, 405];
+  const txt = await req.text(); if (txt.length > 20000) return [{ erro: 'demasiado grande' }, 413];
+  let b; try { b = JSON.parse(txt); } catch (e) { return [{ erro: 'JSON inválido' }, 400]; }
+  if (!b || typeof b !== 'object') return [{ erro: 'JSON inválido' }, 400];
+  await tabelasAmigos(env);
+  const u = await quem(env, b, path === '/v1/amigos/perfil' || path === '/v1/riscos'); if (!u) return [{ erro: 'telemóvel não reconhecido' }, 401];
+  if (path.startsWith('/v1/amigos/') && path !== '/v1/amigos/perfil' && path !== '/v1/amigos/apagar' && !u.nick) return [{ erro: 'escolha primeiro o seu @apelido' }, 400];
+  return fn(env, b, u);
+}
+
+export async function limparAmigos(env) {
+  await tabelasAmigos(env);
+  const a = Date.now();
+  await env.DB.batch([
+    env.DB.prepare('DELETE FROM msg WHERE (ent IS NOT NULL AND ent < ?1) OR at < ?2').bind(a - 30 * DIA, a - 60 * DIA),
+    env.DB.prepare('DELETE FROM risco WHERE at < ?1').bind(a - 8 * DIA),
+    env.DB.prepare('DELETE FROM rvoto WHERE id NOT IN (SELECT id FROM risco)'),
+    env.DB.prepare('UPDATE us SET la=NULL, lo=NULL WHERE pt < ?1').bind(a - 2 * DIA)]);
+}
