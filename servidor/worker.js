@@ -14,9 +14,11 @@
    Limpeza automática (cron diário): avisos de parque > 180 dias e troços evitados > 120 dias.
    --- v3 Amigos, chat e mural de riscos: ver amigos.js ---
    --- v4 Portão de camiões do cliente: ver portoes.js ---
+   --- v5 Contas da versão de teste (e-mail + palavra-passe, 30 dias): ver contas.js ---
    Precisa de uma base D1 ligada com o nome DB (ver LEIA-ME.md). As tabelas criam-se sozinhas no 1.º pedido. */
 import { rotaAmigos, tratarAmigos, limparAmigos } from './amigos.js';
 import { postPortoes, getPortoes, limparPortoes } from './portoes.js';
+import { rotaContas, tratarContas, limparContas } from './contas.js';
 const KEYS = new Set(['toilets', 'shower', 'parking', 'gate', 'rest', 'cafe', 'shop']);
 const VALS = new Set(['free', 'paid', 'tag', 'no', 'yes']);
 const MAX_MARCAS = 500, MAX_BODY = 200000;
@@ -148,7 +150,7 @@ export default {
     const url = new URL(req.url);
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
     try {
-      if (url.pathname === '/v1/saude') { if (env.DB) await tabelas(env); return json({ ok: true, servico: 'aventor-marcas', versao: 4, base: !!env.DB }); }
+      if (url.pathname === '/v1/saude') { if (env.DB) await tabelas(env); return json({ ok: true, servico: 'aventor-marcas', versao: 5, base: !!env.DB }); }
       if (url.pathname === '/v1/poi-marcas') {
         if (!env.DB) return json({ erro: 'base de dados DB não ligada' }, 500);
         await tabelas(env);
@@ -161,6 +163,8 @@ export default {
         const [o, st] = req.method === 'POST' ? await postPortoes(req, env) : req.method === 'GET' ? await getPortoes(url, env) : [{ erro: 'método não suportado' }, 405];
         return json(o, st || 200, req.method === 'GET' ? { 'Cache-Control': 'public, max-age=300' } : {});
       }
+      const fc = rotaContas(url.pathname);
+      if (fc) { if (!env.DB) return json({ erro: 'base de dados DB não ligada' }, 500); const [o, st] = await tratarContas(fc, req, env); return json(o, st || 200, { 'Cache-Control': 'no-store' }); }
       const fa = rotaAmigos(url.pathname);
       if (fa) { if (!env.DB) return json({ erro: 'base de dados DB não ligada' }, 500); const [o, st] = await tratarAmigos(fa, url.pathname, req, env); return json(o, st || 200, { 'Cache-Control': 'no-store' }); }
       const rotas = { '/v1/aprender': ['POST', aprender], '/v1/velocidades': ['GET', velocidades], '/v1/evitados': ['GET', evitados], '/v1/parques': ['GET', parques] };
@@ -174,5 +178,5 @@ export default {
       return json({ erro: 'não encontrado' }, 404);
     } catch (e) { return json({ erro: 'erro interno' }, 500); }
   },
-  async scheduled(ev, env, ctx) { if (env.DB) ctx.waitUntil(Promise.all([limpar(env), limparAmigos(env), limparPortoes(env)])); },
+  async scheduled(ev, env, ctx) { if (env.DB) ctx.waitUntil(Promise.all([limpar(env), limparAmigos(env), limparPortoes(env), limparContas(env)])); },
 };
