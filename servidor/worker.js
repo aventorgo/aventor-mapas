@@ -1,3 +1,4 @@
+// Publicado automaticamente pela Cloudflare (Workers Builds) a cada envio para main.
 /* AVENTOR – servidor próprio (Cloudflare Worker + D1): marcações de serviços pelos motoristas.
    Contrato: app/servidor/api-marcas-servicos.md
    POST /v1/poi-marcas  { dev, app, marcas:[{id,k,v,ll,nome,tipo,t}] }  -> { ok:true, gravadas:N }
