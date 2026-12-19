@@ -125,8 +125,8 @@ jobs:
           osmium tags-filter dados/mais.osm.pbf w/highway=motorway,trunk,primary -o dados/estradas.osm.pbf --overwrite
           python3 scripts/fronteiras.py dados/estradas.osm.pbf dados/pais.geojson dados/vizinhos.geojson saida/$I-info.json
           rm dados/estradas.osm.pbf
-          # limites de peso franceses (maxweightrating) que o Valhalla não lê → maxweight / hgv=destination (scripts/pesos_camiao.py)
-          osmium tags-filter -R dados/mais.osm.pbf w/maxweightrating w/maxweightrating:hgv -o dados/peso-sel.osm.pbf --overwrite
+          # limites de peso franceses (maxweightrating) e túneis ADR (hazmat:adr_tunnel_cat) que o Valhalla não lê → maxweight / hgv=destination / hazmat=no (scripts/pesos_camiao.py)
+          osmium tags-filter -R dados/mais.osm.pbf w/maxweightrating w/maxweightrating:hgv w/hazmat:adr_tunnel_cat -o dados/peso-sel.osm.pbf --overwrite
           python3 scripts/pesos_camiao.py dados/peso-sel.osm.pbf dados/peso.osc
           osmium apply-changes dados/mais.osm.pbf dados/peso.osc -o dados/rota.osm.pbf --overwrite
           rm -f dados/peso-sel.osm.pbf dados/peso.osc
