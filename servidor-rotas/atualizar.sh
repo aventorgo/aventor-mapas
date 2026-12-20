@@ -6,7 +6,7 @@
 set -euo pipefail
 A=${AVENTOR_DIR:-/opt/aventor}; R=${AVENTOR_REPO:-$A/repo}; IMG=ghcr.io/valhalla/valhalla:3.9.3
 exec 9>$A/.lock; flock -n 9 || { echo "já está a atualizar"; exit 0; }
-N=$A/build-$(date -u +%Y%m%d); rm -rf "$N"; mkdir -p "$N/fontes"; cd "$N"
+N=$A/build-$(date -u +%Y%m%d%H%M); rm -rf "$N"; mkdir -p "$N/fontes"; cd "$N"
 echo "== $(date -u) início $N"
 docker pull -q $IMG
 # 1. extratos Geofabrik dos países do pacotes.json
