@@ -1,0 +1,24 @@
+# AVENTOR – preço do gasóleo nos postos (fontes oficiais abertas de ES, FR, IT, PT), atualizado TODOS OS DIAS.
+# Publicado no ramo "precos" (sem histórico), servido grátis por raw.githubusercontent.com. Ver scripts/precos.py.
+name: Precos combustivel
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '15 5,13 * * *'   # 05:15 e 13:15 UTC
+permissions:
+  contents: write
+concurrency: { group: precos, cancel-in-progress: true }
+jobs:
+  precos:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: Baixar e ler os preços
+        run: python3 scripts/precos.py saida/precos
+      - name: Publicar no ramo precos
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          cd saida && git init -q -b precos && git config user.name 'AVENTOR dados' && git config user.email 'actions@users.noreply.github.com'
+          git add -A && git commit -qm "Precos $(date -u +%F' '%H:%M)"
+          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" precos
