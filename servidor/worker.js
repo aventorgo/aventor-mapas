@@ -17,6 +17,7 @@
    --- v5 Contas da versão de teste (e-mail + palavra-passe, 30 dias): ver contas.js ---
    --- v6 Placas de velocidade lidas pela câmara (confirmadas por 2+ camiões): ver placas.js ---
    --- v7 Vias bloqueadas marcadas pelos motoristas (desvio automático): ver bloqueios.js ---
+   --- v8 (20/12) GET /v1/config -> { rotas } (servidor de rotas próprio, ver servidor-rotas/); cota diária das velocidades (D1 grátis) ---
    Precisa de uma base D1 ligada com o nome DB (ver LEIA-ME.md). As tabelas criam-se sozinhas no 1.º pedido. */
 import { rotaAmigos, tratarAmigos, limparAmigos } from './amigos.js';
 import { postPortoes, getPortoes, limparPortoes } from './portoes.js';
@@ -44,7 +45,8 @@ async function tabelas(env) {
     env.DB.prepare('CREATE TABLE IF NOT EXISTS vel (la INTEGER, lo INTEGER, d INTEGER, soma REAL, n INTEGER, t INTEGER, PRIMARY KEY (la, lo, d))'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS evit (la INTEGER, lo INTEGER, d INTEGER, dev TEXT, t INTEGER, PRIMARY KEY (la, lo, d, dev))'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS parq (poi TEXT, dev TEXT, wd INTEGER, h INTEGER, e TEXT, t INTEGER, PRIMARY KEY (poi, dev, wd, h))'),
-    env.DB.prepare('CREATE INDEX IF NOT EXISTS parq_poi ON parq(poi, t)')]);
+    env.DB.prepare('CREATE INDEX IF NOT EXISTS parq_poi ON parq(poi, t)'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS cota (dia TEXT PRIMARY KEY, n INTEGER)')]);
   pronto = true;
 }
 
@@ -87,7 +89,7 @@ async function get(url, env) {
 
 
 /* ---------- v2: aprender com todos os motoristas ---------- */
-const G = 0.002, MAX_ITENS = 1500;
+const G = 0.002, MAX_ITENS = 1500, COTA_VEL = 60000;
 const cel = c => { const m = /^(-?\d{1,6}):(-?\d{1,6})$/.exec(typeof c === 'string' ? c : ''); if (!m) return null; const la = +m[1], lo = +m[2]; return Math.abs(la * G) <= 90 && Math.abs(lo * G) <= 180 ? [la, lo] : null; };
 const dir = d => (Number.isInteger(d) && d >= 0 && d <= 7 ? d : null);
 const bbox = url => { const b = (url.searchParams.get('bbox') || '').split(',').map(Number); if (b.length !== 4 || b.some(x => !isFinite(x))) return null;
@@ -98,7 +100,12 @@ async function aprender(req, env) {
   let b; try { const txt = await req.text(); if (txt.length > MAX_BODY) return json({ erro: 'demasiado grande' }, 413); b = JSON.parse(txt); } catch (e) { return json({ erro: 'JSON inválido' }, 400); }
   const dev = str(b && b.dev, 64); if (!/^[A-Za-z0-9_-]{6,64}$/.test(dev)) return json({ erro: 'dev inválido' }, 400);
   const agora = Date.now(), st = [];
-  for (const x of (Array.isArray(b.vel) ? b.vel : []).slice(0, MAX_ITENS)) {
+  /* v8 (20/12): o plano grátis da D1 aceita 100 000 linhas escritas por dia; passando disso TODA a base pára até à meia-noite UTC
+     (marcas, amigos, bloqueios…). As velocidades são o que mais escreve → param sozinhas quando o dia chega a COTA_VEL linhas. */
+  const dia = new Date(agora).toISOString().slice(0, 10);
+  const usadas = ((await env.DB.prepare('SELECT n FROM cota WHERE dia=?1').bind(dia).first()) || {}).n || 0;
+  const velOk = usadas < COTA_VEL;
+  for (const x of (velOk && Array.isArray(b.vel) ? b.vel : []).slice(0, MAX_ITENS)) {
     const c = x && cel(x.c), d = x && dir(x.d), v = x && Number(x.v), n = x && Math.min(Math.max(1, Math.floor(Number(x.n) || 1)), 60);
     if (!c || d === null || !(v >= 3 && v <= 130)) continue;          // camião: ignora parado e valores impossíveis
     st.push(env.DB.prepare('INSERT INTO vel(la,lo,d,soma,n,t) VALUES(?1,?2,?3,?4,?5,?6) ON CONFLICT(la,lo,d) DO UPDATE SET soma=vel.soma+excluded.soma, n=vel.n+excluded.n, t=excluded.t').bind(c[0], c[1], d, v * n, n, agora));
@@ -115,8 +122,9 @@ async function aprender(req, env) {
     const h = Number.isInteger(x.h) && x.h >= 0 && x.h <= 23 ? x.h : new Date(t + 3600000).getUTCHours();
     st.push(env.DB.prepare('INSERT INTO parq(poi,dev,wd,h,e,t) VALUES(?1,?2,?3,?4,?5,?6) ON CONFLICT(poi,dev,wd,h) DO UPDATE SET e=excluded.e, t=excluded.t').bind(id, dev, wd, h, e, t));
   }
+  if (st.length) st.push(env.DB.prepare('INSERT INTO cota(dia,n) VALUES(?1,?2) ON CONFLICT(dia) DO UPDATE SET n=cota.n+excluded.n').bind(dia, st.length + 1));
   for (let i = 0; i < st.length; i += 100) await env.DB.batch(st.slice(i, i + 100));
-  return json({ ok: true, gravadas: st.length });
+  return json({ ok: true, gravadas: st.length, ...(velOk ? {} : { vel: 'cota do dia cheia' }) });
 }
 
 async function velocidades(url, env) {
@@ -146,7 +154,8 @@ async function limpar(env) {
   const agora = Date.now();
   await env.DB.batch([
     env.DB.prepare('DELETE FROM parq WHERE t < ?1').bind(agora - 180 * 86400000),
-    env.DB.prepare('DELETE FROM evit WHERE t < ?1').bind(agora - 120 * 86400000)]);
+    env.DB.prepare('DELETE FROM evit WHERE t < ?1').bind(agora - 120 * 86400000),
+    env.DB.prepare('DELETE FROM cota WHERE dia < ?1').bind(new Date(agora - 7 * 86400000).toISOString().slice(0, 10))]);
 }
 
 export default {
@@ -154,7 +163,9 @@ export default {
     const url = new URL(req.url);
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
     try {
-      if (url.pathname === '/v1/saude') { if (env.DB) await tabelas(env); return json({ ok: true, servico: 'aventor-marcas', versao: 7, base: !!env.DB }); }
+      if (url.pathname === '/v1/saude') { if (env.DB) await tabelas(env); return json({ ok: true, servico: 'aventor-marcas', versao: 8, base: !!env.DB }); }
+      // v8: configuração que o app lê sozinho (zero configuração): endereço do servidor de rotas próprio (wrangler.toml ROTAS_URL; vazio = desligado)
+      if (url.pathname === '/v1/config') return json({ rotas: String(env.ROTAS_URL || '') }, 200, { 'Cache-Control': 'public, max-age=600' });
       if (url.pathname === '/v1/poi-marcas') {
         if (!env.DB) return json({ erro: 'base de dados DB não ligada' }, 500);
         await tabelas(env);

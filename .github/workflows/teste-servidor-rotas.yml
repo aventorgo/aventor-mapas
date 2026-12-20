@@ -1,0 +1,40 @@
+# Teste do servidor de rotas próprio (servidor-rotas/) numa máquina arm64 igual à da Oracle (Ubuntu 24.04 arm64):
+# prepara só os países escolhidos, arranca o Valhalla e pede rotas de camião (incluindo uma com 12 pontos).
+name: Teste servidor de rotas
+on:
+  workflow_dispatch:
+    inputs:
+      paises: { description: 'pacotes (ids do pacotes.json)', default: 'lu' }
+jobs:
+  teste:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ferramentas (as mesmas do instalar.sh)
+        run: |
+          sudo apt-get update -q && sudo apt-get install -y -q osmium-tool python3-osmium jq
+          docker --version
+      - name: Preparar mapas e arrancar (atualizar.sh)
+        run: |
+          sudo mkdir -p /srv/av && sudo chown $USER /srv/av
+          sudo PAISES="${{ github.event.inputs.paises }}" AVENTOR_DIR=/srv/av AVENTOR_REPO=$PWD bash servidor-rotas/atualizar.sh
+          jq '.service_limits.truck.max_locations, .mjolnir.max_cache_size' /srv/av/ativo/valhalla.json
+      - name: Pedir rotas de camião
+        run: |
+          python3 - <<'PY'
+          import json, urllib.request
+          def post(path, b):
+              r = urllib.request.urlopen(urllib.request.Request('http://127.0.0.1:8002' + path, json.dumps(b).encode(), {'Content-Type': 'application/json'}), timeout=60)
+              return json.load(r), r.headers.get('Access-Control-Allow-Origin')
+          truck = {'height': 4, 'width': 2.55, 'length': 16.5, 'weight': 40, 'axle_load': 11.5, 'axle_count': 5, 'maneuver_penalty': 12}
+          a, b = (6.13, 49.61), (5.98, 49.50)
+          j, cors = post('/route', {'locations': [{'lat': a[1], 'lon': a[0]}, {'lat': b[1], 'lon': b[0]}], 'costing': 'truck', 'costing_options': {'truck': truck}, 'alternates': 2, 'units': 'kilometers', 'language': 'pt-PT'})
+          print('rota', j['trip']['summary']['length'], 'km', round(j['trip']['summary']['time'] / 60), 'min; alternativas', len(j.get('alternates', [])), '; CORS', cors)
+          locs = [{'lat': a[1] + (b[1] - a[1]) * i / 11, 'lon': a[0] + (b[0] - a[0]) * i / 11, 'type': 'break_through' if 0 < i < 11 else 'break'} for i in range(12)]
+          j, _ = post('/route', {'locations': locs, 'costing': 'truck', 'costing_options': {'truck': truck}, 'units': 'kilometers'})
+          print('12 pontos OK:', len(j['trip']['legs']), 'troços', j['trip']['summary']['length'], 'km')
+          sh = [{'lat': a[1] + (b[1] - a[1]) * i / 50, 'lon': a[0] + (b[0] - a[0]) * i / 50} for i in range(51)]
+          j, _ = post('/trace_attributes', {'shape': sh, 'costing': 'truck', 'shape_match': 'map_snap', 'filters': {'attributes': ['edge.way_id', 'admin.country_code'], 'action': 'include'}})
+          print('trace_attributes:', len(j.get('edges', [])), 'troços; países', sorted({x.get('country_code') for x in j.get('admins', [])}))
+          PY
