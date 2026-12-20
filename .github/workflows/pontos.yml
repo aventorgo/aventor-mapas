@@ -2,13 +2,14 @@
 # O app lê-os em vez do Overpass público (mais rápido e sem "servidor ocupado"): postos, parques, radares, SOS, portagens,
 # pontes com peso, túneis ADR, proibições, limites para camiões, proibições de ultrapassar…
 # Publicado no ramo "dados" (pasta pontos/), servido grátis por raw.githubusercontent.com. Só dados OSM (ODbL); nada da HERE.
-# Correr à mão: Actions → Pontos OSM → Run workflow (paises vazio = todos e publica; ex.: portugal,spain = só teste, não publica).
+# Correr à mão: Actions → Pontos OSM → Run workflow (paises vazio = todos; ex.: italy,belgium = só esses, os outros ficam como estavam).
+# Cópia por país na release "pontos": se a Geofabrik falhar num país, fica o da semana anterior.
 name: Pontos OSM
 on:
   workflow_dispatch:
     inputs:
       paises:
-        description: 'Extratos Geofabrik a fazer (ex.: portugal,spain). Vazio = todos'
+        description: 'Extratos Geofabrik a refazer (ex.: italy,belgium). Vazio = todos'
         required: false
         default: ''
   schedule:
@@ -73,15 +74,27 @@ jobs:
       - run: pip install --quiet shapely
       - uses: actions/download-artifact@v4
         with: { pattern: 'pontos-*', path: entrada }
+      - name: Países que falharam (ou não pedidos) = os da semana anterior; os novos ficam guardados para a próxima vez
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          gh release view pontos >/dev/null 2>&1 || gh release create pontos --latest=false --title 'Pontos OSM (fontes por país)' --notes 'Cópia por país dos pontos de camião (workflow Pontos OSM). Se a Geofabrik falhar numa semana, usa-se a da semana anterior. Dados © colaboradores do OpenStreetMap, ODbL.'
+          mkdir -p entrada
+          for n in $(python3 -c "import json;print(' '.join(s.split('/')[-1] for p in json.load(open('pacotes.json')) for s in p.get('src',[])))"); do
+            if [ -f entrada/pontos-$n/$n.poly ]; then
+              tar -czf pontos-$n.tgz -C entrada/pontos-$n . && gh release upload pontos pontos-$n.tgz --clobber && rm pontos-$n.tgz
+            else
+              rm -rf entrada/pontos-$n; mkdir -p entrada/pontos-$n
+              if gh release download pontos -p pontos-$n.tgz -O - 2>/dev/null | tar -xzf - -C entrada/pontos-$n; then echo "::warning::$n: dados da semana anterior"; else rm -rf entrada/pontos-$n; echo "::warning::$n: sem dados (o app usa o Overpass neste país)"; fi
+            fi
+          done
+          ls entrada
       - name: Juntar e verificar
         run: |
-          ls entrada
           python3 scripts/pontos_juntar.py entrada saida/pontos
           du -sh saida/pontos
           T=$(du -sm saida | cut -f1); if [ "$T" -gt 900 ]; then echo "::error::Dados com $T MB: perto do limite recomendado do GitHub (1 GB). Não publico."; exit 1; fi
           cp scripts/pontos-LEIA-ME.md saida/LEIA-ME.md
       - name: Publicar no ramo dados (substitui o anterior; sem histórico, o repositório não cresce)
-        if: ${{ github.event.inputs.paises == '' }}   # com países escolhidos = só teste (não publica metade da Europa)
         env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           cd saida

@@ -24,6 +24,6 @@ Os ficheiros ficam na release `mapas`. O app lê `https://github.com/<dono>/aven
 Workflow **Pontos OSM** (`.github/workflows/pontos.yml`, segundas 03:30 UTC): dos mesmos extratos Geofabrik tira só o que interessa a camiões
 (postos, parques, radares, SOS, portagens, aduanas, pontes com peso, túneis ADR, proibições, `maxspeed:hgv`, `overtaking*`),
 `scripts/pontos.py` faz quadrículas de 0,25° e `scripts/pontos_juntar.py` publica-as comprimidas no ramo **`dados`** (pasta `pontos/`, substituído a cada semana, sem histórico).
-O app (`js/osmdados.js`) lê-as por `raw.githubusercontent.com` antes do Overpass público. Com países escolhidos no Run workflow é só teste (não publica).
+O app (`js/osmdados.js`) lê-as por `raw.githubusercontent.com` antes do Overpass público. Cópia por país na release `pontos`: país que falhe no download fica com os dados da semana anterior; no Run workflow pode-se refazer só alguns países (ex.: `italy,belgium`).
 
 Dados © colaboradores do OpenStreetMap, licença ODbL (Geofabrik). Para mais regiões, acrescentar em `pacotes.json` e no workflow.
