@@ -42,10 +42,10 @@ jq '.mjolnir.max_cache_size = 1500000000
   | .service_limits.max_exclude_locations = 100' base.json > valhalla.json
 test -s rota.tar
 # 5. troca e reinicia
-OLD=$(readlink -f $A/ativo 2>/dev/null || true)
+OLD=$(readlink -e $A/ativo 2>/dev/null || true)   # -e: vazio se ainda não há mapas
 ln -sfn "$N" $A/ativo
 AVENTOR_DIR=$A bash $R/servidor-rotas/arrancar.sh
 sleep 20
 curl -fsS http://127.0.0.1:8002/status | head -c 300; echo
-[ -n "$OLD" ] && [ "$OLD" != "$N" ] && rm -rf "$OLD"
+case "$OLD" in "$A"/build-*) [ "$OLD" != "$N" ] && rm -rf "$OLD" ;; esac
 echo "== $(date -u) pronto $N ($(du -sh $N | cut -f1))"
