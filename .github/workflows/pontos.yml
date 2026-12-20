@@ -40,7 +40,7 @@ jobs:
     timeout-minutes: 120
     strategy:
       fail-fast: false
-      max-parallel: 20
+      max-parallel: 6   # a Geofabrik recusa ligações com 20 de uma vez (Bélgica falhou a 20/12)
       matrix:
         f: ${{ fromJson(needs.lista.outputs.m) }}
     steps:
@@ -53,8 +53,8 @@ jobs:
       - name: Baixar ${{ matrix.f.s }} (Geofabrik)
         run: |
           U=https://download.geofabrik.de/${{ matrix.f.s }}
-          aria2c --console-log-level=warn --summary-interval=120 -x 4 -s 4 -k 50M --max-tries=5 --retry-wait=30 -d /mnt/w -o p.osm.pbf $U-latest.osm.pbf || { rm -f /mnt/w/p.osm.pbf*; curl -sSfL --retry 10 -o /mnt/w/p.osm.pbf $U-latest.osm.pbf; }
-          mkdir -p /mnt/w/out && curl -sSfL --retry 10 -o /mnt/w/out/${{ matrix.f.n }}.poly $U.poly
+          aria2c --console-log-level=warn --summary-interval=120 -x 4 -s 4 -k 50M --max-tries=5 --retry-wait=30 -d /mnt/w -o p.osm.pbf $U-latest.osm.pbf || { rm -f /mnt/w/p.osm.pbf*; sleep 60; curl -sSfL --retry 10 --retry-all-errors --retry-delay 30 -o /mnt/w/p.osm.pbf $U-latest.osm.pbf; }
+          mkdir -p /mnt/w/out && curl -sSfL --retry 10 --retry-all-errors --retry-delay 30 -o /mnt/w/out/${{ matrix.f.n }}.poly $U.poly
       - name: Só o que interessa a camiões + quadrículas
         run: |
           osmium tags-filter /mnt/w/p.osm.pbf -e scripts/pontos-filtro.txt -o /mnt/w/f.osm.pbf --overwrite

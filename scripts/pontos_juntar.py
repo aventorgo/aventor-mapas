@@ -3,7 +3,7 @@
 Uso: pontos_juntar.py <pasta com pontos-<id>/ (quadrículas *.json + contornos *.poly)> <pasta de saída>
 Saída: <saída>/index.json  {"v": data, "attr": ..., "t": [chaves], "cov": [[[lon,lat],...], ...]}
        <saída>/t/<tx>_<ty>.json.gz  (a mesma quadrícula vinda de dois países é juntada sem repetidos)
-"cov" = contorno dos países cobertos (Geofabrik .poly, simplificado): fora dele o app continua a perguntar ao Overpass."""
+"cov" = contornos (e buracos, regra par/ímpar) dos países cobertos (Geofabrik .poly, simplificado): fora dele o app continua a perguntar ao Overpass."""
 import glob, gzip, json, os, sys, datetime
 from shapely.geometry import Polygon, MultiPolygon, mapping
 from shapely.ops import unary_union
@@ -41,7 +41,8 @@ polys = [read_poly(p) for p in glob.glob(os.path.join(SRC, 'pontos-*', '*.poly')
 cov = unary_union(polys).simplify(0.005) if polys else None
 rings = []
 for g in (cov.geoms if isinstance(cov, MultiPolygon) else [cov] if cov else []):
-    rings.append([[round(x, 3), round(y, 3)] for x, y in g.exterior.coords])
+    # contorno e buracos (país em falta no meio, ex.: Bélgica se a Geofabrik falhar): o app usa a regra par/ímpar
+    for r in [g.exterior] + list(g.interiors): rings.append([[round(x, 3), round(y, 3)] for x, y in r.coords])
 
 tot = 0
 for k, m in merged.items():
