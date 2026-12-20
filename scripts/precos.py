@@ -8,7 +8,7 @@ Fontes (dados públicos dos governos; cada país só entra se o download e a lei
   pt  DGEG – precoscombustiveis.dgeg.gov.pt API PesquisarPostos (Gasóleo simples, id 2101)
 Uso: python3 precos.py SAIDA [es,fr,it,pt]"""
 import csv, gzip, io, json, os, sys, time, urllib.request, zipfile, xml.etree.ElementTree as ET
-UA = {'User-Agent': 'AVENTOR-dados/1.0 (+https://github.com/juliooliveirabra/aventor-mapas)'}
+UA = {'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AVENTOR-dados/1.0 (+https://github.com/juliooliveirabra/aventor-mapas)', 'Accept': 'application/json, text/plain, */*'}
 def get(u, t=180):
     for k in range(4):
         try:
@@ -40,6 +40,8 @@ def fr():
 def it():
     def rows(u):
         t = get(u).decode('utf-8', 'replace').splitlines()
+        print('  ', u.split('/')[-1], len(t), 'linhas:', t[:3], flush=True)
+        if len(t) > 1 and t[0].lower().startswith('idimpianto'): t = ['x'] + t   # sem a linha "Estrazione del …"
         sep = '|' if t[1].count('|') > t[1].count(';') else ';'
         return list(csv.reader(t[2:], delimiter=sep)), t[1].split(sep)
     pr, hp = rows('https://www.mimit.gov.it/images/exportCSV/prezzo_alle_8.csv')
