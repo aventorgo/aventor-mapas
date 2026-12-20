@@ -18,7 +18,10 @@ if ! swapon --show | grep -q /swapfile; then
 fi
 
 apt-get update -q
-apt-get install -y -q docker.io osmium-tool python3-pyosmium caddy git curl jq iptables-persistent
+apt-get install -y -q docker.io osmium-tool python3-venv caddy git curl jq iptables-persistent
+# pyosmium recente (o do Ubuntu 24.04 é antigo demais para scripts/pesos_camiao.py)
+[ -x $A/venv/bin/python ] || python3 -m venv $A/venv
+$A/venv/bin/pip install -q --upgrade osmium
 systemctl enable --now docker
 
 for P in 80 443; do

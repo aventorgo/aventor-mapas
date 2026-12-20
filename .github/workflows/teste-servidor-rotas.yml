@@ -13,11 +13,11 @@ jobs:
       - uses: actions/checkout@v4
       - name: Ferramentas (as mesmas do instalar.sh)
         run: |
-          sudo apt-get update -q && sudo apt-get install -y -q osmium-tool python3-pyosmium jq
+          sudo apt-get update -q && sudo apt-get install -y -q osmium-tool python3-venv jq
+          sudo mkdir -p /srv/av && sudo python3 -m venv /srv/av/venv && sudo /srv/av/venv/bin/pip install -q --upgrade osmium
           docker --version
       - name: Preparar mapas e arrancar (atualizar.sh)
         run: |
-          sudo mkdir -p /srv/av && sudo chown $USER /srv/av
           sudo PAISES="${{ github.event.inputs.paises }}" AVENTOR_DIR=/srv/av AVENTOR_REPO=$PWD bash servidor-rotas/atualizar.sh
           jq '.service_limits.truck.max_locations, .mjolnir.max_cache_size' /srv/av/ativo/valhalla.json
       - name: Pedir rotas de camião

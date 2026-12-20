@@ -20,7 +20,7 @@ ls -la fontes
 osmium merge fontes/*.osm.pbf -o tudo.osm.pbf --overwrite
 rm -rf fontes
 osmium tags-filter -R tudo.osm.pbf w/maxweightrating w/maxweightrating:hgv w/hazmat:adr_tunnel_cat -o sel.osm.pbf --overwrite
-python3 $R/scripts/pesos_camiao.py sel.osm.pbf peso.osc
+$A/venv/bin/python $R/scripts/pesos_camiao.py sel.osm.pbf peso.osc
 osmium apply-changes tudo.osm.pbf peso.osc -o rota.osm.pbf --overwrite
 rm -f sel.osm.pbf peso.osc tudo.osm.pbf
 # 3. Valhalla: países (regras de camião por país + aviso de fronteira), fusos, rede de estradas
