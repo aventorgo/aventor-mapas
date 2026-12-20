@@ -1,0 +1,90 @@
+# AVENTOR – pontos e regras de camião de toda a Europa coberta (OpenStreetMap via Geofabrik), atualizados TODAS AS SEMANAS.
+# O app lê-os em vez do Overpass público (mais rápido e sem "servidor ocupado"): postos, parques, radares, SOS, portagens,
+# pontes com peso, túneis ADR, proibições, limites para camiões, proibições de ultrapassar…
+# Publicado no ramo "dados" (pasta pontos/), servido grátis por raw.githubusercontent.com. Só dados OSM (ODbL); nada da HERE.
+# Correr à mão: Actions → Pontos OSM → Run workflow (paises vazio = todos e publica; ex.: portugal,spain = só teste, não publica).
+name: Pontos OSM
+on:
+  workflow_dispatch:
+    inputs:
+      paises:
+        description: 'Extratos Geofabrik a fazer (ex.: portugal,spain). Vazio = todos'
+        required: false
+        default: ''
+  schedule:
+    - cron: '30 3 * * 1'   # segunda-feira 03:30 UTC
+permissions:
+  contents: write
+concurrency: { group: pontos, cancel-in-progress: false }
+jobs:
+  lista:
+    runs-on: ubuntu-latest
+    outputs:
+      m: ${{ steps.m.outputs.m }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: m
+        run: |
+          python3 - <<'PY' >> $GITHUB_OUTPUT
+          import json, os
+          want = [x.strip() for x in os.environ.get('P', '').split(',') if x.strip()]
+          src = [s for p in json.load(open('pacotes.json')) for s in p.get('src', [])]
+          src = [s for s in src if not want or s.split('/')[-1] in want]
+          print('m=' + json.dumps([{'n': s.split('/')[-1], 's': s} for s in src]))
+          PY
+        env: { P: '${{ github.event.inputs.paises }}' }
+
+  pais:
+    needs: lista
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        f: ${{ fromJson(needs.lista.outputs.m) }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ferramentas
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc || true
+          sudo apt-get update -qq && sudo apt-get install -y -qq osmium-tool aria2 && pip install --quiet osmium
+          sudo mkdir -p /mnt/w && sudo chown -R $USER /mnt/w
+      - name: Baixar ${{ matrix.f.s }} (Geofabrik)
+        run: |
+          U=https://download.geofabrik.de/${{ matrix.f.s }}
+          aria2c --console-log-level=warn --summary-interval=120 -x 4 -s 4 -k 50M --max-tries=5 --retry-wait=30 -d /mnt/w -o p.osm.pbf $U-latest.osm.pbf || { rm -f /mnt/w/p.osm.pbf*; curl -sSfL --retry 10 -o /mnt/w/p.osm.pbf $U-latest.osm.pbf; }
+          mkdir -p /mnt/w/out && curl -sSfL --retry 10 -o /mnt/w/out/${{ matrix.f.n }}.poly $U.poly
+      - name: Só o que interessa a camiões + quadrículas
+        run: |
+          osmium tags-filter /mnt/w/p.osm.pbf -e scripts/pontos-filtro.txt -o /mnt/w/f.osm.pbf --overwrite
+          rm /mnt/w/p.osm.pbf; ls -la /mnt/w
+          python3 scripts/pontos.py /mnt/w/f.osm.pbf /mnt/w/out
+          du -sh /mnt/w/out
+      - uses: actions/upload-artifact@v4
+        with: { name: 'pontos-${{ matrix.f.n }}', path: /mnt/w/out, retention-days: 2 }
+
+  publicar:
+    needs: pais
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install --quiet shapely
+      - uses: actions/download-artifact@v4
+        with: { pattern: 'pontos-*', path: entrada }
+      - name: Juntar e verificar
+        run: |
+          ls entrada
+          python3 scripts/pontos_juntar.py entrada saida/pontos
+          du -sh saida/pontos
+          T=$(du -sm saida | cut -f1); if [ "$T" -gt 900 ]; then echo "::error::Dados com $T MB: perto do limite recomendado do GitHub (1 GB). Não publico."; exit 1; fi
+          cp scripts/pontos-LEIA-ME.md saida/LEIA-ME.md
+      - name: Publicar no ramo dados (substitui o anterior; sem histórico, o repositório não cresce)
+        if: ${{ github.event.inputs.paises == '' }}   # com países escolhidos = só teste (não publica metade da Europa)
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          cd saida
+          git init -q -b dados && git config user.name 'AVENTOR dados' && git config user.email 'actions@users.noreply.github.com'
+          git add -A && git commit -qm "Pontos OSM $(date -u +%F)"
+          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" dados
