@@ -18,7 +18,7 @@ if ! swapon --show | grep -q /swapfile; then
 fi
 
 apt-get update -q
-apt-get install -y -q docker.io osmium-tool python3-osmium caddy git curl jq iptables-persistent
+apt-get install -y -q docker.io osmium-tool python3-pyosmium caddy git curl jq iptables-persistent
 systemctl enable --now docker
 
 for P in 80 443; do
