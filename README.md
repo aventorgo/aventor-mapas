@@ -19,4 +19,11 @@ O workflow é gerado por `scripts/gerar_workflow.py` a partir de `pacotes.json`.
 Correr: **Actions → Mapas offline → Run workflow** (também corre no dia 1 de cada mês).
 Os ficheiros ficam na release `mapas`. O app lê `https://github.com/<dono>/aventor-mapas/releases/download/mapas/manifest.json` (config.js `MAPS_URL`).
 
+## Pontos e regras de camião (todas as semanas)
+
+Workflow **Pontos OSM** (`.github/workflows/pontos.yml`, segundas 03:30 UTC): dos mesmos extratos Geofabrik tira só o que interessa a camiões
+(postos, parques, radares, SOS, portagens, aduanas, pontes com peso, túneis ADR, proibições, `maxspeed:hgv`, `overtaking*`),
+`scripts/pontos.py` faz quadrículas de 0,25° e `scripts/pontos_juntar.py` publica-as comprimidas no ramo **`dados`** (pasta `pontos/`, substituído a cada semana, sem histórico).
+O app (`js/osmdados.js`) lê-as por `raw.githubusercontent.com` antes do Overpass público. Com países escolhidos no Run workflow é só teste (não publica).
+
 Dados © colaboradores do OpenStreetMap, licença ODbL (Geofabrik). Para mais regiões, acrescentar em `pacotes.json` e no workflow.
