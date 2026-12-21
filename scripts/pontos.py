@@ -22,6 +22,10 @@ SIGN_CHAINS = re.compile(r'FR:B26|ES:R-?412|IT:II ?83|PL:C-?18')
 CCTV_ZONE = re.compile(r'parking|traffic|street|town|area')
 AMEN = {'fuel', 'shower', 'weighbridge', 'ferry_terminal', 'police', 'customs', 'vehicle_inspection', 'emergency_phone', 'chain_change_area'}
 
+# animais na pista (21/12): placa ou troço; valores da wiki OSM hazard=animal_crossing (+ os antigos) e códigos de placa
+SIGN_ANIMAL = re.compile(r'FR:A15|DE:142|ES:P-?2[34]')
+HAZ_ANIMAL = re.compile(r'^(animal_crossing|cattle|cow|deer|horses?|moose|reindeer|wild_animals?)$')
+
 def poi_node_or_area(t, is_node):
     """mesmo critério que as perguntas Overpass do app (POI_TYPES[*].q)"""
     g = t.get
@@ -38,6 +42,7 @@ def poi_node_or_area(t, is_node):
     if is_node:
         if g('highway') == 'speed_camera' or g('emergency') == 'phone' or g('railway') == 'level_crossing' or g('barrier') == 'toll_booth': return True
         if g('man_made') == 'surveillance' and CCTV_ZONE.search(g('surveillance:zone', '')): return True
+        if HAZ_ANIMAL.match(g('hazard', '')) or SIGN_ANIMAL.search(g('traffic_sign', '')): return True
         if SIGN_CHAINS.search(g('traffic_sign', '')) or g('mountain_pass') == 'yes': return True
     return False
 
@@ -50,6 +55,7 @@ def line_way(t):
     if g('tunnel') and g('tunnel') != 'no' and (g('hazmat:adr_tunnel_cat') or g('hazmat') == 'no'): return True
     if g('highway') and (g('hazmat') == 'no' or g('hazmat:water') == 'no' or re.search(r'\bno\b', g('hgv:conditional', ''))): return True
     if g('hgv') == 'no' and HW_NOHGV.match(g('highway', '')): return True
+    if g('highway') and HAZ_ANIMAL.match(g('hazard', '')): return True
     if g('highway') and (g('snow_chains') or g('snow_chains:conditional')): return True
     # regras (wayRules): limite para camiões e ultrapassagem
     if g('highway') and (g('maxspeed:hgv') or 'weight' in g('maxspeed:conditional', '') or 'weight' in g('maxspeed:hgv:conditional', '')): return True
