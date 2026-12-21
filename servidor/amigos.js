@@ -13,7 +13,7 @@
    POST /v1/amigos/remover  { dev, chave, nick }                         -> { ok }   (também cancela pedidos)
    POST /v1/amigos/procurar { dev, chave, nick?, ll? }                   -> { r:[{nick,nome,km?}] }
         nick: procura exata na rede; ll: motoristas "Visível para todos" a menos de 50 km (distância arredondada, nunca a posição).
-   POST /v1/amigos/midia    { dev, chave, para, tipo:'voz'|'foto', dur?, dados:"data:…;base64,…" } -> { ok, id }   (áudio até 2 min / foto; máx. ~500 KB)
+   POST /v1/amigos/midia    { dev, chave, para, tipo:'voz'|'foto'|'pdf', nome?, dur?, dados:"data:…;base64,…" } -> { ok, id }   (áudio até 2 min / foto; máx. ~500 KB)
    POST /v1/amigos/midia/ler{ dev, chave, id }                           -> { tipo, dur, dados }   (só o destinatário)
         No sync a mensagem vem com m:'voz'|'foto' e dur. Apaga-se 1 dia depois de ouvida/vista, ou 14 dias se nunca aberta.
    POST /v1/amigos/apagar   { dev, chave }                               -> { ok }   (apaga conta, amizades e mensagens: RGPD)
@@ -103,19 +103,20 @@ async function sync(env, b, u) {
 }
 
 /* áudio e fotos do chat (21/12/2026): D1 grátis, por isso pequenos, com limite por dia e apagados depois de abertos */
-const MAX_MIDIA = 700000, MIDIA_DIA = 60, MIDIA_TOTAL = 700;   // base64 (~512 KB); 700 × 700 KB fica abaixo dos 500 MB grátis da D1
-const TIPOS = { voz: [/^data:audio\/(mp4|webm|ogg|aac|mpeg)(;codecs=[a-z0-9.,"]+)?;base64,/, '🎤 Mensagem de voz'], foto: [/^data:image\/jpeg;base64,/, '📷 Foto'] };
+const MAX_MIDIA = 700000, MIDIA_DIA = 60, MIDIA_TOTAL = 480, MAX_PDF = 1300000, PDF_TOTAL = 90;   // base64: 700 KB (~512 KB) voz/foto, 1,3 MB (~950 KB) PDF; 480 × 0,7 + 90 × 1,3 = 453 MB, abaixo dos 500 MB grátis da D1
+const TIPOS = { voz: [/^data:audio\/(mp4|webm|ogg|aac|mpeg)(;codecs=[a-z0-9.,"]+)?;base64,/, '🎤 Mensagem de voz'], foto: [/^data:image\/jpeg;base64,/, '📷 Foto'], pdf: [/^data:application\/pdf;base64,JVBERi/, '📄 ficheiro.pdf'] };
 async function midia(env, b, u) {
   const T = Object.hasOwn(TIPOS, b.tipo) ? TIPOS[b.tipo] : null, dados = typeof b.dados === 'string' ? b.dados : '';
   if (!T || !T[0].test(dados.slice(0, 80)) || !/^[A-Za-z0-9+/=]+$/.test(dados.slice(dados.indexOf(';base64,') + 8))) return [{ erro: 'ficheiro inválido' }, 400];
-  if (dados.length > MAX_MIDIA) return [{ erro: 'demasiado grande' }, 413];
+  const pdf = b.tipo === 'pdf', nome = pdf && s(b.nome, 80).replace(/[\u0000-\u001f<>]/g, ''), txt = nome ? '📄 ' + nome : T[1];
+  if (dados.length > (pdf ? MAX_PDF : MAX_MIDIA)) return [{ erro: 'demasiado grande' }, 413];
   const o = await porNick(env, normNick(b.para)), a = o && await env.DB.prepare('SELECT 1 AS x FROM am WHERE a=?1 AND b=?2 AND estado=\'amigos\'').bind(u.dev, o.dev).first();
   if (!a) return [{ erro: 'só para amigos' }, 403];
-  const agora = Date.now(), n = await env.DB.prepare('SELECT (SELECT COUNT(*) FROM midia WHERE de=?1 AND at>?2) AS eu, (SELECT COUNT(*) FROM midia) AS tudo').bind(u.dev, agora - DIA).first();
+  const agora = Date.now(), n = await env.DB.prepare('SELECT (SELECT COUNT(*) FROM midia WHERE de=?1 AND at>?2) AS eu, (SELECT COUNT(*) FROM midia WHERE (tipo=\'pdf\')=?3) AS tudo').bind(u.dev, agora - DIA, pdf ? 1 : 0).first();
   if (n.eu >= MIDIA_DIA) return [{ erro: 'demasiados áudios e fotos hoje' }, 429];
-  if (n.tudo >= MIDIA_TOTAL) return [{ erro: 'servidor cheio, tente mais tarde' }, 503];
+  if (n.tudo >= (pdf ? PDF_TOTAL : MIDIA_TOTAL)) return [{ erro: 'servidor cheio, tente mais tarde' }, 503];
   const r = await env.DB.batch([
-    env.DB.prepare('INSERT INTO msg(de,para,t,at) VALUES(?1,?2,?3,?4)').bind(u.dev, o.dev, T[1], agora),
+    env.DB.prepare('INSERT INTO msg(de,para,t,at) VALUES(?1,?2,?3,?4)').bind(u.dev, o.dev, txt, agora),
     env.DB.prepare('INSERT INTO midia(id,de,para,tipo,dur,dados,at) VALUES(last_insert_rowid(),?1,?2,?3,?4,?5,?6)').bind(u.dev, o.dev, b.tipo, Math.max(0, Math.min(600, Math.round(+b.dur || 0))), dados, agora)]);
   return [{ ok: true, id: r[0].meta.last_row_id }];
 }
@@ -209,7 +210,7 @@ export const rotaAmigos = p => ROTAS[p];
 
 export async function tratarAmigos(fn, path, req, env) {
   if (req.method !== 'POST') return [{ erro: 'use POST' }, 405];
-  const txt = await req.text(); if (txt.length > (path === '/v1/amigos/midia' ? MAX_MIDIA + 2000 : 20000)) return [{ erro: 'demasiado grande' }, 413];
+  const txt = await req.text(); if (txt.length > (path === '/v1/amigos/midia' ? MAX_PDF + 2000 : 20000)) return [{ erro: 'demasiado grande' }, 413];
   let b; try { b = JSON.parse(txt); } catch (e) { return [{ erro: 'JSON inválido' }, 400]; }
   if (!b || typeof b !== 'object') return [{ erro: 'JSON inválido' }, 400];
   await tabelasAmigos(env);
