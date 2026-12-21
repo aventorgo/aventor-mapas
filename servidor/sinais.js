@@ -1,13 +1,13 @@
 /* AVENTOR – placas fixas marcadas pelos motoristas (21/12/2026, utilizador na A31: proibido ultrapassar das 7 às 20 h, não existe na OSM).
    Não expiram: a placa fica até os motoristas dizerem que já não existe.
-   POST /v1/sinais { dev, k:'ovt'|'lim'|'sos'|'ani', v?, h?, a:[lon,lat], b?:[lon,lat], hdg?:0-359 }  -> { ok, id, estado:'novo'|'confirmado' }
-        k='ovt' proibido ultrapassar para camiões; k='lim' limite para camiões (v = 30…100 km/h); k='sos' poste SOS e k='ani' placa de animais (só o ponto a; h, b e v ignorados)
+   POST /v1/sinais { dev, k:'ovt'|'lim'|'sos'|'ani'|'len', v?, h?, a:[lon,lat], b?:[lon,lat], hdg?:0-359 }  -> { ok, id, estado:'novo'|'confirmado' }
+        k='ovt' proibido ultrapassar para camiões; k='lim' limite para camiões (v = 30…100 km/h); k='sos' poste SOS e k='ani' placa de animais, k='len' veículos lentos à direita (só o ponto a; h, b e v ignorados)
         h = horário "07:00-20:00" ou "Mo-Fr 07:00-20:00" (vazio = sempre); a = início, b = fim, hdg = sentido no início
    POST /v1/sinais { dev, id, nao:1 }   -> já não existe: quem marcou retira logo; de outros, 2 avisos (e mais avisos do que confirmações)
    GET  /v1/sinais?bbox=lon1,lat1,lon2,lat2 (máx. 1°)  -> { s:[{ id, k, v, h, a, b, hdg, n }] }
         n = motoristas que confirmam. O app usa 'ovt' com n>=1 e 'lim' só com n>=2 (ou se for do próprio).
    Sem identidade: só dev (aleatório do telemóvel). */
-const PONTO = ['sos', 'ani'], PERTO = 0.003, okLL = ll => Array.isArray(ll) && ll.length === 2 && ll.every(x => typeof x === 'number' && isFinite(x)) && Math.abs(ll[0]) <= 180 && Math.abs(ll[1]) <= 90;
+const PONTO = ['sos', 'ani', 'len'], PERTO = 0.003, okLL = ll => Array.isArray(ll) && ll.length === 2 && ll.every(x => typeof x === 'number' && isFinite(x)) && Math.abs(ll[0]) <= 180 && Math.abs(ll[1]) <= 90;
 const r6 = x => +(+x).toFixed(6), dif = (a, b) => Math.abs(((a - b + 540) % 360) - 180);
 const HORA = /^((Mo|Tu|We|Th|Fr|Sa|Su)(-(Mo|Tu|We|Th|Fr|Sa|Su))? )?([01]\d|2[0-3]):[0-5]\d-([01]\d|2[0-4]):[0-5]\d$/;
 
@@ -42,7 +42,7 @@ export async function postSinais(req, env) {
     return [{ ok: true, id: s.id, estado: fecha ? 'retirada' : 'aviso' }];
   }
 
-  const k = ['ovt', 'lim', 'sos', 'ani'].includes(b.k) ? b.k : ''; if (!k) return [{ erro: 'k inválido' }, 400];
+  const k = ['ovt', 'lim', 'sos', 'ani', 'len'].includes(b.k) ? b.k : ''; if (!k) return [{ erro: 'k inválido' }, 400];
   const v = k === 'lim' ? +b.v : null; if (k === 'lim' && !(v >= 30 && v <= 100 && v % 5 === 0)) return [{ erro: 'v inválido' }, 400];
   const h = b.h && !PONTO.includes(k) ? String(b.h) : ''; if (h && !HORA.test(h)) return [{ erro: 'h inválido' }, 400];
   if (!okLL(b.a)) return [{ erro: 'a inválido' }, 400];
