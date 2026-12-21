@@ -30,6 +30,7 @@ import { postBloq, getBloq, limparBloq } from './bloqueios.js';
 import { tratarOpinioes, limparOpinioes } from './opinioes.js';
 import { postFronteiras, getFronteiras, limparFronteiras } from './fronteiras.js';
 import { postSinais, getSinais, limparSinais } from './sinais.js';
+import { postAlertas, getAlertas, limparAlertas } from './alertas.js';
 import { rotaCopia, tratarCopia, limparCopia } from './copia.js';
 const KEYS = new Set(['toilets', 'shower', 'parking', 'gate', 'rest', 'cafe', 'shop']);
 const VALS = new Set(['free', 'paid', 'tag', 'no', 'yes']);
@@ -179,7 +180,7 @@ export default {
         return new Response(null, { status: 302, headers: { Location: RAW + 'AVENTOR.teste.v' + v + '.apk', 'Cache-Control': 'no-store' } });
       }
       if (url.pathname.startsWith('/a/')) return paginaConvite(url.pathname, req);   // link de convite de amigo (21/12)
-      if (url.pathname === '/v1/saude') { if (env.DB) await tabelas(env); return json({ ok: true, servico: 'aventor-marcas', versao: 17, base: !!env.DB }); }
+      if (url.pathname === '/v1/saude') { if (env.DB) await tabelas(env); return json({ ok: true, servico: 'aventor-marcas', versao: 18, base: !!env.DB }); }
       // v8: configuração que o app lê sozinho (zero configuração): endereço do servidor de rotas próprio (wrangler.toml ROTAS_URL; vazio = desligado)
       if (url.pathname === '/v1/config') return json({ rotas: String(env.ROTAS_URL || '') }, 200, { 'Cache-Control': 'public, max-age=600' });
       if (url.pathname === '/v1/poi-marcas') {
@@ -203,6 +204,12 @@ export default {
         if (!env.DB) return json({ erro: 'base de dados DB não ligada' }, 500);
         const [o, st] = req.method === 'POST' ? await postBloq(req, env) : req.method === 'GET' ? await getBloq(url, env) : [{ erro: 'método não suportado' }, 405];
         return json(o, st || 200, req.method === 'GET' ? { 'Cache-Control': 'public, max-age=60' } : {});
+      }
+      // v18 (21/12): alertas ao vivo (objeto, veículo parado, acidente, animal), ver alertas.js
+      if (url.pathname === '/v1/alertas') {
+        if (!env.DB) return json({ erro: 'base de dados DB não ligada' }, 500);
+        const [o, st] = req.method === 'POST' ? await postAlertas(req, env) : req.method === 'GET' ? await getAlertas(url, env) : [{ erro: 'método não suportado' }, 405];
+        return json(o, st || 200, req.method === 'GET' ? { 'Cache-Control': 'public, max-age=30' } : {});
       }
       // v12 (21/12): placas fixas marcadas pelos motoristas, ver sinais.js
       if (url.pathname === '/v1/sinais') {
@@ -239,5 +246,5 @@ export default {
       return json({ erro: 'não encontrado' }, 404);
     } catch (e) { return json({ erro: 'erro interno' }, 500); }
   },
-  async scheduled(ev, env, ctx) { if (env.DB) ctx.waitUntil(Promise.all([limpar(env), limparAmigos(env), limparPortoes(env), limparContas(env), limparPlacas(env), limparBloq(env), limparOpinioes(env), limparFronteiras(env), limparCopia(env), limparSinais(env)])); },
+  async scheduled(ev, env, ctx) { if (env.DB) ctx.waitUntil(Promise.all([limpar(env), limparAmigos(env), limparPortoes(env), limparContas(env), limparPlacas(env), limparBloq(env), limparOpinioes(env), limparFronteiras(env), limparCopia(env), limparSinais(env), limparAlertas(env)])); },
 };
