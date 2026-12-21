@@ -242,5 +242,1234 @@
    "pl",
    "at"
   ]
+ },
+ {
+  "id": "us-al",
+  "name": "EUA – Alabama",
+  "countries": [
+   "us"
+  ],
+  "src": [
+   "north-america/us/alabama"
+  ],
+  "nb": [
+   "us-fl",
+   "us-ga",
+   "us-ms",
+   "us-tn"
+  ]
+ },
+ {
+  "id": "us-ak",
+  "name": "EUA – Alasca",
+  "countries": [
+   "us"
+  ],
+  "src": [
+   "north-america/us/alaska"
+  ],
+  "nb": [
+   "ca-yt",
+   "ca-bc"
+  ]
+ },
+ {
+  "id": "us-az",
+  "name": "EUA – Arizona",
+  "countries": [
+   "us"
+  ],
+  "src": [
+   "north-america/us/arizona"
+  ],
+  "nb": [
+   "us-ca",
+   "us-co",
+   "us-nm",
+   "us-nv",
+   "us-ut",
+   "mx"
+  ]
+ },
+ {
+  "id": "us-ar",
+  "name": "EUA – Arkansas",
+  "countries": [
+   "us"
+  ],
+  "src": [
+   "north-america/us/arkansas"
+  ],
+  "nb": [
+   "us-la",
+   "us-mo",
+   "us-ms",
+   "us-ok",
+   "us-tn",
+   "us-tx"
+  ]
+ },
+ {
+  "id": "us-ca",
+  "name": "EUA – Califórnia",
+  "countries": [
+   "us"
+  ],
+  "src": [
+   "north-america/us/california"
+  ],
+  "nb": [
+   "us-az",
+   "us-nv",
+   "us-or",
+   "mx"
+  ]
+ },
+ {
+  "id": "us-co",
+  "name": "EUA – Colorado",
+  "countries": [
+   "us"
+  ],
+  "src": [
+   "north-america/us/colorado"
+  ],
+  "nb": [
+   "us-az",
+   "us-ks",
+   "us-ne",
+   "us-nm",
+   "us-ok",
+   "us-ut",
+   "us-wy"
+  ]
+ },
+ {
+  "id": "us-ct",
+  "name": "EUA – Connecticut",
+  "countries": [
+   "us"
+  ],
+  "src": [
+   "north-america/us/connecticut"
+  ],
+  "nb": [
+   "us-ma",
+   "us-ny",
+   "us-ri"
+  ]
+ },
+ {
+  "id": "us-de",
+  "name": "EUA – Delaware",
+  "countries": [
+   "us"
+  ],
+  "src": [
+   "north-america/us/delaware"
+  ],
+  "nb": [
+   "us-md",
+   "us-nj",
+   "us-pa"
+  ]
+ },
+ {
+  "id": "us-dc",
+  "name": "EUA – Washington D.C.",
+  "countries": [
+   "us"
+  ],
+  "src": [
+   "north-america/us/district-of-columbia"
+  ],
+  "nb": [
+   "us-md",
+   "us-va"
+  ]
+ },
+ {
+  "id": "us-fl",
+  "name": "EUA – Flórida",
+  "countries": [
+   "us"
+  ],
+  "src": [
+   "north-america/us/florida"
+  ],
+  "nb": [
+   "us-al",
+   "us-ga"
+  ]
+ },
+ {
+  "id": "us-ga",
+  "name": "EUA – Geórgia",
+  "countries": [
+   "us"
+  ],
+  "src": [
+   "north-america/us/georgia"
+  ],
+  "nb": [
+   "us-al",
+   "us-fl",
+   "us-nc",
+   "us-sc",
+   "us-tn"
+  ]
+ },
+ {
+  "id": "us-hi",
+  "name": "EUA – Havaí",
+  "countries": [
+   "us"
+  ],
+  "src": [
+   "north-america/us/hawaii"
+  ],
+  "nb": []
+ },
+ {
+  "id": "us-id",
+  "name": "EUA – Idaho",
+  "countries": [
+   "us"
+  ],
+  "src": [
+   "north-america/us/idaho"
+  ],
+  "nb": [
+   "us-mt",
+   "us-nv",
+   "us-or",
+   "us-ut",
+   "us-wa",
+   "us-wy",
+   "ca-bc"
+  ]
+ },
+ {
+  "id": "us-il",
+  "name": "EUA – Illinois",
+  "countries": [
+   "us"
+  ],
+  "src": [
+   "north-america/us/illinois"
+  ],
+  "nb": [
+   "us-in",
+   "us-ia",
+   "us-ky",
+   "us-mo",
+   "us-wi"
+  ]
+ },
+ {
+  "id": "us-in",
+  "name": "EUA – Indiana",
+  "countries": [
+   "us"
+  ],
+  "src": [
+   "north-america/us/indiana"
+  ],
+  "nb": [
+   "us-il",
+   "us-ky",
+   "us-mi",
+   "us-oh"
+  ]
+ },
+ {
+  "id": "us-ia",
+  "name": "EUA – Iowa",
+  "countries": [
+   "us"
+  ],
+  "src": [
+   "north-america/us/iowa"
+  ],
+  "nb": [
+   "us-il",
+   "us-mn",
+   "us-mo",
+   "us-ne",
+   "us-sd",
+   "us-wi"
+  ]
+ },
+ {
+  "id": "us-ks",
+  "name": "EUA – Kansas",
+  "countries": [
+   "us"
+  ],
+  "src": [
+   "north-america/us/kansas"
+  ],
+  "nb": [
+   "us-co",
+   "us-mo",
+   "us-ne",
+   "us-ok"
+  ]
+ },
+ {
+  "id": "us-ky",
+  "name": "EUA – Kentucky",
+  "countries": [
+   "us"
+  ],
+  "src": [
+   "north-america/us/kentucky"
+  ],
+  "nb": [
+   "us-il",
+   "us-in",
+   "us-mo",
+   "us-oh",
+   "us-tn",
+   "us-va",
+   "us-wv"
+  ]
+ },
+ {
+  "id": "us-la",
+  "name": "EUA – Luisiana",
+  "countries": [
+   "us"
+  ],
+  "src": [
+   "north-america/us/louisiana"
+  ],
+  "nb": [
+   "us-ar",
+   "us-ms",
+   "us-tx"
+  ]
+ },
+ {
+  "id": "us-me",
+  "name": "EUA – Maine",
+  "countries": [
+   "us"
+  ],
+  "src": [
+   "north-america/us/maine"
+  ],
+  "nb": [
+   "us-nh",
+   "ca-qc",
+   "ca-nb"
+  ]
+ },
+ {
+  "id": "us-md",
+  "name": "EUA – Maryland",
+  "countries": [
+   "us"
+  ],
+  "src": [
+   "north-america/us/maryland"
+  ],
+  "nb": [
+   "us-de",
+   "us-pa",
+   "us-va",
+   "us-wv",
+   "us-dc"
+  ]
+ },
+ {
+  "id": "us-ma",
+  "name": "EUA – Massachusetts",
+  "countries": [
+   "us"
+  ],
+  "src": [
+   "north-america/us/massachusetts"
+  ],
+  "nb": [
+   "us-ct",
+   "us-nh",
+   "us-ny",
+   "us-ri",
+   "us-vt"
+  ]
+ },
+ {
+  "id": "us-mi",
+  "name": "EUA – Michigan",
+  "countries": [
+   "us"
+  ],
+  "src": [
+   "north-america/us/michigan"
+  ],
+  "nb": [
+   "us-in",
+   "us-oh",
+   "us-wi",
+   "ca-on"
+  ]
+ },
+ {
+  "id": "us-mn",
+  "name": "EUA – Minnesota",
+  "countries": [
+   "us"
+  ],
+  "src": [
+   "north-america/us/minnesota"
+  ],
+  "nb": [
+   "us-ia",
+   "us-nd",
+   "us-sd",
+   "us-wi",
+   "ca-on",
+   "ca-mb"
+  ]
+ },
+ {
+  "id": "us-ms",
+  "name": "EUA – Mississippi",
+  "countries": [
+   "us"
+  ],
+  "src": [
+   "north-america/us/mississippi"
+  ],
+  "nb": [
+   "us-al",
+   "us-ar",
+   "us-la",
+   "us-tn"
+  ]
+ },
+ {
+  "id": "us-mo",
+  "name": "EUA – Missouri",
+  "countries": [
+   "us"
+  ],
+  "src": [
+   "north-america/us/missouri"
+  ],
+  "nb": [
+   "us-ar",
+   "us-il",
+   "us-ia",
+   "us-ks",
+   "us-ky",
+   "us-ne",
+   "us-ok",
+   "us-tn"
+  ]
+ },
+ {
+  "id": "us-mt",
+  "name": "EUA – Montana",
+  "countries": [
+   "us"
+  ],
+  "src": [
+   "north-america/us/montana"
+  ],
+  "nb": [
+   "us-id",
+   "us-nd",
+   "us-sd",
+   "us-wy",
+   "ca-bc",
+   "ca-ab",
+   "ca-sk"
+  ]
+ },
+ {
+  "id": "us-ne",
+  "name": "EUA – Nebraska",
+  "countries": [
+   "us"
+  ],
+  "src": [
+   "north-america/us/nebraska"
+  ],
+  "nb": [
+   "us-co",
+   "us-ia",
+   "us-ks",
+   "us-mo",
+   "us-sd",
+   "us-wy"
+  ]
+ },
+ {
+  "id": "us-nv",
+  "name": "EUA – Nevada",
+  "countries": [
+   "us"
+  ],
+  "src": [
+   "north-america/us/nevada"
+  ],
+  "nb": [
+   "us-az",
+   "us-ca",
+   "us-id",
+   "us-or",
+   "us-ut"
+  ]
+ },
+ {
+  "id": "us-nh",
+  "name": "EUA – New Hampshire",
+  "countries": [
+   "us"
+  ],
+  "src": [
+   "north-america/us/new-hampshire"
+  ],
+  "nb": [
+   "us-ma",
+   "us-me",
+   "us-vt",
+   "ca-qc"
+  ]
+ },
+ {
+  "id": "us-nj",
+  "name": "EUA – Nova Jérsia",
+  "countries": [
+   "us"
+  ],
+  "src": [
+   "north-america/us/new-jersey"
+  ],
+  "nb": [
+   "us-de",
+   "us-ny",
+   "us-pa"
+  ]
+ },
+ {
+  "id": "us-nm",
+  "name": "EUA – Novo México",
+  "countries": [
+   "us"
+  ],
+  "src": [
+   "north-america/us/new-mexico"
+  ],
+  "nb": [
+   "us-az",
+   "us-co",
+   "us-ok",
+   "us-tx",
+   "mx"
+  ]
+ },
+ {
+  "id": "us-ny",
+  "name": "EUA – Nova Iorque",
+  "countries": [
+   "us"
+  ],
+  "src": [
+   "north-america/us/new-york"
+  ],
+  "nb": [
+   "us-ct",
+   "us-ma",
+   "us-nj",
+   "us-pa",
+   "us-vt",
+   "ca-on",
+   "ca-qc"
+  ]
+ },
+ {
+  "id": "us-nc",
+  "name": "EUA – Carolina do Norte",
+  "countries": [
+   "us"
+  ],
+  "src": [
+   "north-america/us/north-carolina"
+  ],
+  "nb": [
+   "us-ga",
+   "us-sc",
+   "us-tn",
+   "us-va"
+  ]
+ },
+ {
+  "id": "us-nd",
+  "name": "EUA – Dakota do Norte",
+  "countries": [
+   "us"
+  ],
+  "src": [
+   "north-america/us/north-dakota"
+  ],
+  "nb": [
+   "us-mn",
+   "us-mt",
+   "us-sd",
+   "ca-sk",
+   "ca-mb"
+  ]
+ },
+ {
+  "id": "us-oh",
+  "name": "EUA – Ohio",
+  "countries": [
+   "us"
+  ],
+  "src": [
+   "north-america/us/ohio"
+  ],
+  "nb": [
+   "us-in",
+   "us-ky",
+   "us-mi",
+   "us-pa",
+   "us-wv"
+  ]
+ },
+ {
+  "id": "us-ok",
+  "name": "EUA – Oklahoma",
+  "countries": [
+   "us"
+  ],
+  "src": [
+   "north-america/us/oklahoma"
+  ],
+  "nb": [
+   "us-ar",
+   "us-co",
+   "us-ks",
+   "us-mo",
+   "us-nm",
+   "us-tx"
+  ]
+ },
+ {
+  "id": "us-or",
+  "name": "EUA – Oregon",
+  "countries": [
+   "us"
+  ],
+  "src": [
+   "north-america/us/oregon"
+  ],
+  "nb": [
+   "us-ca",
+   "us-id",
+   "us-nv",
+   "us-wa"
+  ]
+ },
+ {
+  "id": "us-pa",
+  "name": "EUA – Pensilvânia",
+  "countries": [
+   "us"
+  ],
+  "src": [
+   "north-america/us/pennsylvania"
+  ],
+  "nb": [
+   "us-de",
+   "us-md",
+   "us-nj",
+   "us-ny",
+   "us-oh",
+   "us-wv"
+  ]
+ },
+ {
+  "id": "us-ri",
+  "name": "EUA – Rhode Island",
+  "countries": [
+   "us"
+  ],
+  "src": [
+   "north-america/us/rhode-island"
+  ],
+  "nb": [
+   "us-ct",
+   "us-ma"
+  ]
+ },
+ {
+  "id": "us-sc",
+  "name": "EUA – Carolina do Sul",
+  "countries": [
+   "us"
+  ],
+  "src": [
+   "north-america/us/south-carolina"
+  ],
+  "nb": [
+   "us-ga",
+   "us-nc"
+  ]
+ },
+ {
+  "id": "us-sd",
+  "name": "EUA – Dakota do Sul",
+  "countries": [
+   "us"
+  ],
+  "src": [
+   "north-america/us/south-dakota"
+  ],
+  "nb": [
+   "us-ia",
+   "us-mn",
+   "us-mt",
+   "us-ne",
+   "us-nd",
+   "us-wy"
+  ]
+ },
+ {
+  "id": "us-tn",
+  "name": "EUA – Tennessee",
+  "countries": [
+   "us"
+  ],
+  "src": [
+   "north-america/us/tennessee"
+  ],
+  "nb": [
+   "us-al",
+   "us-ar",
+   "us-ga",
+   "us-ky",
+   "us-ms",
+   "us-mo",
+   "us-nc",
+   "us-va"
+  ]
+ },
+ {
+  "id": "us-tx",
+  "name": "EUA – Texas",
+  "countries": [
+   "us"
+  ],
+  "src": [
+   "north-america/us/texas"
+  ],
+  "nb": [
+   "us-ar",
+   "us-la",
+   "us-nm",
+   "us-ok",
+   "mx"
+  ]
+ },
+ {
+  "id": "us-ut",
+  "name": "EUA – Utah",
+  "countries": [
+   "us"
+  ],
+  "src": [
+   "north-america/us/utah"
+  ],
+  "nb": [
+   "us-az",
+   "us-co",
+   "us-id",
+   "us-nv",
+   "us-wy"
+  ]
+ },
+ {
+  "id": "us-vt",
+  "name": "EUA – Vermont",
+  "countries": [
+   "us"
+  ],
+  "src": [
+   "north-america/us/vermont"
+  ],
+  "nb": [
+   "us-ma",
+   "us-nh",
+   "us-ny",
+   "ca-qc"
+  ]
+ },
+ {
+  "id": "us-va",
+  "name": "EUA – Virgínia",
+  "countries": [
+   "us"
+  ],
+  "src": [
+   "north-america/us/virginia"
+  ],
+  "nb": [
+   "us-ky",
+   "us-md",
+   "us-nc",
+   "us-tn",
+   "us-wv",
+   "us-dc"
+  ]
+ },
+ {
+  "id": "us-wa",
+  "name": "EUA – Washington",
+  "countries": [
+   "us"
+  ],
+  "src": [
+   "north-america/us/washington"
+  ],
+  "nb": [
+   "us-id",
+   "us-or",
+   "ca-bc"
+  ]
+ },
+ {
+  "id": "us-wv",
+  "name": "EUA – Virgínia Ocidental",
+  "countries": [
+   "us"
+  ],
+  "src": [
+   "north-america/us/west-virginia"
+  ],
+  "nb": [
+   "us-ky",
+   "us-md",
+   "us-oh",
+   "us-pa",
+   "us-va"
+  ]
+ },
+ {
+  "id": "us-wi",
+  "name": "EUA – Wisconsin",
+  "countries": [
+   "us"
+  ],
+  "src": [
+   "north-america/us/wisconsin"
+  ],
+  "nb": [
+   "us-il",
+   "us-ia",
+   "us-mi",
+   "us-mn"
+  ]
+ },
+ {
+  "id": "us-wy",
+  "name": "EUA – Wyoming",
+  "countries": [
+   "us"
+  ],
+  "src": [
+   "north-america/us/wyoming"
+  ],
+  "nb": [
+   "us-co",
+   "us-id",
+   "us-mt",
+   "us-ne",
+   "us-sd",
+   "us-ut"
+  ]
+ },
+ {
+  "id": "ca-ab",
+  "name": "Canadá – Alberta",
+  "countries": [
+   "ca"
+  ],
+  "src": [
+   "north-america/canada/alberta"
+  ],
+  "nb": [
+   "ca-bc",
+   "ca-sk",
+   "ca-nt",
+   "us-mt"
+  ]
+ },
+ {
+  "id": "ca-bc",
+  "name": "Canadá – Colúmbia Britânica",
+  "countries": [
+   "ca"
+  ],
+  "src": [
+   "north-america/canada/british-columbia"
+  ],
+  "nb": [
+   "ca-ab",
+   "ca-yt",
+   "ca-nt",
+   "us-wa",
+   "us-id",
+   "us-mt",
+   "us-ak"
+  ]
+ },
+ {
+  "id": "ca-mb",
+  "name": "Canadá – Manitoba",
+  "countries": [
+   "ca"
+  ],
+  "src": [
+   "north-america/canada/manitoba"
+  ],
+  "nb": [
+   "ca-sk",
+   "ca-on",
+   "ca-nu",
+   "us-nd",
+   "us-mn"
+  ]
+ },
+ {
+  "id": "ca-nb",
+  "name": "Canadá – Nova Brunswick",
+  "countries": [
+   "ca"
+  ],
+  "src": [
+   "north-america/canada/new-brunswick"
+  ],
+  "nb": [
+   "ca-qc",
+   "ca-ns",
+   "ca-pe",
+   "us-me"
+  ]
+ },
+ {
+  "id": "ca-nl",
+  "name": "Canadá – Terra Nova e Labrador",
+  "countries": [
+   "ca"
+  ],
+  "src": [
+   "north-america/canada/newfoundland-and-labrador"
+  ],
+  "nb": [
+   "ca-qc"
+  ]
+ },
+ {
+  "id": "ca-nt",
+  "name": "Canadá – Territórios do Noroeste",
+  "countries": [
+   "ca"
+  ],
+  "src": [
+   "north-america/canada/northwest-territories"
+  ],
+  "nb": [
+   "ca-yt",
+   "ca-bc",
+   "ca-ab",
+   "ca-sk",
+   "ca-nu"
+  ]
+ },
+ {
+  "id": "ca-ns",
+  "name": "Canadá – Nova Escócia",
+  "countries": [
+   "ca"
+  ],
+  "src": [
+   "north-america/canada/nova-scotia"
+  ],
+  "nb": [
+   "ca-nb"
+  ]
+ },
+ {
+  "id": "ca-nu",
+  "name": "Canadá – Nunavut",
+  "countries": [
+   "ca"
+  ],
+  "src": [
+   "north-america/canada/nunavut"
+  ],
+  "nb": [
+   "ca-nt",
+   "ca-mb"
+  ]
+ },
+ {
+  "id": "ca-on",
+  "name": "Canadá – Ontário",
+  "countries": [
+   "ca"
+  ],
+  "src": [
+   "north-america/canada/ontario"
+  ],
+  "nb": [
+   "ca-mb",
+   "ca-qc",
+   "us-mn",
+   "us-mi",
+   "us-ny"
+  ]
+ },
+ {
+  "id": "ca-pe",
+  "name": "Canadá – Ilha do Príncipe Eduardo",
+  "countries": [
+   "ca"
+  ],
+  "src": [
+   "north-america/canada/prince-edward-island"
+  ],
+  "nb": [
+   "ca-nb"
+  ]
+ },
+ {
+  "id": "ca-qc",
+  "name": "Canadá – Quebec",
+  "countries": [
+   "ca"
+  ],
+  "src": [
+   "north-america/canada/quebec"
+  ],
+  "nb": [
+   "ca-on",
+   "ca-nb",
+   "ca-nl",
+   "us-ny",
+   "us-vt",
+   "us-nh",
+   "us-me"
+  ]
+ },
+ {
+  "id": "ca-sk",
+  "name": "Canadá – Saskatchewan",
+  "countries": [
+   "ca"
+  ],
+  "src": [
+   "north-america/canada/saskatchewan"
+  ],
+  "nb": [
+   "ca-ab",
+   "ca-mb",
+   "ca-nt",
+   "us-mt",
+   "us-nd"
+  ]
+ },
+ {
+  "id": "ca-yt",
+  "name": "Canadá – Yukon",
+  "countries": [
+   "ca"
+  ],
+  "src": [
+   "north-america/canada/yukon"
+  ],
+  "nb": [
+   "ca-bc",
+   "ca-nt",
+   "us-ak"
+  ]
+ },
+ {
+  "id": "mx",
+  "name": "México",
+  "countries": [
+   "mx"
+  ],
+  "src": [
+   "north-america/mexico"
+  ],
+  "nb": [
+   "us-ca",
+   "us-az",
+   "us-nm",
+   "us-tx"
+  ]
+ },
+ {
+  "id": "br-n",
+  "name": "Brasil – Norte",
+  "countries": [
+   "br"
+  ],
+  "src": [
+   "south-america/brazil/norte"
+  ],
+  "nb": [
+   "br-ne",
+   "br-co",
+   "bo"
+  ]
+ },
+ {
+  "id": "br-ne",
+  "name": "Brasil – Nordeste",
+  "countries": [
+   "br"
+  ],
+  "src": [
+   "south-america/brazil/nordeste"
+  ],
+  "nb": [
+   "br-n",
+   "br-co",
+   "br-se"
+  ]
+ },
+ {
+  "id": "br-co",
+  "name": "Brasil – Centro-Oeste",
+  "countries": [
+   "br"
+  ],
+  "src": [
+   "south-america/brazil/centro-oeste"
+  ],
+  "nb": [
+   "br-n",
+   "br-ne",
+   "br-se",
+   "br-s",
+   "bo",
+   "py"
+  ]
+ },
+ {
+  "id": "br-se",
+  "name": "Brasil – Sudeste",
+  "countries": [
+   "br"
+  ],
+  "src": [
+   "south-america/brazil/sudeste"
+  ],
+  "nb": [
+   "br-ne",
+   "br-co",
+   "br-s"
+  ]
+ },
+ {
+  "id": "br-s",
+  "name": "Brasil – Sul",
+  "countries": [
+   "br"
+  ],
+  "src": [
+   "south-america/brazil/sul"
+  ],
+  "nb": [
+   "br-se",
+   "br-co",
+   "ar",
+   "uy",
+   "py"
+  ]
+ },
+ {
+  "id": "ar",
+  "name": "Argentina",
+  "countries": [
+   "ar"
+  ],
+  "src": [
+   "south-america/argentina"
+  ],
+  "nb": [
+   "cl",
+   "bo",
+   "py",
+   "uy",
+   "br-s"
+  ]
+ },
+ {
+  "id": "uy",
+  "name": "Uruguai",
+  "countries": [
+   "uy"
+  ],
+  "src": [
+   "south-america/uruguay"
+  ],
+  "nb": [
+   "ar",
+   "br-s"
+  ]
+ },
+ {
+  "id": "py",
+  "name": "Paraguai",
+  "countries": [
+   "py"
+  ],
+  "src": [
+   "south-america/paraguay"
+  ],
+  "nb": [
+   "ar",
+   "bo",
+   "br-s",
+   "br-co"
+  ]
+ },
+ {
+  "id": "bo",
+  "name": "Bolívia",
+  "countries": [
+   "bo"
+  ],
+  "src": [
+   "south-america/bolivia"
+  ],
+  "nb": [
+   "br-n",
+   "br-co",
+   "py",
+   "ar",
+   "cl"
+  ]
+ },
+ {
+  "id": "cl",
+  "name": "Chile",
+  "countries": [
+   "cl"
+  ],
+  "src": [
+   "south-america/chile"
+  ],
+  "nb": [
+   "ar",
+   "bo"
+  ]
  }
 ]
