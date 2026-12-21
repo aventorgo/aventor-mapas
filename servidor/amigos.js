@@ -28,7 +28,7 @@ const DIA = 86400000;
 const s = (x, n) => (typeof x === 'string' ? x.trim().slice(0, n) : '');
 const okLL = ll => Array.isArray(ll) && ll.length === 2 && isFinite(ll[0]) && isFinite(ll[1]) && Math.abs(ll[0]) <= 180 && Math.abs(ll[1]) <= 90;
 const nickOk = n => /^[a-z0-9._]{3,24}$/.test(n);
-const normNick = n => s(n, 30).replace(/^@/, '').toLowerCase();
+export const normNick = n => s(n, 30).replace(/^@/, '').toLowerCase();
 // formas possíveis do que a pessoa escreveu (acentos, espaços, link colado); as versões até 0.73 registavam sem as letras acentuadas
 const formas = x => { let t = s(x, 200); const m = /\/(?:a|amigo)\/([^/?#\s]+)/.exec(t); if (m) { try { t = decodeURIComponent(m[1]); } catch (e) { t = m[1]; } }
   t = t.toLowerCase(); return [...new Set([t.normalize('NFD').replace(/[^a-z0-9._]/g, '').slice(0, 24), t.normalize('NFC').replace(/[^a-z0-9._]/g, '').slice(0, 24)])].filter(nickOk); };
@@ -55,7 +55,7 @@ export async function tabelasAmigos(env) {
 }
 
 /* identifica o telemóvel; regista-o no 1.º pedido de /perfil */
-async function quem(env, b, registar) {
+export async function quem(env, b, registar) {
   const dev = s(b.dev, 64), chave = s(b.chave, 128);
   if (!/^[A-Za-z0-9_-]{6,64}$/.test(dev) || chave.length < 32) return null;
   const h = await sha(dev + ':' + chave);

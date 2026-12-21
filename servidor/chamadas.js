@@ -1,0 +1,125 @@
+/* AVENTOR – chamadas de voz e vídeo entre amigos (22/12/2026). Plano grátis: Durable Object com SQLite e WebSocket hibernado.
+   O som e a imagem vão direto de um telemóvel para o outro (WebRTC, cifrado). O servidor só faz tocar e troca os dados da ligação.
+
+   GET /v1/chamadas?d=<dev>  (WebSocket). Um objeto por telemóvel. "ping" -> "pong" sem acordar o objeto.
+   1.ª mensagem: { t:'entrar', chave }                       -> { t:'pronto' }   (chave errada: fecha com 4001)
+   Ligar:        { t:'ligar', id, para:<apelido>, video }    -> { t:'chama', id, online, gelo }   e o amigo recebe { t:'toca', id, de, nome, cor, video, gelo }
+   Durante:      { t:'atende'|'sdp'|'ice'|'estado', id, … }  -> chega igual ao outro lado
+   Rede difícil: { t:'gelo', id }                            -> os dois recebem { t:'gelo', id, gelo } com o servidor de passagem (TURN), se existir
+   Fim:          { t:'fim', id, motivo }                     -> o outro recebe o mesmo; motivo 'perdida' com o amigo desligado deixa uma mensagem no chat
+   Amigo sem o app aberto: online:false e fica "📞 Chamada perdida" no chat.
+
+   TURN (opcional): segredos TURN_KEY_ID e TURN_KEY_API_TOKEN no Worker. Grátis até 1000 GB; GELO_MES trava muito antes disso. */
+import { DurableObject } from 'cloudflare:workers';
+import { quem, tabelasAmigos, normNick } from './amigos.js';
+
+const STUN = [{ urls: ['stun:stun.cloudflare.com:3478', 'stun:stun.l.google.com:19302'] }];
+const MAX_MSG = 40000, LIGAR_10MIN = 20, GELO_DIA = 30, GELO_MES = 900;   // 900 passagens × 1 h × ~0,55 GB (vídeo nos dois sentidos) ≈ 500 GB: metade do grátis
+const PASSA = new Set(['atende', 'sdp', 'ice', 'estado']);
+const idOk = x => typeof x === 'string' && /^[A-Za-z0-9_-]{8,40}$/.test(x);
+
+export function abrirChamadas(req, url, env) {
+  const d = url.searchParams.get('d') || '';
+  if (!/^[A-Za-z0-9_-]{6,64}$/.test(d)) return new Response('d', { status: 400 });
+  if (req.headers.get('Upgrade') !== 'websocket') return new Response('websocket', { status: 426 });
+  return env.TOQUE.get(env.TOQUE.idFromName(d)).fetch(req);
+}
+
+/* servidor de passagem para redes que não deixam a ligação direta; devolve null se não estiver configurado ou no limite */
+async function passagem(env, dev) {
+  if (!env.TURN_KEY_ID || !env.TURN_KEY_API_TOKEN) return null;
+  const hoje = new Date().toISOString().slice(0, 10);
+  await env.DB.prepare('CREATE TABLE IF NOT EXISTS gelo (dia TEXT NOT NULL, dev TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (dia, dev))').run();
+  const n = await env.DB.prepare('SELECT (SELECT n FROM gelo WHERE dia=?1 AND dev=?2) AS eu, (SELECT SUM(n) FROM gelo WHERE dia>=?3) AS mes').bind(hoje, dev, hoje.slice(0, 8) + '01').first();
+  if ((n.eu || 0) >= GELO_DIA || (n.mes || 0) >= GELO_MES) return null;
+  // conta antes de pedir: nunca passa do limite mesmo com pedidos ao mesmo tempo
+  await env.DB.prepare('INSERT INTO gelo(dia,dev,n) VALUES(?1,?2,1) ON CONFLICT(dia,dev) DO UPDATE SET n=n+1').bind(hoje, dev).run();
+  const r = await fetch('https://rtc.live.cloudflare.com/v1/turn/keys/' + env.TURN_KEY_ID + '/credentials/generate-ice-servers', {
+    method: 'POST', headers: { Authorization: 'Bearer ' + env.TURN_KEY_API_TOKEN, 'Content-Type': 'application/json' }, body: JSON.stringify({ ttl: 3600 }) });
+  if (!r.ok) return null;
+  const j = await r.json().catch(() => null); return j && Array.isArray(j.iceServers) ? j.iceServers : null;
+}
+export async function limparChamadas(env) {
+  await env.DB.prepare('CREATE TABLE IF NOT EXISTS gelo (dia TEXT NOT NULL, dev TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (dia, dev))').run();
+  await env.DB.prepare('DELETE FROM gelo WHERE dia < ?1').bind(new Date(Date.now() - 40 * 86400000).toISOString().slice(0, 10)).run();
+}
+
+export class Toque extends DurableObject {
+  constructor(ctx, env) { super(ctx, env); ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong')); }
+
+  async fetch(req) {
+    const d = new URL(req.url).searchParams.get('d');
+    const soltos = this.ctx.getWebSockets().filter(w => !(w.deserializeAttachment() || {}).ok);
+    while (soltos.length >= 4) this.fecha(soltos.shift(), 4001);   // quem não se identifica não acumula
+    const [cliente, meu] = Object.values(new WebSocketPair());
+    this.ctx.acceptWebSocket(meu); meu.serializeAttachment({ d, ok: false });
+    return new Response(null, { status: 101, webSocket: cliente });
+  }
+  fecha(ws, c) { try { ws.close(c, ''); } catch (e) { } }
+  manda(ws, o) { try { ws.send(JSON.stringify(o)); return 1; } catch (e) { return 0; } }
+  dentro() { return this.ctx.getWebSockets().filter(w => w.readyState === 1 && (w.deserializeAttachment() || {}).ok); }
+
+  /* chamado pelo objeto do outro telemóvel; com quem = chamada nova. Devolve quantas ligações receberam */
+  entregar(m, com) {
+    let n = 0;
+    for (const ws of this.dentro()) {
+      const a = ws.deserializeAttachment();
+      if (com) { a.c = [...(a.c || []).filter(x => x.id !== com.id), com].slice(-4); ws.serializeAttachment(a); }
+      else if (!(a.c || []).some(x => x.id === m.id)) continue;
+      else if (m.t === 'fim') { a.c = a.c.filter(x => x.id !== m.id); ws.serializeAttachment(a); }
+      n += this.manda(ws, m);
+    }
+    return n;
+  }
+  outro(dev) { return this.env.TOQUE.get(this.env.TOQUE.idFromName(dev)); }
+  perdida(de, para, video) { return this.env.DB.prepare('INSERT INTO msg(de,para,t,at) VALUES(?1,?2,?3,?4)').bind(de, para, video ? '📞 Chamada de vídeo perdida' : '📞 Chamada perdida', Date.now()).run(); }
+
+  async webSocketMessage(ws, txt) {
+    const a = ws.deserializeAttachment() || {};
+    if (typeof txt !== 'string' || txt.length > MAX_MSG) return this.fecha(ws, 1009);
+    let m; try { m = JSON.parse(txt); } catch (e) { return; }
+    if (!m || typeof m !== 'object') return;
+    if (!a.ok) {
+      if (m.t !== 'entrar') return this.fecha(ws, 4001);
+      await tabelasAmigos(this.env);
+      const u = await quem(this.env, { dev: a.d, chave: m.chave }, false);
+      if (!u || !u.nick) return this.fecha(ws, 4001);
+      const velhos = this.dentro(), g = await this.ctx.storage.get('c'), c = (g && Date.now() - g.t < 120000 ? g.c : []).concat(velhos.flatMap(w => w.deserializeAttachment().c || [])).slice(-4);   // rede trocada a meio: a chamada continua na ligação nova
+      if (g) await this.ctx.storage.delete('c');
+      velhos.forEach(w => this.fecha(w, 4000));
+      ws.serializeAttachment({ d: a.d, ok: true, c }); this.manda(ws, { t: 'pronto' }); return;
+    }
+    if (!idOk(m.id)) return;
+    if (m.t === 'ligar') return this.ligar(ws, a, m);
+    const c = (a.c || []).find(x => x.id === m.id); if (!c) return;
+    if (PASSA.has(m.t)) {
+      const n = await this.outro(c.dev).entregar(m);
+      if (!n && m.t === 'atende') this.manda(ws, { t: 'fim', id: m.id, motivo: 'caiu' });
+    } else if (m.t === 'gelo') {
+      const g = (await passagem(this.env, a.d).catch(() => null)), o = { t: 'gelo', id: m.id, gelo: g || STUN, passagem: !!g };
+      await this.outro(c.dev).entregar(o); this.manda(ws, o);
+    } else if (m.t === 'fim') {
+      const b = ws.deserializeAttachment(); b.c = (b.c || []).filter(x => x.id !== m.id); ws.serializeAttachment(b);
+      const motivo = ['recusada', 'ocupado', 'perdida', 'caiu'].includes(m.motivo) ? m.motivo : 'fim';
+      const n = await this.outro(c.dev).entregar({ t: 'fim', id: m.id, motivo });
+      if (!n && motivo === 'perdida' && c.eu && !c.avisado) await this.perdida(a.d, c.dev, c.video);
+    }
+  }
+  async ligar(ws, a, m) {
+    const agora = Date.now(), l = (a.l || []).filter(t => agora - t < 600000);
+    const nao = motivo => this.manda(ws, { t: 'fim', id: m.id, motivo });
+    const muda = f => { const b = ws.deserializeAttachment(); f(b); ws.serializeAttachment(b); };   // lê e escreve sem esperas pelo meio: pedidos ao mesmo tempo não se apagam
+    if (l.length >= LIGAR_10MIN) return nao('muitas');
+    muda(b => { b.l = [...l, agora]; });
+    const p = await this.env.DB.prepare('SELECT o.dev, e.nick AS n, e.nome, e.cor FROM us o JOIN am ON am.a=?1 AND am.b=o.dev AND am.estado=\'amigos\' JOIN us e ON e.dev=?1 WHERE o.nick=?2').bind(a.d, normNick(m.para)).first();
+    if (!p) return nao('amigo');
+    const video = !!m.video;
+    muda(b => { b.c = [...(b.c || []).filter(y => y.id !== m.id), { id: m.id, dev: p.dev, video, eu: 1 }].slice(-4); });
+    const n = await this.outro(p.dev).entregar({ t: 'toca', id: m.id, de: p.n, nome: p.nome, cor: p.cor, video, gelo: STUN }, { id: m.id, dev: a.d, video });
+    if (!n) { muda(b => { b.c = (b.c || []).map(y => (y.id === m.id ? { ...y, avisado: 1 } : y)); }); await this.perdida(a.d, p.dev, video); }
+    this.manda(ws, { t: 'chama', id: m.id, online: n > 0, gelo: STUN });
+  }
+  async guarda(ws) { const a = ws.deserializeAttachment() || {}; if (a.ok && (a.c || []).length && !this.dentro().some(w => w !== ws)) await this.ctx.storage.put('c', { t: Date.now(), c: a.c }); }   // caiu a meio de uma chamada
+  async webSocketClose(ws) { await this.guarda(ws); this.fecha(ws, 1000); }
+  async webSocketError(ws) { await this.guarda(ws); this.fecha(ws, 1011); }
+}

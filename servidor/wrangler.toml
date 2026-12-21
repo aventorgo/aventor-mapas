@@ -18,3 +18,12 @@ crons = ["10 4 * * *"]
 # Vazio = o app usa o servidor público. Preencher com o endereço que o instalar.sh mostra (https://<ip>.sslip.io).
 [vars]
 ROTAS_URL = ""
+
+# chamadas de voz e vídeo entre amigos (22/12/2026): faz tocar o telemóvel do amigo na hora (plano grátis, ver chamadas.js)
+[[durable_objects.bindings]]
+name = "TOQUE"
+class_name = "Toque"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Toque"]
