@@ -5,6 +5,7 @@
    da base não revela palavras-passe.
    Teste grátis: 30 dias (env.TESTE_DIAS) a contar do 1.º registo NESSE TELEMÓVEL (dev): uma conta nova no mesmo telemóvel
    não dá mais dias.
+   Acesso vitalício (21/12): contas em VITALICIOS recebem ate = 0, que o app lê como "sem fim" (todas as versões).
    POST /v1/conta/registar { email, h, dev, nome? }  -> { tok, ate, agora, email }   409 se o e-mail já existe
    POST /v1/conta/entrar   { email, h, dev }         -> { tok, ate, agora, email }   401 errado; 429 após 5 erros (15 min)
    POST /v1/conta/estado   { tok }                   -> { ate, agora, email }        401 sessão inválida
@@ -32,6 +33,10 @@ export async function tabelasContas(env) {
 }
 
 const dias = env => { const d = parseInt(env.TESTE_DIAS || '30', 10); return d > 0 && d < 3650 ? d : 30; };
+// Acesso vitalício: SHA-256(VIT_SAL + e-mail em minúsculas). O repositório é público: nunca escrever aqui o e-mail.
+const VIT_SAL = 'f1a9ecb830f907998fe49fb2b8fed025';
+const VITALICIOS = new Set(['259da1353d63e9c5c9d3f2d8efc70ad65b7d524b107a17e4df86a0a974f074b6']);
+const fimDe = async (email, ate) => (VITALICIOS.has(await sha(VIT_SAL + email)) ? 0 : ate);
 async function sessao(env, email, dev) {
   const tok = aleat(32);
   await env.DB.prepare('INSERT INTO sessao(tok,email,dev,t) VALUES(?1,?2,?3,?4)').bind(await sha(tok), email, dev, Date.now()).run();
@@ -59,7 +64,7 @@ async function registar(env, b) {
   const dp = await env.DB.prepare('SELECT inicio FROM disp WHERE dev=?1').bind(d.dev).first();
   const ate = (dp ? dp.inicio : agora) + dias(env) * DIA, sal = aleat(16);
   await env.DB.prepare('INSERT INTO conta(email,nome,sal,hash,dev,criado,ate,ult) VALUES(?1,?2,?3,?4,?5,?6,?7,?6)').bind(d.email, s(b.nome, 80), sal, await sha(sal + d.h), d.dev, agora, ate).run();
-  return [{ tok: await sessao(env, d.email, d.dev), ate, agora, email: d.email }];
+  return [{ tok: await sessao(env, d.email, d.dev), ate: await fimDe(d.email, ate), agora, email: d.email }];
 }
 
 async function entrar(env, b) {
@@ -73,14 +78,14 @@ async function entrar(env, b) {
     return [{ erro: 'E-mail ou palavra-passe errados' }, 401];
   }
   await env.DB.prepare('UPDATE conta SET falhas=0, bloq=0, ult=?2 WHERE email=?1').bind(d.email, agora).run();
-  return [{ tok: await sessao(env, d.email, d.dev), ate: c.ate, agora, email: d.email }];
+  return [{ tok: await sessao(env, d.email, d.dev), ate: await fimDe(d.email, c.ate), agora, email: d.email }];
 }
 
 async function estado(env, b) {
   const q = await quem(env, s(b.tok, 64)); if (!q) return [{ erro: 'Sessão terminada. Entre de novo.' }, 401];
   const agora = Date.now();
   await env.DB.prepare('UPDATE conta SET ult=?2 WHERE email=?1').bind(q.email, agora).run();
-  return [{ ate: q.ate, agora, email: q.email }];
+  return [{ ate: await fimDe(q.email, q.ate), agora, email: q.email }];
 }
 
 async function sair(env, b) { const t = s(b.tok, 64); if (/^[0-9a-f]{64}$/.test(t)) await env.DB.prepare('DELETE FROM sessao WHERE tok=?1').bind(await sha(t)).run(); return [{ ok: true }]; }
