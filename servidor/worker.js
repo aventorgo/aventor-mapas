@@ -26,6 +26,7 @@ import { postPlacas, getPlacas, limparPlacas } from './placas.js';
 import { postBloq, getBloq, limparBloq } from './bloqueios.js';
 import { tratarOpinioes, limparOpinioes } from './opinioes.js';
 import { postFronteiras, getFronteiras, limparFronteiras } from './fronteiras.js';
+import { importar } from './migrar.js';
 const KEYS = new Set(['toilets', 'shower', 'parking', 'gate', 'rest', 'cafe', 'shop']);
 const VALS = new Set(['free', 'paid', 'tag', 'no', 'yes']);
 const MAX_MARCAS = 500, MAX_BODY = 200000;
@@ -175,6 +176,8 @@ export default {
       }
       if (url.pathname === '/v1/saude') { if (env.DB) await tabelas(env); return json({ ok: true, servico: 'aventor-marcas', versao: 9, base: !!env.DB }); }
       // v8: configuração que o app lê sozinho (zero configuração): endereço do servidor de rotas próprio (wrangler.toml ROTAS_URL; vazio = desligado)
+      // migração única da conta Cloudflare antiga (21/12/2026), ver migrar.js
+      if (url.pathname === '/v1/admin/importar') { if (!env.DB) return json({ erro: 'base de dados DB não ligada' }, 500); const [o, st] = await importar(url, env); return json(o, st, { 'Cache-Control': 'no-store' }); }
       if (url.pathname === '/v1/config') return json({ rotas: String(env.ROTAS_URL || '') }, 200, { 'Cache-Control': 'public, max-age=600' });
       if (url.pathname === '/v1/poi-marcas') {
         if (!env.DB) return json({ erro: 'base de dados DB não ligada' }, 500);
