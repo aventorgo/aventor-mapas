@@ -165,6 +165,14 @@ export default {
     const url = new URL(req.url);
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
     try {
+      // link curto do APK de teste (utilizador 21/12): /teste = versão mais recente (versao.json do ramo apk-teste), /teste/v0.67 = essa versão (ficheiro AVENTOR.teste.v0.67.apk)
+      if (url.pathname === '/teste' || url.pathname.startsWith('/teste/')) {
+        const RAW = 'https://raw.githubusercontent.com/juliooliveirabra/aventor-mapas/apk-teste/';
+        let v = url.pathname.replace(/^\/teste\/?/, '').replace(/\/$/, '').replace(/^v/i, '');
+        if (!v) { const r = await fetch(RAW + 'versao.json', { cf: { cacheTtl: 300 } }); const j = r.ok ? await r.json().catch(() => null) : null; v = j && j.version; }
+        if (!/^\d+(\.\d+)*$/.test(v || '')) return new Response('Versão não encontrada', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+        return new Response(null, { status: 302, headers: { Location: RAW + 'AVENTOR.teste.v' + v + '.apk', 'Cache-Control': 'no-store' } });
+      }
       if (url.pathname === '/v1/saude') { if (env.DB) await tabelas(env); return json({ ok: true, servico: 'aventor-marcas', versao: 9, base: !!env.DB }); }
       // v8: configuração que o app lê sozinho (zero configuração): endereço do servidor de rotas próprio (wrangler.toml ROTAS_URL; vazio = desligado)
       if (url.pathname === '/v1/config') return json({ rotas: String(env.ROTAS_URL || '') }, 200, { 'Cache-Control': 'public, max-age=600' });
