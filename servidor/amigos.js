@@ -67,7 +67,11 @@ async function quem(env, b, registar) {
 }
 const porNick = (env, n) => env.DB.prepare('SELECT dev,nick,nome,cor,vis,la,lo,mov,vel,pt FROM us WHERE nick=?1').bind(n).first();
 
-const achar = async (env, x) => { for (const n of formas(x)) { const o = await porNick(env, n); if (o) return o; } return null; };
+// 1.º o apelido exato; depois sem ligar a pontos nem _ ("samuca_df" = "samucadf"), só se houver um único
+const achar = async (env, x) => { const f = formas(x); for (const n of f) { const o = await porNick(env, n); if (o) return o; }
+  for (const n of f) { const k = n.replace(/[._]/g, ''); if (k.length < 3) continue;
+    const r = (await env.DB.prepare('SELECT dev,nick,nome,cor,vis,la,lo,mov,vel,pt FROM us WHERE replace(replace(nick,\'.\',\'\'),\'_\',\'\')=?1 LIMIT 2').bind(k).all()).results || []; if (r.length === 1) return r[0]; }
+  return null; };
 
 async function perfil(env, b, u) {
   const nick = normNick(b.nick); if (!nickOk(nick)) return [{ erro: '@apelido: 3-24 letras minúsculas, números, ponto ou _' }, 400];
