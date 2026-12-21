@@ -10,7 +10,7 @@ Fontes (dados públicos dos governos; cada país só entra se o download e a lei
       {"UF|MUNICIPIO": [média diesel S10, média diesel comum, n.º de recolhas, data mais recente]}
 Uso: python3 precos.py SAIDA [es,fr,it,pt]"""
 import csv, gzip, io, json, os, sys, time, urllib.request, zipfile, xml.etree.ElementTree as ET
-UA = {'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AVENTOR-dados/1.0 (+https://github.com/juliooliveirabra/aventor-mapas)', 'Accept': 'application/json, text/plain, */*'}
+UA = {'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AVENTOR-dados/1.0 (+https://github.com/aventorgo/aventor-mapas)', 'Accept': 'application/json, text/plain, */*'}
 def get(u, t=180):
     for k in range(4):
         try:

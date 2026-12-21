@@ -167,7 +167,7 @@ export default {
     try {
       // link curto do APK de teste (utilizador 21/12): /teste = versão mais recente (versao.json do ramo apk-teste), /teste/v0.67 = essa versão (ficheiro AVENTOR.teste.v0.67.apk)
       if (url.pathname === '/teste' || url.pathname.startsWith('/teste/')) {
-        const RAW = 'https://raw.githubusercontent.com/juliooliveirabra/aventor-mapas/apk-teste/';
+        const RAW = 'https://raw.githubusercontent.com/aventorgo/aventor-mapas/apk-teste/';
         let v = url.pathname.replace(/^\/teste\/?/, '').replace(/\/$/, '').replace(/^v/i, '');
         if (!v) { const r = await fetch(RAW + 'versao.json', { cf: { cacheTtl: 300 } }); const j = r.ok ? await r.json().catch(() => null) : null; v = j && j.version; }
         if (!/^\d+(\.\d+)*$/.test(v || '')) return new Response('Versão não encontrada', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });

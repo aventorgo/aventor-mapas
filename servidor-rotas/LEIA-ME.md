@@ -20,7 +20,7 @@ Oracle Cloud **Always Free** (verificado 20/12/2026 em docs.oracle.com):
 6. Show advanced options → Management → **Paste cloud-init script** → colar:
    ```
    #!/bin/bash
-   curl -fsSL https://raw.githubusercontent.com/juliooliveirabra/aventor-mapas/main/servidor-rotas/instalar.sh | bash
+   curl -fsSL https://raw.githubusercontent.com/aventorgo/aventor-mapas/main/servidor-rotas/instalar.sh | bash
    ```
 7. **Create**. Copiar o "Public IP address".
 8. Abrir as portas: na página da máquina → Subnet → Security List "Default…" → **Add Ingress Rules**:

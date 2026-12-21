@@ -29,7 +29,7 @@ for P in 80 443; do
 done
 netfilter-persistent save || true
 
-if [ -d $A/repo/.git ]; then git -C $A/repo pull -q; else git clone -q --depth 1 https://github.com/juliooliveirabra/aventor-mapas $A/repo; fi
+if [ -d $A/repo/.git ]; then git -C $A/repo pull -q; else git clone -q --depth 1 https://github.com/aventorgo/aventor-mapas $A/repo; fi
 
 IP=$(curl -fsS https://api.ipify.org || curl -fsS https://ifconfig.me)
 HOST="${IP//./-}.sslip.io"
