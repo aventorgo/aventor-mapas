@@ -19,6 +19,7 @@
    --- v7 Vias bloqueadas marcadas pelos motoristas (desvio automático): ver bloqueios.js ---
    --- v8 (20/12) GET /v1/config -> { rotas } (servidor de rotas próprio, ver servidor-rotas/); cota diária das velocidades (D1 grátis) ---
    --- v10 (21/12) Cópia de segurança cifrada dos dados do motorista: ver copia.js ---
+   --- v11 (21/12) Áudio e fotos no chat dos Amigos: ver amigos.js ---
    Precisa de uma base D1 ligada com o nome DB (ver LEIA-ME.md). As tabelas criam-se sozinhas no 1.º pedido. */
 import { rotaAmigos, tratarAmigos, limparAmigos, paginaConvite } from './amigos.js';
 import { postPortoes, getPortoes, limparPortoes } from './portoes.js';
@@ -176,7 +177,7 @@ export default {
         return new Response(null, { status: 302, headers: { Location: RAW + 'AVENTOR.teste.v' + v + '.apk', 'Cache-Control': 'no-store' } });
       }
       if (url.pathname.startsWith('/a/')) return paginaConvite(url.pathname, req);   // link de convite de amigo (21/12)
-      if (url.pathname === '/v1/saude') { if (env.DB) await tabelas(env); return json({ ok: true, servico: 'aventor-marcas', versao: 10, base: !!env.DB }); }
+      if (url.pathname === '/v1/saude') { if (env.DB) await tabelas(env); return json({ ok: true, servico: 'aventor-marcas', versao: 11, base: !!env.DB }); }
       // v8: configuração que o app lê sozinho (zero configuração): endereço do servidor de rotas próprio (wrangler.toml ROTAS_URL; vazio = desligado)
       if (url.pathname === '/v1/config') return json({ rotas: String(env.ROTAS_URL || '') }, 200, { 'Cache-Control': 'public, max-age=600' });
       if (url.pathname === '/v1/poi-marcas') {
