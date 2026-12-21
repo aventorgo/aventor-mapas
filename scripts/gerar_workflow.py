@@ -50,7 +50,7 @@ jobs:
     continue-on-error: true   # microestado sem extrato próprio: o país fica sem ele (preparar.py avisa)
     strategy:
       fail-fast: false
-      max-parallel: 20
+      max-parallel: 8
       matrix:
         f: {json.dumps(fonte)}
     steps:
@@ -61,8 +61,8 @@ jobs:
           U=https://download.geofabrik.de/${{{{ matrix.f.s }}}}
           N=${{{{ matrix.f.n }}}}
           # 4 ligações (aria2c); se a Geofabrik recusar, uma só (curl)
-          aria2c --console-log-level=warn --summary-interval=120 -x 4 -s 4 -k 50M --max-tries=5 --retry-wait=30 -d /mnt/fontes -o $N.osm.pbf $U-latest.osm.pbf || {{ rm -f /mnt/fontes/$N.osm.pbf*; curl -sSfL --retry 10 -o /mnt/fontes/$N.osm.pbf $U-latest.osm.pbf; }}
-          curl -sSfL --retry 10 -o /mnt/fontes/$N.poly $U.poly
+          aria2c --console-log-level=warn --summary-interval=120 -x 2 -s 2 -k 50M --max-tries=10 --retry-wait=60 -d /mnt/fontes -o $N.osm.pbf $U-latest.osm.pbf || {{ rm -f /mnt/fontes/$N.osm.pbf*; curl -sSfL --retry 12 --retry-all-errors --retry-delay 60 -o /mnt/fontes/$N.osm.pbf $U-latest.osm.pbf; }}
+          curl -sSfL --retry 12 --retry-all-errors --retry-delay 60 -o /mnt/fontes/$N.poly $U.poly
           ls -la /mnt/fontes
       - uses: actions/upload-artifact@v4
         with: {{ name: 'fonte-${{{{ matrix.f.n }}}}', path: /mnt/fontes, compression-level: 0, retention-days: 2 }}

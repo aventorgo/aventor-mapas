@@ -7,7 +7,7 @@ Para cada país grava <saida>/<id>/:
   pais.geojson / pais.poly   contorno do país (Geofabrik) = o que o mapa e a busca mostram
   vizinhos.geojson           contornos dos vizinhos (para saber para que país vai cada passagem de fronteira)"""
 import json, os, subprocess, sys
-from shapely.geometry import Polygon, MultiPolygon, mapping
+from shapely.geometry import Polygon, MultiPolygon, mapping, box
 from shapely.ops import unary_union
 
 if sys.argv[1] == '--fontes':
@@ -65,8 +65,8 @@ for p in packs:
     for k, s in enumerate(p['src']):
         n = s.split('/')[-1]
         try:
-            if not os.path.exists(f'{SRC}/{n}.osm.pbf'): run('curl', '-sSfL', '--retry', '5', '-o', f'{SRC}/{n}.osm.pbf', GF + s + '-latest.osm.pbf')
-            if not os.path.exists(f'{SRC}/{n}.poly'): run('curl', '-sSfL', '--retry', '5', '-o', f'{SRC}/{n}.poly', GF + s + '.poly')
+            if not os.path.exists(f'{SRC}/{n}.osm.pbf'): run('curl', '-sSfL', '--retry', '12', '--retry-all-errors', '--retry-delay', '60', '-o', f'{SRC}/{n}.osm.pbf', GF + s + '-latest.osm.pbf')
+            if not os.path.exists(f'{SRC}/{n}.poly'): run('curl', '-sSfL', '--retry', '12', '--retry-all-errors', '--retry-delay', '60', '-o', f'{SRC}/{n}.poly', GF + s + '.poly')
             ok.append(s)
         except subprocess.CalledProcessError:
             if k == 0 and (not ONLY or p['id'] == ONLY): raise   # o país principal tem de existir
@@ -85,7 +85,7 @@ for p in packs:
     write_poly(g, f'{d}/pais.poly', i)
     json.dump({'type': 'Feature', 'properties': {}, 'geometry': mapping(g)}, open(f'{d}/pais.geojson', 'w'))
     json.dump({'type': 'FeatureCollection', 'features': [{'type': 'Feature', 'properties': {'id': n}, 'geometry': mapping(area[n])} for n in p['nb'] if n in area]}, open(f'{d}/vizinhos.geojson', 'w'))
-    buf = g.buffer(BUF)
+    buf = g.buffer(BUF).intersection(box(-180, -90, 180, 90))   # Alasca/ilhas do Pacífico: osmium recusa longitudes >180
     json.dump({'type': 'Feature', 'properties': {}, 'geometry': mapping(buf)}, open(f'{d}/buf.geojson', 'w'))
     pieces = []
     for s in p['src']: pieces.append(f"{SRC}/{s.split('/')[-1]}.osm.pbf")   # o país inteiro
