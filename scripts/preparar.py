@@ -95,7 +95,9 @@ for p in packs:
             nm = s.split('/')[-1]; out = f'{d}/viz-{nm}.osm.pbf'
             run('osmium', 'extract', '-p', f'{d}/buf.geojson', f'{SRC}/{nm}.osm.pbf', '-o', out, '--overwrite')
             pieces.append(out)
-    run('osmium', 'merge', *pieces, '-o', f'{d}/mais.osm.pbf', '--overwrite')
+    run('osmium', 'merge', *pieces, '-o', f'{d}/mm.osm.pbf', '--overwrite')
+    # extratos vizinhos de datas diferentes trazem o mesmo objeto em versões diferentes → fica só a mais nova
+    run('osmium', 'time-filter', f'{d}/mm.osm.pbf', '-o', f'{d}/mais.osm.pbf', '--overwrite'); os.remove(f'{d}/mm.osm.pbf')
     for x in pieces:
         if '/viz-' in x: os.remove(x)
     os.remove(f'{d}/buf.geojson')
