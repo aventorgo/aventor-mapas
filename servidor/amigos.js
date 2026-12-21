@@ -85,8 +85,8 @@ async function sync(env, b, u) {
   const am = (await env.DB.prepare('SELECT u.dev,u.nick,u.nome,u.cor,u.vis,u.la,u.lo,u.mov,u.vel,u.pt FROM am JOIN us u ON u.dev=am.b WHERE am.a=?1 AND am.estado=\'amigos\'').bind(u.dev).all()).results || [];
   const devs = new Map(am.map(f => [f.nick, f.dev]));
   // mensagens a enviar
-  const msgs = Array.isArray(b.msgs) ? b.msgs.slice(0, 20) : [];
-  for (const m of msgs) { const para = devs.get(normNick(m && m.para)), t = s(m && m.t, 500); if (para && t) st.push(env.DB.prepare('INSERT INTO msg(de,para,t,at) VALUES(?1,?2,?3,?4)').bind(u.dev, para, t, agora)); }
+  const msgs = Array.isArray(b.msgs) ? b.msgs.slice(0, 20) : [], nao = [];   // nao = mensagens recusadas: já não são amigos
+  for (const m of msgs) { const para = devs.get(normNick(m && m.para)), t = s(m && m.t, 500); if (!para && t) nao.push(normNick(m.para)); if (para && t) st.push(env.DB.prepare('INSERT INTO msg(de,para,t,at) VALUES(?1,?2,?3,?4)').bind(u.dev, para, t, agora)); }
   if (st.length) await env.DB.batch(st);
   const euVisivel = u.vis !== 'invisivel';
   const amigos = am.map(f => ({ nick: f.nick, nome: f.nome, cor: f.cor, ll: (euVisivel && f.vis !== 'invisivel' && f.la != null && agora - f.pt < DIA) ? [f.lo, f.la] : null, mov: !!f.mov, vel: f.vel || 0, at: f.pt || 0 }));
@@ -95,7 +95,7 @@ async function sync(env, b, u) {
   const desde = Math.max(0, Math.floor(+b.desde || 0));
   const mr = (await env.DB.prepare('SELECT m.id,u.nick AS de,m.t,m.at,x.tipo AS m,x.dur FROM msg m JOIN us u ON u.dev=m.de LEFT JOIN midia x ON x.id=m.id WHERE m.para=?1 AND m.id>?2 ORDER BY m.id LIMIT 200').bind(u.dev, desde).all()).results || [];
   if (mr.length) await env.DB.prepare('UPDATE msg SET ent=?3 WHERE para=?1 AND id<=?2 AND ent IS NULL').bind(u.dev, mr[mr.length - 1].id, agora).run();
-  return [{ amigos, pedidos, msgs: mr, agora }];
+  return [{ amigos, pedidos, msgs: mr, agora, nao: [...new Set(nao)] }];
 }
 
 /* áudio e fotos do chat (21/12/2026): D1 grátis, por isso pequenos, com limite por dia e apagados depois de abertos */
@@ -148,6 +148,12 @@ async function responder(env, b, u) {
 }
 async function remover(env, b, u) {
   const o = await porNick(env, normNick(b.nick)); if (!o) return [{ ok: true }];
+  // so:'pedido' = "Cancelar pedido": se o outro aceitou entretanto, a amizade mantém-se
+  if (b.so === 'pedido') {
+    await env.DB.prepare('DELETE FROM am WHERE a=?1 AND b=?2 AND estado=\'pedido\'').bind(u.dev, o.dev).run();
+    const f = await env.DB.prepare('SELECT 1 AS x FROM am WHERE a=?1 AND b=?2 AND estado=\'amigos\'').bind(u.dev, o.dev).first();
+    return [{ ok: true, estado: f ? 'amigos' : 'nada' }];
+  }
   await env.DB.prepare('DELETE FROM am WHERE (a=?1 AND b=?2) OR (a=?2 AND b=?1)').bind(u.dev, o.dev).run();
   return [{ ok: true }];
 }
