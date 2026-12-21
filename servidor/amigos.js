@@ -26,6 +26,9 @@ const s = (x, n) => (typeof x === 'string' ? x.trim().slice(0, n) : '');
 const okLL = ll => Array.isArray(ll) && ll.length === 2 && isFinite(ll[0]) && isFinite(ll[1]) && Math.abs(ll[0]) <= 180 && Math.abs(ll[1]) <= 90;
 const nickOk = n => /^[a-z0-9._]{3,24}$/.test(n);
 const normNick = n => s(n, 30).replace(/^@/, '').toLowerCase();
+// formas possíveis do que a pessoa escreveu (acentos, espaços, link colado); as versões até 0.73 registavam sem as letras acentuadas
+const formas = x => { let t = s(x, 200); const m = /\/(?:a|amigo)\/([^/?#\s]+)/.exec(t); if (m) { try { t = decodeURIComponent(m[1]); } catch (e) { t = m[1]; } }
+  t = t.toLowerCase(); return [...new Set([t.normalize('NFD').replace(/[^a-z0-9._]/g, '').slice(0, 24), t.normalize('NFC').replace(/[^a-z0-9._]/g, '').slice(0, 24)])].filter(nickOk); };
 const km = (a, b) => { const R = 6371, r = Math.PI / 180, dl = (b[1] - a[1]) * r, dn = (b[0] - a[0]) * r; const h = Math.sin(dl / 2) ** 2 + Math.cos(a[1] * r) * Math.cos(b[1] * r) * Math.sin(dn / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(h)); };
 
 async function sha(t) { const d = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(d)].map(x => x.toString(16).padStart(2, '0')).join(''); }
@@ -59,6 +62,8 @@ async function quem(env, b, registar) {
 }
 const porNick = (env, n) => env.DB.prepare('SELECT dev,nick,nome,cor,vis,la,lo,mov,vel,pt FROM us WHERE nick=?1').bind(n).first();
 
+const achar = async (env, x) => { for (const n of formas(x)) { const o = await porNick(env, n); if (o) return o; } return null; };
+
 async function perfil(env, b, u) {
   const nick = normNick(b.nick); if (!nickOk(nick)) return [{ erro: '@apelido: 3-24 letras minúsculas, números, ponto ou _' }, 400];
   const vis = VIS.has(b.vis) ? b.vis : (u.vis || 'invisivel');
@@ -90,7 +95,7 @@ async function sync(env, b, u) {
 
 async function pedido(env, b, u) {
   if (!u.nick) return [{ erro: 'escolha primeiro o seu @apelido' }, 400];
-  const o = await porNick(env, normNick(b.nick)); if (!o) return [{ erro: '@apelido não encontrado' }, 404];
+  const o = await achar(env, b.nick); if (!o) return [{ erro: '@apelido não encontrado' }, 404];
   if (o.dev === u.dev) return [{ erro: 'é o seu próprio @apelido' }, 400];
   const inv = await env.DB.prepare('SELECT estado FROM am WHERE a=?1 AND b=?2').bind(o.dev, u.dev).first();
   if (inv && inv.estado === 'amigos') return [{ ok: true, estado: 'amigos' }];
@@ -117,8 +122,7 @@ async function remover(env, b, u) {
   return [{ ok: true }];
 }
 async function procurar(env, b, u) {
-  const n = normNick(b.nick);
-  if (n) { const o = await porNick(env, n); return [{ r: o && o.dev !== u.dev ? [{ nick: o.nick, nome: o.nome }] : [] }]; }
+  if (s(b.nick, 200)) { const o = await achar(env, b.nick); return [{ r: o && o.dev !== u.dev ? [{ nick: o.nick, nome: o.nome }] : [] }]; }
   if (!okLL(b.ll)) return [{ erro: 'falta nick ou ll' }, 400];
   const la = +b.ll[1], lo = +b.ll[0], dla = 0.46, dlo = 0.46 / Math.max(0.2, Math.cos(la * Math.PI / 180));
   const rs = (await env.DB.prepare('SELECT nick,nome,la,lo FROM us WHERE vis=\'todos\' AND la BETWEEN ?1 AND ?2 AND lo BETWEEN ?3 AND ?4 AND pt>?5 AND dev<>?6 LIMIT 100').bind(la - dla, la + dla, lo - dlo, lo + dlo, Date.now() - DIA, u.dev).all()).results || [];
@@ -180,4 +184,18 @@ export async function limparAmigos(env) {
     env.DB.prepare('DELETE FROM risco WHERE at < ?1').bind(a - 8 * DIA),
     env.DB.prepare('DELETE FROM rvoto WHERE id NOT IN (SELECT id FROM risco)'),
     env.DB.prepare('UPDATE us SET la=NULL, lo=NULL WHERE pt < ?1').bind(a - 2 * DIA)]);
+}
+
+/* GET /a/<apelido> (21/12): página do link de convite */
+const CONV = {
+  pt: ['convidou você para o AVENTOR', 'Instale o app', 'No app, abra Amigos e escolha o seu apelido', 'Procure por', 'Baixar o AVENTOR (Android)', 'Convite inválido'],
+  es: ['te ha invitado a AVENTOR', 'Instala la app', 'En la app, abre Amigos y elige tu apodo', 'Busca', 'Descargar AVENTOR (Android)', 'Invitación no válida'],
+  en: ['invited you to AVENTOR', 'Install the app', 'In the app, open Friends and choose your nickname', 'Search for', 'Download AVENTOR (Android)', 'Invalid invitation'] };
+export function paginaConvite(path, req) {
+  const l = (req.headers.get('Accept-Language') || 'pt').slice(0, 2).toLowerCase(), g = CONV[l] ? l : 'en', T = CONV[g];
+  let n = ''; try { n = normNick(decodeURIComponent(path.slice(3).replace(/\/$/, ''))); } catch (e) { }
+  const ok = nickOk(n);   // só a-z 0-9 . _ : seguro no HTML
+  const corpo = ok ? `<h1>@${n}</h1><p>${T[0]}</p><ol><li>${T[1]}</li><li>${T[2]}</li><li>${T[3]} <b>@${n}</b></li></ol><a href="/teste">${T[4]}</a>` : `<h1>${T[5]}</h1>`;
+  return new Response(`<!doctype html><html lang="${g}"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>AVENTOR</title><style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#07101f;color:#eaf2ff;font:18px/1.5 system-ui,sans-serif}main{max-width:380px;padding:28px}h1{margin:0;color:#35c8ff;font-size:32px;overflow-wrap:anywhere}p{margin:4px 0 20px}ol{padding-left:22px}li{margin:8px 0}a{display:block;margin-top:26px;padding:16px;border-radius:14px;background:#1689e0;color:#fff;text-align:center;text-decoration:none;font-weight:700}</style><main>${corpo}</main></html>`,
+    { status: ok ? 200 : 404, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } });
 }
