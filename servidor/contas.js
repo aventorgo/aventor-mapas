@@ -15,12 +15,13 @@
    tipo = 'iphone' | 'celular' | 'tablet' | 'ipad'
    POST /v1/conta/registar { email, h, dev, nome?, conv? }  -> { tok, ate, agora, email, conv: {nome}|null }   409 se o e-mail já existe
    POST /v1/conta/entrar   { email, h, dev, tipo? }  -> { tok, ate, agora, email, trocou }   trocou = outro aparelho saiu; 401 errado; 429 após 5 erros (15 min)
-   POST /v1/conta/estado   { tok, tipo? }            -> { ate, agora, email, uso, valeu }   401 sessão inválida; uso = convidado com a hora por contar; valeu = convites que já deram +30 dias
+   POST /v1/conta/estado   { tok, tipo? }            -> { ate, agora, email, uso, valeu, promo }   401 sessão inválida; uso = convidado com a hora por contar; valeu = convites que já deram +30 dias;
+        promo = até quando convidar dá +30 dias (ms; 0 = conta vitalícia, sem promoção). registar e entrar também o devolvem
    POST /v1/conta/sair     { tok }                   -> { ok }
    POST /v1/conta/apagar   { tok, h }                -> { ok }   (RGPD: apaga conta e sessões; o telemóvel mantém a data do teste)
    POST /v1/conta/admin    { segredo, email, acao: 'prolongar'|'apagar'|'ver', dias? }
         Só funciona se o dono puser a variável secreta ADMIN no Cloudflare (Configurações → Variáveis e segredos). */
-import { usarConvite, direitoAte, falta1h, premios } from './convites.js';
+import { usarConvite, direitoAte, falta1h, premios, fimPromo } from './convites.js';
 const DIA = 86400000;
 const CORREIO = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,24}$/;
 const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
@@ -47,6 +48,7 @@ const dias = env => { const d = parseInt(env.TESTE_DIAS || '30', 10); return d >
 const VIT_SAL = 'f1a9ecb830f907998fe49fb2b8fed025';
 const VITALICIOS = new Set(['259da1353d63e9c5c9d3f2d8efc70ad65b7d524b107a17e4df86a0a974f074b6']);
 const fimDe = async (email, ate) => (VITALICIOS.has(await sha(VIT_SAL + email)) ? 0 : ate);
+const promoDe = async (env, email, ate) => (ate === 0 ? 0 : (await fimPromo(env, email)) || 0);
 const TIPOS = ['iphone', 'celular', 'tablet', 'ipad'];
 const tirar = (env, email, dev, tipo) => [
   env.DB.prepare('INSERT OR REPLACE INTO fora(tok,tipo,t) SELECT tok, ?3, ?4 FROM sessao WHERE email=?1 AND dev=?2').bind(email, dev, tipo, Date.now()),
@@ -95,7 +97,8 @@ async function registar(env, b) {
   const conv = b.conv ? await usarConvite(env, b.conv, d.dev) : null;
   const ate = await direitoAte(env, d.dev, dp ? dp.inicio : agora, dias(env), !!conv, agora), sal = aleat(16);
   await env.DB.prepare('INSERT INTO conta(email,nome,sal,hash,dev,criado,ate,ult) VALUES(?1,?2,?3,?4,?5,?6,?7,?6)').bind(d.email, s(b.nome, 80), sal, await sha(sal + d.h), d.dev, agora, ate).run();
-  return [{ tok: (await sessao(env, d.email, d.dev, d.tipo)).tok, ate: await fimDe(d.email, ate), agora, email: d.email, conv }];
+  const fim = await fimDe(d.email, ate);
+  return [{ tok: (await sessao(env, d.email, d.dev, d.tipo)).tok, ate: fim, agora, email: d.email, conv, promo: await promoDe(env, d.email, fim) }];
 }
 
 async function entrar(env, b) {
@@ -109,7 +112,8 @@ async function entrar(env, b) {
     return [{ erro: 'E-mail ou palavra-passe errados' }, 401];
   }
   await env.DB.prepare('UPDATE conta SET falhas=0, bloq=0, ult=?2 WHERE email=?1').bind(d.email, agora).run();
-  return [{ ...(await sessao(env, d.email, d.dev, d.tipo)), ate: await fimDe(d.email, c.ate), agora, email: d.email }];
+  const fim = await fimDe(d.email, c.ate);
+  return [{ ...(await sessao(env, d.email, d.dev, d.tipo)), ate: fim, agora, email: d.email, promo: await promoDe(env, d.email, fim) }];
 }
 
 async function estado(env, b) {
@@ -117,7 +121,8 @@ async function estado(env, b) {
   if ((await ocupar(env, q.email, q.dev, s(b.tipo, 10), q.t)) === 'saiu') return acabou(env, tok);
   const agora = Date.now();
   await env.DB.prepare('UPDATE conta SET ult=?2 WHERE email=?1').bind(q.email, agora).run();
-  return [{ ate: await fimDe(q.email, q.ate), agora, email: q.email, uso: await falta1h(env, q.dev), valeu: await premios(env, q.email, q.dev) }];
+  const fim = await fimDe(q.email, q.ate);
+  return [{ ate: fim, agora, email: q.email, uso: await falta1h(env, q.dev), valeu: await premios(env, q.email, q.dev), promo: await promoDe(env, q.email, fim) }];
 }
 
 async function sair(env, b) { const t = s(b.tok, 64); const q = await quem(env, t); if (q) await env.DB.batch([env.DB.prepare('DELETE FROM sessao WHERE tok=?1').bind(await sha(t)), env.DB.prepare('DELETE FROM vaga WHERE email=?1 AND dev=?2').bind(q.email, q.dev)]); return [{ ok: true }]; }

@@ -10,6 +10,9 @@
    Os 30 dias são dados no registo (contas.js): 1 convite por telemóvel, nunca o próprio, e nunca tira dias a ninguém.
    Dias extra (utilizador 22/12 03:30): "ganha mais 30 dias se o seu amigo… aceitar e usar o app por 1 hora seguida… repetir para 2 convites…
    na soma total 90 dias": 30 do convite recebido + 30 por cada convite enviado que valer, no máximo 2.
+   Prazo (utilizador 22/12 05:31: "essa promoção dura 30 dias… contagem regressiva"): os +30 por amigo só valem para quem se registar pelo
+   convite até 30 dias depois do 1.º registo de quem convida (a hora de uso pode ser depois). Quem já tinha conta conta desde PROMO_DESDE.
+   Acabado o prazo o convite continua a abrir e a dar 30 dias ao amigo.
    A hora conta-se AQUI, pelo relógio do servidor, entre chamadas a /uso; um buraco até 15 min (túnel, sem rede) não a quebra.
    Contra contas falsas: cada telemóvel só vale uma vez e nunca para o convite do próprio; o limite de 2 é por conta e por telemóvel. */
 /* Quem ganha quando um convidado completa a hora:
@@ -18,6 +21,7 @@
 const REGRA = 'uso';
 const MAX_PREMIOS = 2, HORA = 3600000, BURACO = 15 * 60000;
 const DIA = 86400000, ALFA = 'ABCDEFGHJKMNPQRSTUVWXYZ23456789', MAX_DIA = 3000;
+const PROMO_DIAS = 30, PROMO_DESDE = Date.UTC(2026, 11, 22);   // 22/12/2026: dia em que os convites começaram
 const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
 const sha = async t => hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)));
 /* só o primeiro nome, só letras: a página é pública e o nome entra no HTML */
@@ -41,6 +45,11 @@ export async function tabelasConvites(env) {
 
 const contaDe = async (env, tok) => (/^[0-9a-f]{64}$/.test(tok || '') ? env.DB.prepare('SELECT email, dev FROM sessao WHERE tok=?1').bind(await sha(tok)).first() : null);
 export async function premios(env, email, dev) { await tabelasConvites(env); const r = await env.DB.prepare('SELECT COUNT(*) AS n FROM premio WHERE dono=?1 OR email=?2').bind(dev || '-', email || '-').first(); return Math.min(MAX_PREMIOS, r ? r.n : 0); }
+/* fim da promoção desta conta (ms); null se a conta não existe. O registo mais antigo manda: apagar e refazer no mesmo aparelho não recomeça */
+export async function fimPromo(env, email) {
+  const c = email && await env.DB.prepare('SELECT c.criado AS criado, d.inicio AS inicio FROM conta c LEFT JOIN disp d ON d.dev=c.dev WHERE c.email=?1').bind(email).first();
+  return c ? Math.max(Math.min(c.criado, c.inicio || c.criado), PROMO_DESDE) + PROMO_DIAS * DIA : null;
+}
 async function meu(env, b, origem) {
   const seg = typeof b.seg === 'string' ? b.seg : '', dev = typeof b.dev === 'string' ? b.dev : '', nome = primeiro(b.nome);
   if (!/^[A-Za-z0-9_-]{32,64}$/.test(seg) || !/^[A-Za-z0-9_-]{6,64}$/.test(dev)) return [{ erro: 'pedido inválido' }, 400];
@@ -70,21 +79,22 @@ async function apagar(env, b) {
 /* o app do convidado em uso. 1 hora seguida → o convite vale */
 async function uso(env, b) {
   const s = await contaDe(env, b.tok); if (!s) return [{ erro: 'Sessão terminada. Entre de novo.' }, 401];
-  const c = await env.DB.prepare('SELECT cod, ini, ult, ok FROM convidado WHERE dev=?1').bind(s.dev).first(), agora = Date.now();
+  const c = await env.DB.prepare('SELECT cod, t, ini, ult, ok FROM convidado WHERE dev=?1').bind(s.dev).first(), agora = Date.now();
   if (!c || c.ok) return [{ fim: true, min: 60 }];
   const ini = c.ini && agora - c.ult <= BURACO ? c.ini : agora;
   if (agora - ini < HORA) { await env.DB.prepare('UPDATE convidado SET ini=?2, ult=?3 WHERE dev=?1').bind(s.dev, ini, agora).run(); return [{ fim: false, min: Math.floor((agora - ini) / 60000) }]; }
   const m = await env.DB.prepare('UPDATE convidado SET ini=?2, ult=?3, ok=?3 WHERE dev=?1 AND ok IS NULL').bind(s.dev, ini, agora).run();
-  if (m.meta && m.meta.changes) await premiar(env, s.dev, c.cod);
+  if (m.meta && m.meta.changes) await premiar(env, s.dev, c.cod, c.t);
   return [{ fim: true, min: 60 }];
 }
-async function premiar(env, dev, cod) {
+async function premiar(env, dev, cod, entrou) {
   let q = await env.DB.prepare('SELECT dev, email FROM convite WHERE cod=?1').bind(cod).first(), vale = dev;
   if (REGRA === 'cadeia' && q) {   // sobe um degrau: quem convidou o dono deste convite
     vale = q.dev; const y = await env.DB.prepare('SELECT cod FROM convidado WHERE dev=?1').bind(vale).first();
     q = y ? await env.DB.prepare('SELECT dev, email FROM convite WHERE cod=?1').bind(y.cod).first() : null;
   }
   if (!q || q.dev === dev || q.dev === vale) return;
+  const fim = await fimPromo(env, q.email); if (fim && entrou > fim) return;   // entrou depois do prazo: o amigo fica com os 30 dias dele, quem convidou não ganha
   const t = Date.now(), r = await env.DB.prepare('INSERT OR IGNORE INTO premio(dev,dono,email,t) SELECT ?1,?2,?3,?4 WHERE (SELECT COUNT(*) FROM premio WHERE dono=?2 OR email=?3) < ?5').bind(vale, q.dev, q.email, t, MAX_PREMIOS).run();
   if (!(r.meta && r.meta.changes) || !q.email) return;   // já valeu, limite atingido, ou versão sem conta (sem limite de dias)
   await env.DB.batch([
