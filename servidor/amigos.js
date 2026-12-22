@@ -24,7 +24,7 @@
 
 const VIS = new Set(['invisivel', 'amigos', 'todos']);
 const RTIPOS = new Set(['Furto de carga', 'Pessoas a tentar entrar no camião', 'Parque inseguro', 'Assalto', 'Estrada perigosa', 'Outro']);
-const DIA = 86400000;
+const DIA = 86400000, VIVO = 6 * 60000;   // sem sinal há mais de 6 min (o app envia de 3 em 3) já não está a conduzir "ao vivo"
 const s = (x, n) => (typeof x === 'string' ? x.trim().slice(0, n) : '');
 const okLL = ll => Array.isArray(ll) && ll.length === 2 && isFinite(ll[0]) && isFinite(ll[1]) && Math.abs(ll[0]) <= 180 && Math.abs(ll[1]) <= 90;
 const nickOk = n => /^[a-z0-9._]{3,24}$/.test(n);
@@ -62,8 +62,9 @@ export async function quem(env, b, registar) {
   const u = await env.DB.prepare('SELECT * FROM us WHERE dev=?1').bind(dev).first();
   if (u) return u.hash === h ? u : null;
   if (!registar) return null;
-  await env.DB.prepare('INSERT INTO us(dev,hash,vis,t) VALUES(?1,?2,\'invisivel\',?3)').bind(dev, h, Date.now()).run();
-  return { dev, hash: h, nick: null, vis: 'invisivel' };
+  await env.DB.prepare('INSERT INTO us(dev,hash,vis,t) VALUES(?1,?2,\'invisivel\',?3) ON CONFLICT(dev) DO NOTHING').bind(dev, h, Date.now()).run();   // dois 1.os pedidos ao mesmo tempo
+  const n = await env.DB.prepare('SELECT * FROM us WHERE dev=?1').bind(dev).first();
+  return n && n.hash === h ? n : null;
 }
 const porNick = (env, n) => env.DB.prepare('SELECT dev,nick,nome,cor,vis,la,lo,mov,vel,pt FROM us WHERE nick=?1').bind(n).first();
 
@@ -93,7 +94,7 @@ async function sync(env, b, u) {
   for (const m of msgs) { const para = devs.get(normNick(m && m.para)), t = s(m && m.t, 500); if (!para && t) nao.push(normNick(m.para)); if (para && t) st.push(env.DB.prepare('INSERT INTO msg(de,para,t,at) VALUES(?1,?2,?3,?4)').bind(u.dev, para, t, agora)); }
   if (st.length) await env.DB.batch(st);
   const euVisivel = u.vis !== 'invisivel';
-  const amigos = am.map(f => ({ nick: f.nick, nome: f.nome, cor: f.cor, ll: (euVisivel && f.vis !== 'invisivel' && f.la != null && agora - f.pt < DIA) ? [f.lo, f.la] : null, mov: !!f.mov, vel: f.vel || 0, at: f.pt || 0 }));
+  const amigos = am.map(f => ({ nick: f.nick, nome: f.nome, cor: f.cor, ll: (euVisivel && f.vis !== 'invisivel' && f.la != null && agora - f.pt < DIA) ? [f.lo, f.la] : null, mov: !!f.mov && agora - f.pt < VIVO, vel: agora - f.pt < VIVO ? f.vel || 0 : 0, at: f.pt || 0 }));
   const pr = (await env.DB.prepare('SELECT am.a AS x, am.b AS y, u1.nick AS n1, u1.nome AS m1, u2.nick AS n2, u2.nome AS m2 FROM am JOIN us u1 ON u1.dev=am.a JOIN us u2 ON u2.dev=am.b WHERE am.estado=\'pedido\' AND (am.a=?1 OR am.b=?1)').bind(u.dev).all()).results || [];
   const pedidos = pr.map(p => p.x === u.dev ? { nick: p.n2, nome: p.m2, out: true } : { nick: p.n1, nome: p.m1, out: false });
   const desde = Math.max(0, Math.floor(+b.desde || 0));
