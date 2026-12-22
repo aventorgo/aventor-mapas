@@ -14,7 +14,7 @@
    antiga:true = o amigo nunca abriu uma versão com chamadas (desde a v20).
    Amigo sem o app aberto: online:false e fica "📞 Chamada perdida" no chat.
 
-   Servidor de passagem com conta fixa (v33, ExpressTURN, plano grátis; ver no registo se não pede cartão): segredos TURN_HOST, TURN_USER e TURN_PASS. Vai logo no 'toca' e no 'chama':
+   Servidor de passagem com conta fixa (v34, ExpressTURN, plano grátis; ver no registo se não pede cartão): segredos TURN_HOST, TURN_USER e TURN_PASS. Vai logo no 'toca' e no 'chama':
    a ligação direta continua a ter prioridade e a passagem só é usada quando as redes não deixam. Serve também às versões do app já instaladas.
    TURN da Cloudflare (opcional, pede cartão): segredos TURN_KEY_ID e TURN_KEY_API_TOKEN no Worker. Grátis até 1000 GB; GELO_MES trava muito antes disso. */
 import { DurableObject } from 'cloudflare:workers';
