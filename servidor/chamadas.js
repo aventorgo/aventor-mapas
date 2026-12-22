@@ -8,7 +8,8 @@
    Rede difícil: { t:'gelo', id }                            -> os dois recebem { t:'gelo', id, gelo } com o servidor de passagem (TURN), se existir
    Fim:          { t:'fim', id, motivo }                     -> o outro recebe o mesmo; motivo 'perdida' com o amigo desligado deixa uma mensagem no chat
    On-line (v22): { t:'ver', on }                            -> guarda se o app está aberto (visível ou a navegar); 'entrar' com ver:false = ligado mas escondido
-                  { t:'quem' }                               -> { t:'ligados', n:[apelidos] }   só amigos, e só se os dois não estiverem invisíveis ("Quem me vê")
+                  off:true em 'entrar' ou 'ver' (v24) = escolheu ficar off-line: não toca, quem liga recebe online:false e fica a chamada perdida
+                  { t:'quem' }                               -> { t:'ligados', n:[apelidos] }   só amigos aceites; quem escolheu ficar off-line não aparece. "Quem me vê" decide só a localização (utilizador 22/12)
    antiga:true = o amigo nunca abriu uma versão com chamadas (desde a v20).
    Amigo sem o app aberto: online:false e fica "📞 Chamada perdida" no chat.
 
@@ -73,6 +74,7 @@ export class Toque extends DurableObject {
     let n = 0;
     for (const ws of this.dentro()) {
       const a = ws.deserializeAttachment();
+      if (com && a.off) continue;
       if (com) { a.c = [...(a.c || []).filter(x => x.id !== com.id), com].slice(-4); ws.serializeAttachment(a); }
       else if (!(a.c || []).some(x => x.id === m.id)) continue;
       else if (m.t === 'fim') { a.c = a.c.filter(x => x.id !== m.id); ws.serializeAttachment(a); }
@@ -90,11 +92,12 @@ export class Toque extends DurableObject {
   async quem(ws, a) {
     if (Date.now() - (a.q || 0) < 3000) return;
     const b = ws.deserializeAttachment(); b.q = Date.now(); ws.serializeAttachment(b); await tabLigado(this.env);
-    const r = (await this.env.DB.prepare('SELECT u.dev,u.nick FROM am JOIN ligado l ON l.dev=am.b JOIN us u ON u.dev=am.b JOIN us e ON e.dev=?1 WHERE am.a=?1 AND am.estado=\'amigos\' AND u.vis<>\'invisivel\' AND e.vis<>\'invisivel\' LIMIT 40').bind(a.d).all()).results || [];
+    const r = (await this.env.DB.prepare('SELECT u.dev,u.nick FROM am JOIN ligado l ON l.dev=am.b JOIN us u ON u.dev=am.b WHERE am.a=?1 AND am.estado=\'amigos\' LIMIT 40').bind(a.d).all()).results || [];
     const ok = await Promise.all(r.map(x => this.outro(x.dev).aqui(x.dev).catch(() => false)));
     this.manda(ws, { t: 'ligados', n: r.filter((x, i) => ok[i]).map(x => x.nick) });
   }
-  async ver(ws, a, on) {
+  async ver(ws, a, on, off) {
+    if (!!a.off !== off) { const b = ws.deserializeAttachment(); b.off = off; ws.serializeAttachment(b); }
     const agora = Date.now(), l = (a.lv || []).filter(t => agora - t < 600000); if (!!a.on === on || on && l.length >= 40) return;
     const b = ws.deserializeAttachment(); b.on = on; b.t0 = agora; b.lv = [...l, agora].slice(-40); ws.serializeAttachment(b);
     await this.marca(a.d, on);
@@ -115,10 +118,10 @@ export class Toque extends DurableObject {
       const velhos = this.dentro(), g = await this.ctx.storage.get('c'), c = (g && Date.now() - g.t < 120000 ? g.c : []).concat(velhos.flatMap(w => w.deserializeAttachment().c || [])).slice(-4);   // rede trocada a meio: a chamada continua na ligação nova
       if (g) await this.ctx.storage.delete('c');
       velhos.forEach(w => this.fecha(w, 4000));
-      ws.serializeAttachment({ d: a.d, ok: true, c, on: m.ver !== false, t0: Date.now() }); this.manda(ws, { t: 'pronto' }); await this.marca(a.d, m.ver !== false);
+      ws.serializeAttachment({ d: a.d, ok: true, c, on: m.ver !== false && m.off !== true, off: m.off === true, t0: Date.now() }); this.manda(ws, { t: 'pronto' }); await this.marca(a.d, m.ver !== false && m.off !== true);
       if (!await this.ctx.storage.get('viu')) await this.ctx.storage.put('viu', Date.now()); return;
     }
-    if (m.t === 'ver') return this.ver(ws, a, m.on === true);
+    if (m.t === 'ver') return this.ver(ws, a, m.on === true && m.off !== true, m.off === true);
     if (m.t === 'quem') return this.quem(ws, a);
     if (!idOk(m.id)) return;
     if (m.t === 'ligar') return this.ligar(ws, a, m);

@@ -4,7 +4,7 @@
 
    POST /v1/amigos/perfil   { dev, chave, nick, nome, cor, vis }        -> { ok, nick }   (1.º pedido regista o telemóvel; 409 se o @apelido já existe)
         vis = 'invisivel' | 'amigos' | 'todos'
-   POST /v1/amigos/sync     { dev, chave, ll?, mov?, vel?, desde?, msgs?:[{para,t}] }
+   POST /v1/amigos/sync     { dev, chave, ll?, mov?, vel?, off?, desde?, msgs?:[{para,t}] }
         -> { amigos:[{nick,nome,cor,ll|null,mov,vel,at}], pedidos:[{nick,nome,out}], msgs:[{id,de,t,at}], agora }
         Partilha mútua: só recebe a posição de um amigo se ele não estiver invisível E você também não.
         Guarda só a última posição (sem histórico). msgs: até 20 por pedido, 500 caracteres cada, só para amigos.
@@ -86,7 +86,8 @@ async function perfil(env, b, u) {
 
 async function sync(env, b, u) {
   const agora = Date.now(), st = [];
-  if (u.vis !== 'invisivel' && okLL(b.ll)) st.push(env.DB.prepare('UPDATE us SET la=?2, lo=?3, mov=?4, vel=?5, pt=?6 WHERE dev=?1').bind(u.dev, +(+b.ll[1]).toFixed(5), +(+b.ll[0]).toFixed(5), b.mov ? 1 : 0, Math.max(0, Math.min(200, Math.round(+b.vel || 0))), agora));
+  if (b.off) { if (u.pt != null || u.la != null) st.push(env.DB.prepare('UPDATE us SET la=NULL, lo=NULL, mov=0, vel=0, pt=NULL WHERE dev=?1').bind(u.dev)); }   // v24: escolheu ficar off-line: apaga a última posição e a hora
+  else if (u.vis !== 'invisivel' && okLL(b.ll)) st.push(env.DB.prepare('UPDATE us SET la=?2, lo=?3, mov=?4, vel=?5, pt=?6 WHERE dev=?1').bind(u.dev, +(+b.ll[1]).toFixed(5), +(+b.ll[0]).toFixed(5), b.mov ? 1 : 0, Math.max(0, Math.min(200, Math.round(+b.vel || 0))), agora));
   // amigos (os dois lados 'amigos')
   const am = (await env.DB.prepare('SELECT u.dev,u.nick,u.nome,u.cor,u.vis,u.la,u.lo,u.mov,u.vel,u.pt FROM am JOIN us u ON u.dev=am.b WHERE am.a=?1 AND am.estado=\'amigos\'').bind(u.dev).all()).results || [];
   const devs = new Map(am.map(f => [f.nick, f.dev]));
