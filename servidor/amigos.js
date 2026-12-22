@@ -16,6 +16,8 @@
    POST /v1/amigos/midia    { dev, chave, para, tipo:'voz'|'foto'|'pdf', nome?, dur?, dados:"data:…;base64,…" } -> { ok, id }   (áudio até 2 min / foto; máx. ~500 KB)
    POST /v1/amigos/midia/ler{ dev, chave, id }                           -> { tipo, dur, dados }   (só o destinatário)
         No sync a mensagem vem com m:'voz'|'foto' e dur. Apaga-se 1 dia depois de ouvida/vista, ou 14 dias se nunca aberta.
+   POST /v1/amigos/foto     { dev, chave, dados }                        -> { ok, v }   (v27: foto de perfil, JPEG pequeno ≤16 000 caracteres; dados:'' apaga)
+   POST /v1/amigos/foto/ler { dev, chave, nick }                         -> { v, dados }   (só amigos aceites). No sync cada amigo traz foto:v (0 = sem foto)
    POST /v1/amigos/apagar   { dev, chave }                               -> { ok }   (apaga conta, amizades e mensagens: RGPD)
    POST /v1/riscos          { dev, chave, tipo, txt, area, ll }          -> { ok, id }
    POST /v1/riscos/ver      { dev, chave, ll }                           -> { r:[{id,tipo,txt,area,at,by,util,meu}] } (raio ~100 km, 7 dias)
@@ -50,6 +52,7 @@ export async function tabelasAmigos(env) {
     env.DB.prepare('CREATE INDEX IF NOT EXISTS midia_de ON midia(de, at)'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS risco (id INTEGER PRIMARY KEY AUTOINCREMENT, dev TEXT, tipo TEXT, txt TEXT, area TEXT, la REAL, lo REAL, at INTEGER, util INTEGER DEFAULT 0, denun INTEGER DEFAULT 0)'),
     env.DB.prepare('CREATE INDEX IF NOT EXISTS risco_pos ON risco(la, at)'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS fotos (dev TEXT PRIMARY KEY, v INTEGER, dados TEXT)'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS rvoto (id INTEGER, dev TEXT, k TEXT, PRIMARY KEY (id, dev, k))')]);
   pronto = true;
 }
@@ -89,14 +92,14 @@ async function sync(env, b, u) {
   if (b.off) { if (u.pt != null || u.la != null) st.push(env.DB.prepare('UPDATE us SET la=NULL, lo=NULL, mov=0, vel=0, pt=NULL WHERE dev=?1').bind(u.dev)); }   // v24: escolheu ficar off-line: apaga a última posição e a hora
   else if (u.vis !== 'invisivel' && okLL(b.ll)) st.push(env.DB.prepare('UPDATE us SET la=?2, lo=?3, mov=?4, vel=?5, pt=?6 WHERE dev=?1').bind(u.dev, +(+b.ll[1]).toFixed(5), +(+b.ll[0]).toFixed(5), b.mov ? 1 : 0, Math.max(0, Math.min(200, Math.round(+b.vel || 0))), agora));
   // amigos (os dois lados 'amigos')
-  const am = (await env.DB.prepare('SELECT u.dev,u.nick,u.nome,u.cor,u.vis,u.la,u.lo,u.mov,u.vel,u.pt FROM am JOIN us u ON u.dev=am.b WHERE am.a=?1 AND am.estado=\'amigos\'').bind(u.dev).all()).results || [];
+  const am = (await env.DB.prepare('SELECT u.dev,u.nick,u.nome,u.cor,u.vis,u.la,u.lo,u.mov,u.vel,u.pt,f.v AS foto FROM am JOIN us u ON u.dev=am.b LEFT JOIN fotos f ON f.dev=u.dev WHERE am.a=?1 AND am.estado=\'amigos\'').bind(u.dev).all()).results || [];
   const devs = new Map(am.map(f => [f.nick, f.dev]));
   // mensagens a enviar
   const msgs = Array.isArray(b.msgs) ? b.msgs.slice(0, 20) : [], nao = [];   // nao = mensagens recusadas: já não são amigos
   for (const m of msgs) { const para = devs.get(normNick(m && m.para)), t = s(m && m.t, 500); if (!para && t) nao.push(normNick(m.para)); if (para && t) st.push(env.DB.prepare('INSERT INTO msg(de,para,t,at) VALUES(?1,?2,?3,?4)').bind(u.dev, para, t, agora)); }
   if (st.length) await env.DB.batch(st);
   const euVisivel = u.vis !== 'invisivel';
-  const amigos = am.map(f => ({ nick: f.nick, nome: f.nome, cor: f.cor, ll: (euVisivel && f.vis !== 'invisivel' && f.la != null && agora - f.pt < DIA) ? [f.lo, f.la] : null, mov: !!f.mov && agora - f.pt < VIVO, vel: agora - f.pt < VIVO ? f.vel || 0 : 0, at: f.pt || 0 }));
+  const amigos = am.map(f => ({ nick: f.nick, nome: f.nome, cor: f.cor, ll: (euVisivel && f.vis !== 'invisivel' && f.la != null && agora - f.pt < DIA) ? [f.lo, f.la] : null, mov: !!f.mov && agora - f.pt < VIVO, vel: agora - f.pt < VIVO ? f.vel || 0 : 0, at: f.pt || 0, foto: f.foto || 0 }));
   const pr = (await env.DB.prepare('SELECT am.a AS x, am.b AS y, u1.nick AS n1, u1.nome AS m1, u2.nick AS n2, u2.nome AS m2 FROM am JOIN us u1 ON u1.dev=am.a JOIN us u2 ON u2.dev=am.b WHERE am.estado=\'pedido\' AND (am.a=?1 OR am.b=?1)').bind(u.dev).all()).results || [];
   const pedidos = pr.map(p => p.x === u.dev ? { nick: p.n2, nome: p.m2, out: true } : { nick: p.n1, nome: p.m1, out: false });
   const desde = Math.max(0, Math.floor(+b.desde || 0));
@@ -129,6 +132,23 @@ async function midiaLer(env, b, u) {
   if (!x) return [{ erro: 'já não existe' }, 404];
   if (!x.lida) await env.DB.prepare('UPDATE midia SET lida=?2 WHERE id=?1').bind(id, Date.now()).run();
   return [{ tipo: x.tipo, dur: x.dur, dados: x.dados }];
+}
+
+/* foto de perfil (22/12): vista só por amigos aceites; pequena (160 px) e com teto total por causa dos 500 MB grátis da D1 */
+const MAX_FOTO = 16000, FOTOS_TOTAL = 2500;   // 2500 × 16 KB = 40 MB
+async function foto(env, b, u) {
+  const d = typeof b.dados === 'string' ? b.dados : null;
+  if (d === '') { await env.DB.prepare('DELETE FROM fotos WHERE dev=?1').bind(u.dev).run(); return [{ ok: true, v: 0 }]; }
+  if (!d || d.length > MAX_FOTO || !/^data:image\/jpeg;base64,\/9j\/[A-Za-z0-9+/]+={0,2}$/.test(d)) return [{ erro: 'foto inválida' }, 400];
+  const n = await env.DB.prepare('SELECT (SELECT COUNT(*) FROM fotos) AS tudo, (SELECT v FROM fotos WHERE dev=?1) AS v').bind(u.dev).first();
+  if (!n.v && n.tudo >= FOTOS_TOTAL) return [{ erro: 'servidor cheio, tente mais tarde' }, 503];
+  const v = Math.max(Date.now(), (n.v || 0) + 1);
+  await env.DB.prepare('INSERT INTO fotos(dev,v,dados) VALUES(?1,?2,?3) ON CONFLICT(dev) DO UPDATE SET v=?2, dados=?3').bind(u.dev, v, d).run();
+  return [{ ok: true, v }];
+}
+async function fotoLer(env, b, u) {
+  const f = await env.DB.prepare('SELECT f.v,f.dados FROM us o JOIN am ON am.a=?1 AND am.b=o.dev AND am.estado=\'amigos\' JOIN fotos f ON f.dev=o.dev WHERE o.nick=?2').bind(u.dev, normNick(b.nick)).first();
+  return f ? [{ v: f.v, dados: f.dados }] : [{ erro: 'sem foto' }, 404];
 }
 
 async function pedido(env, b, u) {
@@ -178,6 +198,7 @@ async function apagar(env, b, u) {
     env.DB.prepare('DELETE FROM am WHERE a=?1 OR b=?1').bind(u.dev),
     env.DB.prepare('DELETE FROM msg WHERE de=?1 OR para=?1').bind(u.dev),
     env.DB.prepare('DELETE FROM midia WHERE de=?1 OR para=?1').bind(u.dev),
+    env.DB.prepare('DELETE FROM fotos WHERE dev=?1').bind(u.dev),
     env.DB.prepare('DELETE FROM risco WHERE dev=?1').bind(u.dev),
     env.DB.prepare('DELETE FROM us WHERE dev=?1').bind(u.dev)]);
   return [{ ok: true }];
@@ -206,7 +227,7 @@ async function riscoVoto(env, b, u, k) {
 const ROTAS = {
   '/v1/amigos/perfil': perfil, '/v1/amigos/sync': sync, '/v1/amigos/pedido': pedido, '/v1/amigos/responder': responder,
   '/v1/amigos/remover': remover, '/v1/amigos/procurar': procurar, '/v1/amigos/apagar': apagar,
-  '/v1/amigos/midia': midia, '/v1/amigos/midia/ler': midiaLer,
+  '/v1/amigos/midia': midia, '/v1/amigos/midia/ler': midiaLer, '/v1/amigos/foto': foto, '/v1/amigos/foto/ler': fotoLer,
   '/v1/riscos': riscoNovo, '/v1/riscos/ver': riscoVer, '/v1/riscos/util': (e, b, u) => riscoVoto(e, b, u, 'u'), '/v1/riscos/denunciar': (e, b, u) => riscoVoto(e, b, u, 'd'),
 };
 export const rotaAmigos = p => ROTAS[p];
