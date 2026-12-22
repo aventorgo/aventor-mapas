@@ -10,6 +10,7 @@
    On-line (v22): { t:'ver', on }                            -> guarda se o app está aberto (visível ou a navegar); 'entrar' com ver:false = ligado mas escondido
                   off:true em 'entrar' ou 'ver' (v24) = escolheu ficar off-line: não toca, quem liga recebe online:false e fica a chamada perdida
                   { t:'quem' }                               -> { t:'ligados', n:[apelidos] }   só amigos aceites, e só se os dois não estiverem invisíveis ("Quem me vê"); quem escolheu ficar off-line não aparece a ninguém
+   Pedido de ajuda (v31): o servidor manda { t:'msg' }       -> o app faz já um sync e recebe a mensagem
    antiga:true = o amigo nunca abriu uma versão com chamadas (desde a v20).
    Amigo sem o app aberto: online:false e fica "📞 Chamada perdida" no chat.
 
@@ -82,6 +83,8 @@ export class Toque extends DurableObject {
     }
     return n;
   }
+  /* v31: há um pedido de ajuda para este telemóvel: o app vai buscá-lo já (mesmo com off-line escolhido, tal como as mensagens) */
+  acorda() { let n = 0; for (const w of this.dentro()) n += this.manda(w, { t: 'msg' }); return n; }
   /* este telemóvel já abriu alguma vez uma versão com chamadas? */
   async viu() { return !!(await this.ctx.storage.get('viu')); }
   /* ---------- on-line ---------- */
