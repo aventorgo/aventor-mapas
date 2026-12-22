@@ -3,10 +3,11 @@
 
    GET /v1/chamadas?d=<dev>  (WebSocket). Um objeto por telemóvel. "ping" -> "pong" sem acordar o objeto.
    1.ª mensagem: { t:'entrar', chave }                       -> { t:'pronto' }   (chave errada: fecha com 4001)
-   Ligar:        { t:'ligar', id, para:<apelido>, video }    -> { t:'chama', id, online, gelo }   e o amigo recebe { t:'toca', id, de, nome, cor, video, gelo }
+   Ligar:        { t:'ligar', id, para:<apelido>, video }    -> { t:'chama', id, online, antiga, gelo }   e o amigo recebe { t:'toca', id, de, nome, cor, video, gelo }
    Durante:      { t:'atende'|'sdp'|'ice'|'estado', id, … }  -> chega igual ao outro lado
    Rede difícil: { t:'gelo', id }                            -> os dois recebem { t:'gelo', id, gelo } com o servidor de passagem (TURN), se existir
    Fim:          { t:'fim', id, motivo }                     -> o outro recebe o mesmo; motivo 'perdida' com o amigo desligado deixa uma mensagem no chat
+   antiga:true = o amigo nunca abriu uma versão com chamadas (desde a v20).
    Amigo sem o app aberto: online:false e fica "📞 Chamada perdida" no chat.
 
    TURN (opcional): segredos TURN_KEY_ID e TURN_KEY_API_TOKEN no Worker. Grátis até 1000 GB; GELO_MES trava muito antes disso. */
@@ -71,6 +72,8 @@ export class Toque extends DurableObject {
     }
     return n;
   }
+  /* este telemóvel já abriu alguma vez uma versão com chamadas? */
+  async viu() { return !!(await this.ctx.storage.get('viu')); }
   outro(dev) { return this.env.TOQUE.get(this.env.TOQUE.idFromName(dev)); }
   perdida(de, para, video) { return this.env.DB.prepare('INSERT INTO msg(de,para,t,at) VALUES(?1,?2,?3,?4)').bind(de, para, video ? '📞 Chamada de vídeo perdida' : '📞 Chamada perdida', Date.now()).run(); }
 
@@ -87,7 +90,8 @@ export class Toque extends DurableObject {
       const velhos = this.dentro(), g = await this.ctx.storage.get('c'), c = (g && Date.now() - g.t < 120000 ? g.c : []).concat(velhos.flatMap(w => w.deserializeAttachment().c || [])).slice(-4);   // rede trocada a meio: a chamada continua na ligação nova
       if (g) await this.ctx.storage.delete('c');
       velhos.forEach(w => this.fecha(w, 4000));
-      ws.serializeAttachment({ d: a.d, ok: true, c }); this.manda(ws, { t: 'pronto' }); return;
+      ws.serializeAttachment({ d: a.d, ok: true, c }); this.manda(ws, { t: 'pronto' });
+      if (!await this.ctx.storage.get('viu')) await this.ctx.storage.put('viu', Date.now()); return;
     }
     if (!idOk(m.id)) return;
     if (m.t === 'ligar') return this.ligar(ws, a, m);
@@ -117,7 +121,8 @@ export class Toque extends DurableObject {
     muda(b => { b.c = [...(b.c || []).filter(y => y.id !== m.id), { id: m.id, dev: p.dev, video, eu: 1 }].slice(-4); });
     const n = await this.outro(p.dev).entregar({ t: 'toca', id: m.id, de: p.n, nome: p.nome, cor: p.cor, video, gelo: STUN }, { id: m.id, dev: a.d, video });
     if (!n) { muda(b => { b.c = (b.c || []).map(y => (y.id === m.id ? { ...y, avisado: 1 } : y)); }); await this.perdida(a.d, p.dev, video); }
-    this.manda(ws, { t: 'chama', id: m.id, online: n > 0, gelo: STUN });
+    const antiga = !n && !(await this.outro(p.dev).viu().catch(() => true));
+    this.manda(ws, { t: 'chama', id: m.id, online: n > 0, antiga, gelo: STUN });
   }
   async guarda(ws) { const a = ws.deserializeAttachment() || {}; if (a.ok && (a.c || []).length && !this.dentro().some(w => w !== ws)) await this.ctx.storage.put('c', { t: Date.now(), c: a.c }); }   // caiu a meio de uma chamada
   async webSocketClose(ws) { await this.guarda(ws); this.fecha(ws, 1000); }

@@ -76,7 +76,7 @@ const achar = async (env, x) => { const f = formas(x); for (const n of f) { cons
 async function perfil(env, b, u) {
   const nick = normNick(b.nick); if (!nickOk(nick)) return [{ erro: '@apelido: 3-24 letras minúsculas, números, ponto ou _' }, 400];
   const vis = VIS.has(b.vis) ? b.vis : (u.vis || 'invisivel');
-  const outro = await porNick(env, nick); if (outro && outro.dev !== u.dev) return [{ erro: '@apelido já existe', nick }, 409];
+  const outro = await porNick(env, nick); if (outro && outro.dev !== u.dev) return [{ erro: '@apelido já existe', nick, meu: u.nick || undefined }, 409];   // meu = o que este telemóvel já tem
   await env.DB.prepare('UPDATE us SET nick=?2, nome=?3, cor=?4, vis=?5, t=?6 WHERE dev=?1').bind(u.dev, nick, s(b.nome, 40) || nick, /^#[0-9a-fA-F]{6}$/.test(b.cor) ? b.cor : '#2f8fe8', vis, Date.now()).run();
   if (vis === 'invisivel') await env.DB.prepare('UPDATE us SET la=NULL, lo=NULL WHERE dev=?1').bind(u.dev).run();
   return [{ ok: true, nick, vis }];
