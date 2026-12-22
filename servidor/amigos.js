@@ -54,8 +54,14 @@ export async function tabelasAmigos(env) {
     env.DB.prepare('CREATE INDEX IF NOT EXISTS risco_pos ON risco(la, at)'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS fotos (dev TEXT PRIMARY KEY, v INTEGER, dados TEXT)'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS rvoto (id INTEGER, dev TEXT, k TEXT, PRIMARY KEY (id, dev, k))')]);
+  // v33: c = código da mensagem posto pelo app (não duplica quando a resposta se perde; serve para dizer "entregue")
+  try { await env.DB.prepare('ALTER TABLE msg ADD COLUMN c TEXT').run(); } catch (e) { }
+  await env.DB.prepare('CREATE INDEX IF NOT EXISTS msg_c ON msg(de, c) WHERE c IS NOT NULL').run();
   pronto = true;
 }
+const cod = c => (typeof c === 'string' && /^[A-Za-z0-9_-]{6,20}$/.test(c) ? c : null);
+/* acorda já o app destes telemóveis, se estiverem ligados; nunca atrasa nem estraga o pedido */
+const acorda = async (env, devs) => { const l = [...new Set(devs)].filter(Boolean); if (l.length && env.TOQUE) await Promise.race([Promise.allSettled(l.map(d => env.TOQUE.get(env.TOQUE.idFromName(d)).acorda())), new Promise(r => setTimeout(r, 1500))]); };
 
 /* identifica o telemóvel; regista-o no 1.º pedido de /perfil */
 export async function quem(env, b, registar) {
@@ -96,19 +102,21 @@ async function sync(env, b, u) {
   const devs = new Map(am.map(f => [f.nick, f.dev]));
   // mensagens a enviar
   const msgs = Array.isArray(b.msgs) ? b.msgs.slice(0, 20) : [], nao = [];   // nao = mensagens recusadas: já não são amigos
-  for (const m of msgs) { const para = devs.get(normNick(m && m.para)), t = s(m && m.t, 500); if (!para && t) nao.push(normNick(m.para)); if (para && t) st.push(env.DB.prepare('INSERT INTO msg(de,para,t,at) VALUES(?1,?2,?3,?4)').bind(u.dev, para, t, agora)); }
+  for (const m of msgs) { const para = devs.get(normNick(m && m.para)), t = s(m && m.t, 500); if (!para && t) nao.push(normNick(m.para)); if (para && t) { const c = cod(m.c); st.push(c ? env.DB.prepare('INSERT INTO msg(de,para,t,at,c) SELECT ?1,?2,?3,?4,?5 WHERE NOT EXISTS (SELECT 1 FROM msg WHERE de=?1 AND c=?5)').bind(u.dev, para, t, agora, c) : env.DB.prepare('INSERT INTO msg(de,para,t,at) VALUES(?1,?2,?3,?4)').bind(u.dev, para, t, agora)); } }
   if (st.length) await env.DB.batch(st);
-  // v31: pedido de ajuda (a mensagem acaba em [s:id]): acorda já o app do amigo se estiver ligado, em vez de esperar pela sincronização dele
-  const sos = new Set(msgs.filter(m => /\[s:[a-z0-9]{6,12}(,\d{1,4})?\]\s*$/.test(s(m && m.t, 500))).map(m => devs.get(normNick(m.para))).filter(Boolean));
-  if (sos.size && env.TOQUE) await Promise.allSettled([...sos].map(d => env.TOQUE.get(env.TOQUE.idFromName(d)).acorda()));
+  // v33: qualquer mensagem (antes só o SOS, v31) acorda já o app do amigo se estiver ligado, em vez de esperar pela sincronização dele
+  await acorda(env, msgs.filter(m => s(m && m.t, 500)).map(m => devs.get(normNick(m.para))));
   const euVisivel = u.vis !== 'invisivel';
   const amigos = am.map(f => ({ nick: f.nick, nome: f.nome, cor: f.cor, ll: (euVisivel && f.vis !== 'invisivel' && f.la != null && agora - f.pt < DIA) ? [f.lo, f.la] : null, mov: !!f.mov && agora - f.pt < VIVO, vel: agora - f.pt < VIVO ? f.vel || 0 : 0, at: f.pt || 0, foto: f.foto || 0 }));
   const pr = (await env.DB.prepare('SELECT am.a AS x, am.b AS y, u1.nick AS n1, u1.nome AS m1, u2.nick AS n2, u2.nome AS m2 FROM am JOIN us u1 ON u1.dev=am.a JOIN us u2 ON u2.dev=am.b WHERE am.estado=\'pedido\' AND (am.a=?1 OR am.b=?1)').bind(u.dev).all()).results || [];
   const pedidos = pr.map(p => p.x === u.dev ? { nick: p.n2, nome: p.m2, out: true } : { nick: p.n1, nome: p.m1, out: false });
   const desde = Math.max(0, Math.floor(+b.desde || 0));
-  const mr = (await env.DB.prepare('SELECT m.id,u.nick AS de,m.t,m.at,x.tipo AS m,x.dur FROM msg m JOIN us u ON u.dev=m.de LEFT JOIN midia x ON x.id=m.id WHERE m.para=?1 AND m.id>?2 ORDER BY m.id LIMIT 200').bind(u.dev, desde).all()).results || [];
+  const mr = (await env.DB.prepare('SELECT m.id,u.nick AS de,m.de AS dv,m.c,m.ent,m.t,m.at,x.tipo AS m,x.dur FROM msg m JOIN us u ON u.dev=m.de LEFT JOIN midia x ON x.id=m.id WHERE m.para=?1 AND m.id>?2 ORDER BY m.id LIMIT 200').bind(u.dev, desde).all()).results || [];
   if (mr.length) await env.DB.prepare('UPDATE msg SET ent=?3 WHERE para=?1 AND id<=?2 AND ent IS NULL').bind(u.dev, mr[mr.length - 1].id, agora).run();
-  return [{ amigos, pedidos, msgs: mr, agora, nao: [...new Set(nao)] }];
+  await acorda(env, mr.filter(m => m.c && !m.ent).map(m => m.dv));   // quem enviou fica logo a saber que foi entregue
+  const ver = (Array.isArray(b.ver) ? b.ver : []).map(cod).filter(Boolean).slice(0, 40);
+  const ent = ver.length ? ((await env.DB.prepare('SELECT c FROM msg WHERE de=?1 AND ent IS NOT NULL AND c IN (' + ver.map((_, i) => '?' + (i + 2)).join() + ')').bind(u.dev, ...ver).all()).results || []).map(x => x.c) : [];
+  return [{ amigos, pedidos, msgs: mr.map(({ dv, c, ent, ...m }) => m), agora, nao: [...new Set(nao)], ent, avisa: env.TOQUE ? 1 : 0 }];
 }
 
 /* áudio e fotos do chat (21/12/2026): D1 grátis, por isso pequenos, com limite por dia e apagados depois de abertos */
@@ -121,12 +129,14 @@ async function midia(env, b, u) {
   if (dados.length > (pdf ? MAX_PDF : MAX_MIDIA)) return [{ erro: 'demasiado grande' }, 413];
   const o = await porNick(env, normNick(b.para)), a = o && await env.DB.prepare('SELECT 1 AS x FROM am WHERE a=?1 AND b=?2 AND estado=\'amigos\'').bind(u.dev, o.dev).first();
   if (!a) return [{ erro: 'só para amigos' }, 403];
+  const c = cod(b.c), ja = c && await env.DB.prepare('SELECT id FROM msg WHERE de=?1 AND c=?2').bind(u.dev, c).first(); if (ja) return [{ ok: true, id: ja.id }];   // já tinha chegado: a resposta é que se perdeu
   const agora = Date.now(), n = await env.DB.prepare('SELECT (SELECT COUNT(*) FROM midia WHERE de=?1 AND at>?2) AS eu, (SELECT COUNT(*) FROM midia WHERE (tipo=\'pdf\')=?3) AS tudo').bind(u.dev, agora - DIA, pdf ? 1 : 0).first();
   if (n.eu >= MIDIA_DIA) return [{ erro: 'demasiados áudios e fotos hoje' }, 429];
   if (n.tudo >= (pdf ? PDF_TOTAL : MIDIA_TOTAL)) return [{ erro: 'servidor cheio, tente mais tarde' }, 503];
   const r = await env.DB.batch([
-    env.DB.prepare('INSERT INTO msg(de,para,t,at) VALUES(?1,?2,?3,?4)').bind(u.dev, o.dev, txt, agora),
+    env.DB.prepare('INSERT INTO msg(de,para,t,at,c) VALUES(?1,?2,?3,?4,?5)').bind(u.dev, o.dev, txt, agora, c),
     env.DB.prepare('INSERT INTO midia(id,de,para,tipo,dur,dados,at) VALUES(last_insert_rowid(),?1,?2,?3,?4,?5,?6)').bind(u.dev, o.dev, b.tipo, Math.max(0, Math.min(600, Math.round(+b.dur || 0))), dados, agora)]);
+  await acorda(env, [o.dev]);
   return [{ ok: true, id: r[0].meta.last_row_id }];
 }
 async function midiaLer(env, b, u) {
@@ -160,10 +170,10 @@ async function pedido(env, b, u) {
   if (o.dev === u.dev) return [{ erro: 'é o seu próprio @apelido' }, 400];
   const inv = await env.DB.prepare('SELECT estado FROM am WHERE a=?1 AND b=?2').bind(o.dev, u.dev).first();
   if (inv && inv.estado === 'amigos') return [{ ok: true, estado: 'amigos' }];
-  if (inv && inv.estado === 'pedido') { await amizade(env, u.dev, o.dev); return [{ ok: true, estado: 'amigos' }]; }
+  if (inv && inv.estado === 'pedido') { await amizade(env, u.dev, o.dev); await acorda(env, [o.dev]); return [{ ok: true, estado: 'amigos' }]; }
   const n = await env.DB.prepare('SELECT COUNT(*) AS n FROM am WHERE a=?1 AND estado=\'pedido\' AND t>?2').bind(u.dev, Date.now() - DIA).first();
   if (n && n.n >= 30) return [{ erro: 'demasiados pedidos hoje' }, 429];
-  await env.DB.prepare('INSERT INTO am(a,b,estado,t) VALUES(?1,?2,\'pedido\',?3) ON CONFLICT(a,b) DO NOTHING').bind(u.dev, o.dev, Date.now()).run();
+  await env.DB.prepare('INSERT INTO am(a,b,estado,t) VALUES(?1,?2,\'pedido\',?3) ON CONFLICT(a,b) DO NOTHING').bind(u.dev, o.dev, Date.now()).run(); await acorda(env, [o.dev]);
   return [{ ok: true, estado: 'pedido' }];
 }
 const amizade = (env, a, b) => env.DB.batch([
@@ -174,7 +184,7 @@ async function responder(env, b, u) {
   const o = await porNick(env, normNick(b.nick)); if (!o) return [{ erro: '@apelido não encontrado' }, 404];
   const p = await env.DB.prepare('SELECT 1 AS x FROM am WHERE a=?1 AND b=?2 AND estado=\'pedido\'').bind(o.dev, u.dev).first();
   if (!p) return [{ erro: 'sem pedido' }, 404];
-  if (b.aceitar) await amizade(env, u.dev, o.dev); else await env.DB.prepare('DELETE FROM am WHERE a=?1 AND b=?2').bind(o.dev, u.dev).run();
+  if (b.aceitar) { await amizade(env, u.dev, o.dev); await acorda(env, [o.dev]); } else await env.DB.prepare('DELETE FROM am WHERE a=?1 AND b=?2').bind(o.dev, u.dev).run();
   return [{ ok: true }];
 }
 async function remover(env, b, u) {
