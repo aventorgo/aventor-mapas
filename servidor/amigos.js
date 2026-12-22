@@ -78,7 +78,8 @@ async function perfil(env, b, u) {
   const nick = normNick(b.nick); if (!nickOk(nick)) return [{ erro: '@apelido: 3-24 letras minúsculas, números, ponto ou _' }, 400];
   const vis = VIS.has(b.vis) ? b.vis : (u.vis || 'invisivel');
   const outro = await porNick(env, nick); if (outro && outro.dev !== u.dev) return [{ erro: '@apelido já existe', nick, meu: u.nick || undefined }, 409];   // meu = o que este telemóvel já tem
-  await env.DB.prepare('UPDATE us SET nick=?2, nome=?3, cor=?4, vis=?5, t=?6 WHERE dev=?1').bind(u.dev, nick, s(b.nome, 40) || nick, /^#[0-9a-fA-F]{6}$/.test(b.cor) ? b.cor : '#2f8fe8', vis, Date.now()).run();
+  try { await env.DB.prepare('UPDATE us SET nick=?2, nome=?3, cor=?4, vis=?5, t=?6 WHERE dev=?1').bind(u.dev, nick, s(b.nome, 40) || nick, /^#[0-9a-fA-F]{6}$/.test(b.cor) ? b.cor : '#2f8fe8', vis, Date.now()).run(); }
+  catch (e) { if (/UNIQUE/i.test(String(e && e.message))) return [{ erro: '@apelido já existe', nick, meu: u.nick || undefined }, 409]; throw e; }   // dois telemóveis a pedir o mesmo nome no mesmo instante
   if (vis === 'invisivel') await env.DB.prepare('UPDATE us SET la=NULL, lo=NULL WHERE dev=?1').bind(u.dev).run();
   return [{ ok: true, nick, vis }];
 }
