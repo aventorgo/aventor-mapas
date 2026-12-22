@@ -7,6 +7,8 @@
    Durante:      { t:'atende'|'sdp'|'ice'|'estado', id, … }  -> chega igual ao outro lado
    Rede difícil: { t:'gelo', id }                            -> os dois recebem { t:'gelo', id, gelo } com o servidor de passagem (TURN), se existir
    Fim:          { t:'fim', id, motivo }                     -> o outro recebe o mesmo; motivo 'perdida' com o amigo desligado deixa uma mensagem no chat
+   On-line (v22): { t:'ver', on }                            -> guarda se o app está aberto (visível ou a navegar); 'entrar' com ver:false = ligado mas escondido
+                  { t:'quem' }                               -> { t:'ligados', n:[apelidos] }   só amigos, e só se os dois não estiverem invisíveis ("Quem me vê")
    antiga:true = o amigo nunca abriu uma versão com chamadas (desde a v20).
    Amigo sem o app aberto: online:false e fica "📞 Chamada perdida" no chat.
 
@@ -42,8 +44,14 @@ async function passagem(env, dev) {
 }
 export async function limparChamadas(env) {
   await env.DB.prepare('CREATE TABLE IF NOT EXISTS gelo (dia TEXT NOT NULL, dev TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (dia, dev))').run();
+  await tabLigado(env); await env.DB.prepare('DELETE FROM ligado WHERE t < ?1').bind(Date.now() - 7 * 86400000).run();
   await env.DB.prepare('DELETE FROM gelo WHERE dia < ?1').bind(new Date(Date.now() - 40 * 86400000).toISOString().slice(0, 10)).run();
 }
+
+/* quem tem o app aberto: uma linha por telemóvel ligado, escrita só quando abre ou fecha */
+let temLigado = false;
+async function tabLigado(env) { if (!temLigado) { await env.DB.prepare('CREATE TABLE IF NOT EXISTS ligado (dev TEXT PRIMARY KEY, t INTEGER)').run(); temLigado = true; } }
+const SINAL = 270000;   // o app dá sinal de 2 em 2 min; sem sinal há 4,5 min já não conta (ficou sem rede)
 
 export class Toque extends DurableObject {
   constructor(ctx, env) { super(ctx, env); ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong')); }
@@ -74,6 +82,23 @@ export class Toque extends DurableObject {
   }
   /* este telemóvel já abriu alguma vez uma versão com chamadas? */
   async viu() { return !!(await this.ctx.storage.get('viu')); }
+  /* ---------- on-line ---------- */
+  aberto(menos) { return this.dentro().some(w => { if (w === menos) return false; const a = w.deserializeAttachment(), p = this.ctx.getWebSocketAutoResponseTimestamp(w); return a.on && Date.now() - Math.max(a.t0 || 0, p ? p.getTime() : 0) < SINAL; }); }
+  async marca(dev, on) { await tabLigado(this.env); await this.env.DB.prepare(on ? 'INSERT INTO ligado(dev,t) VALUES(?1,?2) ON CONFLICT(dev) DO UPDATE SET t=?2' : 'DELETE FROM ligado WHERE dev=?1 AND ?2>0').bind(dev, Date.now()).run(); }
+  /* perguntado pelo objeto de um amigo: confirma e corrige a lista se o telemóvel ficou sem rede */
+  async aqui(dev) { if (this.aberto()) return true; await this.marca(dev, false); return false; }
+  async quem(ws, a) {
+    if (Date.now() - (a.q || 0) < 3000) return;
+    const b = ws.deserializeAttachment(); b.q = Date.now(); ws.serializeAttachment(b); await tabLigado(this.env);
+    const r = (await this.env.DB.prepare('SELECT u.dev,u.nick FROM am JOIN ligado l ON l.dev=am.b JOIN us u ON u.dev=am.b JOIN us e ON e.dev=?1 WHERE am.a=?1 AND am.estado=\'amigos\' AND u.vis<>\'invisivel\' AND e.vis<>\'invisivel\' LIMIT 40').bind(a.d).all()).results || [];
+    const ok = await Promise.all(r.map(x => this.outro(x.dev).aqui(x.dev).catch(() => false)));
+    this.manda(ws, { t: 'ligados', n: r.filter((x, i) => ok[i]).map(x => x.nick) });
+  }
+  async ver(ws, a, on) {
+    const agora = Date.now(), l = (a.lv || []).filter(t => agora - t < 600000); if (!!a.on === on || on && l.length >= 40) return;
+    const b = ws.deserializeAttachment(); b.on = on; b.t0 = agora; b.lv = [...l, agora].slice(-40); ws.serializeAttachment(b);
+    await this.marca(a.d, on);
+  }
   outro(dev) { return this.env.TOQUE.get(this.env.TOQUE.idFromName(dev)); }
   perdida(de, para, video) { return this.env.DB.prepare('INSERT INTO msg(de,para,t,at) VALUES(?1,?2,?3,?4)').bind(de, para, video ? '📞 Chamada de vídeo perdida' : '📞 Chamada perdida', Date.now()).run(); }
 
@@ -90,9 +115,11 @@ export class Toque extends DurableObject {
       const velhos = this.dentro(), g = await this.ctx.storage.get('c'), c = (g && Date.now() - g.t < 120000 ? g.c : []).concat(velhos.flatMap(w => w.deserializeAttachment().c || [])).slice(-4);   // rede trocada a meio: a chamada continua na ligação nova
       if (g) await this.ctx.storage.delete('c');
       velhos.forEach(w => this.fecha(w, 4000));
-      ws.serializeAttachment({ d: a.d, ok: true, c }); this.manda(ws, { t: 'pronto' });
+      ws.serializeAttachment({ d: a.d, ok: true, c, on: m.ver !== false, t0: Date.now() }); this.manda(ws, { t: 'pronto' }); await this.marca(a.d, m.ver !== false);
       if (!await this.ctx.storage.get('viu')) await this.ctx.storage.put('viu', Date.now()); return;
     }
+    if (m.t === 'ver') return this.ver(ws, a, m.on === true);
+    if (m.t === 'quem') return this.quem(ws, a);
     if (!idOk(m.id)) return;
     if (m.t === 'ligar') return this.ligar(ws, a, m);
     const c = (a.c || []).find(x => x.id === m.id); if (!c) return;
@@ -125,6 +152,7 @@ export class Toque extends DurableObject {
     this.manda(ws, { t: 'chama', id: m.id, online: n > 0, antiga, gelo: STUN });
   }
   async guarda(ws) { const a = ws.deserializeAttachment() || {}; if (a.ok && (a.c || []).length && !this.dentro().some(w => w !== ws)) await this.ctx.storage.put('c', { t: Date.now(), c: a.c }); }   // caiu a meio de uma chamada
-  async webSocketClose(ws) { await this.guarda(ws); this.fecha(ws, 1000); }
-  async webSocketError(ws) { await this.guarda(ws); this.fecha(ws, 1011); }
+  async saiu(ws) { const a = ws.deserializeAttachment() || {}; if (a.ok && a.on && !this.aberto(ws)) await this.marca(a.d, false); }
+  async webSocketClose(ws) { await this.saiu(ws); await this.guarda(ws); this.fecha(ws, 1000); }
+  async webSocketError(ws) { await this.saiu(ws); await this.guarda(ws); this.fecha(ws, 1011); }
 }
