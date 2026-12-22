@@ -9,7 +9,7 @@
    Fim:          { t:'fim', id, motivo }                     -> o outro recebe o mesmo; motivo 'perdida' com o amigo desligado deixa uma mensagem no chat
    On-line (v22): { t:'ver', on }                            -> guarda se o app está aberto (visível ou a navegar); 'entrar' com ver:false = ligado mas escondido
                   off:true em 'entrar' ou 'ver' (v24) = escolheu ficar off-line: não toca, quem liga recebe online:false e fica a chamada perdida
-                  { t:'quem' }                               -> { t:'ligados', n:[apelidos] }   só amigos aceites; quem escolheu ficar off-line não aparece. "Quem me vê" decide só a localização (utilizador 22/12)
+                  { t:'quem' }                               -> { t:'ligados', n:[apelidos] }   só amigos aceites, e só se os dois não estiverem invisíveis ("Quem me vê"); quem escolheu ficar off-line não aparece a ninguém
    antiga:true = o amigo nunca abriu uma versão com chamadas (desde a v20).
    Amigo sem o app aberto: online:false e fica "📞 Chamada perdida" no chat.
 
@@ -92,7 +92,7 @@ export class Toque extends DurableObject {
   async quem(ws, a) {
     if (Date.now() - (a.q || 0) < 3000) return;
     const b = ws.deserializeAttachment(); b.q = Date.now(); ws.serializeAttachment(b); await tabLigado(this.env);
-    const r = (await this.env.DB.prepare('SELECT u.dev,u.nick FROM am JOIN ligado l ON l.dev=am.b JOIN us u ON u.dev=am.b WHERE am.a=?1 AND am.estado=\'amigos\' LIMIT 40').bind(a.d).all()).results || [];
+    const r = (await this.env.DB.prepare('SELECT u.dev,u.nick FROM am JOIN ligado l ON l.dev=am.b JOIN us u ON u.dev=am.b JOIN us e ON e.dev=?1 WHERE am.a=?1 AND am.estado=\'amigos\' AND u.vis<>\'invisivel\' AND e.vis<>\'invisivel\' LIMIT 40').bind(a.d).all()).results || [];
     const ok = await Promise.all(r.map(x => this.outro(x.dev).aqui(x.dev).catch(() => false)));
     this.manda(ws, { t: 'ligados', n: r.filter((x, i) => ok[i]).map(x => x.nick) });
   }
