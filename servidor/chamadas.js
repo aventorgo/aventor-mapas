@@ -14,7 +14,9 @@
    antiga:true = o amigo nunca abriu uma versão com chamadas (desde a v20).
    Amigo sem o app aberto: online:false e fica "📞 Chamada perdida" no chat.
 
-   TURN (opcional): segredos TURN_KEY_ID e TURN_KEY_API_TOKEN no Worker. Grátis até 1000 GB; GELO_MES trava muito antes disso. */
+   Servidor de passagem com conta fixa (v33, ExpressTURN, plano grátis; ver no registo se não pede cartão): segredos TURN_HOST, TURN_USER e TURN_PASS. Vai logo no 'toca' e no 'chama':
+   a ligação direta continua a ter prioridade e a passagem só é usada quando as redes não deixam. Serve também às versões do app já instaladas.
+   TURN da Cloudflare (opcional, pede cartão): segredos TURN_KEY_ID e TURN_KEY_API_TOKEN no Worker. Grátis até 1000 GB; GELO_MES trava muito antes disso. */
 import { DurableObject } from 'cloudflare:workers';
 import { quem, tabelasAmigos, normNick } from './amigos.js';
 
@@ -30,8 +32,11 @@ export function abrirChamadas(req, url, env) {
   return env.TOQUE.get(env.TOQUE.idFromName(d)).fetch(req);
 }
 
+/* conta fixa: sempre a mesma, sem pedido nem contagem; vazio enquanto os segredos não existirem */
+const fixa = env => { const h = String(env.TURN_HOST || '').trim().replace(/^turns?:/, '').replace(/\?.*$/, ''); return h && env.TURN_USER && env.TURN_PASS ? [...STUN, { urls: ['udp', 'tcp'].map(p => 'turn:' + (/:\d+$/.test(h) ? h : h + ':3478') + '?transport=' + p), username: env.TURN_USER.trim(), credential: env.TURN_PASS.trim() }] : null; };
 /* servidor de passagem para redes que não deixam a ligação direta; devolve null se não estiver configurado ou no limite */
 async function passagem(env, dev) {
+  const f = fixa(env); if (f) return f;
   if (!env.TURN_KEY_ID || !env.TURN_KEY_API_TOKEN) return null;
   const hoje = new Date().toISOString().slice(0, 10);
   await env.DB.prepare('CREATE TABLE IF NOT EXISTS gelo (dia TEXT NOT NULL, dev TEXT NOT NULL, n INTEGER NOT NULL, PRIMARY KEY (dia, dev))').run();
@@ -137,7 +142,7 @@ export class Toque extends DurableObject {
       await this.outro(c.dev).entregar(o); this.manda(ws, o);
     } else if (m.t === 'fim') {
       const b = ws.deserializeAttachment(); b.c = (b.c || []).filter(x => x.id !== m.id); ws.serializeAttachment(b);
-      const motivo = ['recusada', 'ocupado', 'perdida', 'caiu'].includes(m.motivo) ? m.motivo : 'fim';
+      const motivo = ['recusada', 'ocupado', 'perdida', 'caiu', 'rede'].includes(m.motivo) ? m.motivo : 'fim';
       const n = await this.outro(c.dev).entregar({ t: 'fim', id: m.id, motivo });
       if (!n && motivo === 'perdida' && c.eu && !c.avisado) await this.perdida(a.d, c.dev, c.video);
     }
@@ -152,10 +157,10 @@ export class Toque extends DurableObject {
     if (!p) return nao('amigo');
     const video = !!m.video;
     muda(b => { b.c = [...(b.c || []).filter(y => y.id !== m.id), { id: m.id, dev: p.dev, video, eu: 1 }].slice(-4); });
-    const n = await this.outro(p.dev).entregar({ t: 'toca', id: m.id, de: p.n, nome: p.nome, cor: p.cor, video, gelo: STUN }, { id: m.id, dev: a.d, video });
+    const n = await this.outro(p.dev).entregar({ t: 'toca', id: m.id, de: p.n, nome: p.nome, cor: p.cor, video, gelo: fixa(this.env) || STUN }, { id: m.id, dev: a.d, video });
     if (!n) { muda(b => { b.c = (b.c || []).map(y => (y.id === m.id ? { ...y, avisado: 1 } : y)); }); await this.perdida(a.d, p.dev, video); }
     const antiga = !n && !(await this.outro(p.dev).viu().catch(() => true));
-    this.manda(ws, { t: 'chama', id: m.id, online: n > 0, antiga, gelo: STUN });
+    this.manda(ws, { t: 'chama', id: m.id, online: n > 0, antiga, gelo: fixa(this.env) || STUN });
   }
   async guarda(ws) { const a = ws.deserializeAttachment() || {}; if (a.ok && (a.c || []).length && !this.dentro().some(w => w !== ws)) await this.ctx.storage.put('c', { t: Date.now(), c: a.c }); }   // caiu a meio de uma chamada
   async saiu(ws) { const a = ws.deserializeAttachment() || {}; if (a.ok && a.on && !this.aberto(ws)) await this.marca(a.d, false); }
