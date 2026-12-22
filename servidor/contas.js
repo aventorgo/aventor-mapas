@@ -6,13 +6,16 @@
    Teste grátis: 30 dias (env.TESTE_DIAS) a contar do 1.º registo NESSE TELEMÓVEL (dev): uma conta nova no mesmo telemóvel
    não dá mais dias.
    Acesso vitalício (21/12): contas em VITALICIOS recebem ate = 0, que o app lê como "sem fim" (todas as versões).
-   POST /v1/conta/registar { email, h, dev, nome? }  -> { tok, ate, agora, email }   409 se o e-mail já existe
+   Convite (22/12): registar com conv = código do convite de um amigo dá 30 dias completos a partir desse registo, uma vez por
+   telemóvel, mesmo que o teste deste telemóvel já tenha começado ou acabado (ver convites.js). Nunca reduz o que a pessoa já tinha.
+   POST /v1/conta/registar { email, h, dev, nome?, conv? }  -> { tok, ate, agora, email, conv: {nome}|null }   409 se o e-mail já existe
    POST /v1/conta/entrar   { email, h, dev }         -> { tok, ate, agora, email }   401 errado; 429 após 5 erros (15 min)
-   POST /v1/conta/estado   { tok }                   -> { ate, agora, email }        401 sessão inválida
+   POST /v1/conta/estado   { tok }                   -> { ate, agora, email, uso, valeu }   401 sessão inválida; uso = convidado com a hora por contar; valeu = convites que já deram +30 dias
    POST /v1/conta/sair     { tok }                   -> { ok }
    POST /v1/conta/apagar   { tok, h }                -> { ok }   (RGPD: apaga conta e sessões; o telemóvel mantém a data do teste)
    POST /v1/conta/admin    { segredo, email, acao: 'prolongar'|'apagar'|'ver', dias? }
         Só funciona se o dono puser a variável secreta ADMIN no Cloudflare (Configurações → Variáveis e segredos). */
+import { usarConvite, direitoAte, falta1h, premios } from './convites.js';
 const DIA = 86400000;
 const CORREIO = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,24}$/;
 const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
@@ -44,7 +47,7 @@ async function sessao(env, email, dev) {
 }
 async function quem(env, tok) {
   if (!/^[0-9a-f]{64}$/.test(tok || '')) return null;
-  const r = await env.DB.prepare('SELECT s.email AS email, c.ate AS ate FROM sessao s JOIN conta c ON c.email=s.email WHERE s.tok=?1').bind(await sha(tok)).first();
+  const r = await env.DB.prepare('SELECT s.email AS email, s.dev AS dev, c.ate AS ate FROM sessao s JOIN conta c ON c.email=s.email WHERE s.tok=?1').bind(await sha(tok)).first();
   return r || null;
 }
 function ler(b) {
@@ -62,9 +65,10 @@ async function registar(env, b) {
   const agora = Date.now();
   await env.DB.prepare('INSERT OR IGNORE INTO disp(dev,inicio) VALUES(?1,?2)').bind(d.dev, agora).run();
   const dp = await env.DB.prepare('SELECT inicio FROM disp WHERE dev=?1').bind(d.dev).first();
-  const ate = (dp ? dp.inicio : agora) + dias(env) * DIA, sal = aleat(16);
+  const conv = b.conv ? await usarConvite(env, b.conv, d.dev) : null;
+  const ate = await direitoAte(env, d.dev, dp ? dp.inicio : agora, dias(env), !!conv, agora), sal = aleat(16);
   await env.DB.prepare('INSERT INTO conta(email,nome,sal,hash,dev,criado,ate,ult) VALUES(?1,?2,?3,?4,?5,?6,?7,?6)').bind(d.email, s(b.nome, 80), sal, await sha(sal + d.h), d.dev, agora, ate).run();
-  return [{ tok: await sessao(env, d.email, d.dev), ate: await fimDe(d.email, ate), agora, email: d.email }];
+  return [{ tok: await sessao(env, d.email, d.dev), ate: await fimDe(d.email, ate), agora, email: d.email, conv }];
 }
 
 async function entrar(env, b) {
@@ -85,7 +89,7 @@ async function estado(env, b) {
   const q = await quem(env, s(b.tok, 64)); if (!q) return [{ erro: 'Sessão terminada. Entre de novo.' }, 401];
   const agora = Date.now();
   await env.DB.prepare('UPDATE conta SET ult=?2 WHERE email=?1').bind(q.email, agora).run();
-  return [{ ate: await fimDe(q.email, q.ate), agora, email: q.email }];
+  return [{ ate: await fimDe(q.email, q.ate), agora, email: q.email, uso: await falta1h(env, q.dev), valeu: await premios(env, q.email, q.dev) }];
 }
 
 async function sair(env, b) { const t = s(b.tok, 64); if (/^[0-9a-f]{64}$/.test(t)) await env.DB.prepare('DELETE FROM sessao WHERE tok=?1').bind(await sha(t)).run(); return [{ ok: true }]; }

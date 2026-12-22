@@ -22,10 +22,12 @@
    --- v8 (20/12) GET /v1/config -> { rotas } (servidor de rotas próprio, ver servidor-rotas/); cota diária das velocidades (D1 grátis) ---
    --- v10 (21/12) Cópia de segurança cifrada dos dados do motorista: ver copia.js ---
    --- v11 (21/12) Áudio e fotos no chat dos Amigos: ver amigos.js ---
+   --- v26 (22/12) Convide seu amigo: link /c/<código> de cada perfil, 30 dias para quem entra por convite: ver convites.js ---
    Precisa de uma base D1 ligada com o nome DB (ver LEIA-ME.md). As tabelas criam-se sozinhas no 1.º pedido. */
 import { rotaAmigos, tratarAmigos, limparAmigos, paginaConvite } from './amigos.js';
 import { postPortoes, getPortoes, limparPortoes } from './portoes.js';
 import { rotaContas, tratarContas, limparContas } from './contas.js';
+import { rotaConvites, tratarConvites, paginaConviteApp } from './convites.js';
 import { postPlacas, getPlacas, limparPlacas } from './placas.js';
 import { postBloq, getBloq, limparBloq } from './bloqueios.js';
 import { tratarOpinioes, limparOpinioes } from './opinioes.js';
@@ -183,7 +185,8 @@ export default {
         return new Response(null, { status: 302, headers: { Location: RAW + 'AVENTOR.teste.v' + v + '.apk', 'Cache-Control': 'no-store' } });
       }
       if (url.pathname.startsWith('/a/')) return paginaConvite(url.pathname, req);   // link de convite de amigo (21/12)
-      if (url.pathname === '/v1/saude') { if (env.DB) await tabelas(env); return json({ ok: true, servico: 'aventor-marcas', versao: 25, base: !!env.DB }); }
+      if (url.pathname.startsWith('/c/') && env.DB) return await paginaConviteApp(url.pathname, req, env);   // v26: convite de cada perfil
+      if (url.pathname === '/v1/saude') { if (env.DB) await tabelas(env); return json({ ok: true, servico: 'aventor-marcas', versao: 26, base: !!env.DB }); }
       // v8: configuração que o app lê sozinho (zero configuração): endereço do servidor de rotas próprio (wrangler.toml ROTAS_URL; vazio = desligado)
       if (url.pathname === '/v1/config') return json({ rotas: String(env.ROTAS_URL || '') }, 200, { 'Cache-Control': 'public, max-age=600' });
       if (url.pathname === '/v1/poi-marcas') {
@@ -236,6 +239,8 @@ export default {
       }
       // v10 (21/12): cópia de segurança cifrada dos dados do motorista (mudar de telemóvel), ver copia.js
       if (rotaCopia(url.pathname)) { if (!env.DB) return json({ erro: 'base de dados DB não ligada' }, 500); return tratarCopia(req, env, url.pathname, (o, st, ex) => json(o, st, Object.assign({ 'Cache-Control': 'no-store' }, ex || {}))); }
+      const fv = rotaConvites(url.pathname);
+      if (fv) { if (!env.DB) return json({ erro: 'base de dados DB não ligada' }, 500); const [o, st] = await tratarConvites(fv, req, env); return json(o, st || 200, { 'Cache-Control': 'no-store' }); }
       const fc = rotaContas(url.pathname);
       if (fc) { if (!env.DB) return json({ erro: 'base de dados DB não ligada' }, 500); const [o, st] = await tratarContas(fc, req, env); return json(o, st || 200, { 'Cache-Control': 'no-store' }); }
       const fa = rotaAmigos(url.pathname);
