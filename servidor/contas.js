@@ -8,9 +8,14 @@
    Acesso vitalício (21/12): contas em VITALICIOS recebem ate = 0, que o app lê como "sem fim" (todas as versões).
    Convite (22/12): registar com conv = código do convite de um amigo dá 30 dias completos a partir desse registo, uma vez por
    telemóvel, mesmo que o teste deste telemóvel já tenha começado ou acabado (ver convites.js). Nunca reduz o que a pessoa já tinha.
+   Limite de aparelhos (22/12, utilizador): cada conta vale em 1 iPhone, 1 celular Android e 1 tablet Android ao mesmo tempo (o iPad, que
+   ele não citou, tem lugar próprio). Entrar noutro aparelho do mesmo tipo faz sair o anterior: o app dele recebe 401 com motivo 'outro'.
+   Nada se apaga (nem dados do aparelho nem cópia de segurança). Reinstalar no mesmo aparelho (mesmo dev) não conta como outro.
+   Só vale para apps que dizem o tipo (v0.79 em diante): os antigos fechavam a navegação ao receber 401.
+   tipo = 'iphone' | 'celular' | 'tablet' | 'ipad'
    POST /v1/conta/registar { email, h, dev, nome?, conv? }  -> { tok, ate, agora, email, conv: {nome}|null }   409 se o e-mail já existe
-   POST /v1/conta/entrar   { email, h, dev }         -> { tok, ate, agora, email }   401 errado; 429 após 5 erros (15 min)
-   POST /v1/conta/estado   { tok }                   -> { ate, agora, email, uso, valeu }   401 sessão inválida; uso = convidado com a hora por contar; valeu = convites que já deram +30 dias
+   POST /v1/conta/entrar   { email, h, dev, tipo? }  -> { tok, ate, agora, email, trocou }   trocou = outro aparelho saiu; 401 errado; 429 após 5 erros (15 min)
+   POST /v1/conta/estado   { tok, tipo? }            -> { ate, agora, email, uso, valeu }   401 sessão inválida; uso = convidado com a hora por contar; valeu = convites que já deram +30 dias
    POST /v1/conta/sair     { tok }                   -> { ok }
    POST /v1/conta/apagar   { tok, h }                -> { ok }   (RGPD: apaga conta e sessões; o telemóvel mantém a data do teste)
    POST /v1/conta/admin    { segredo, email, acao: 'prolongar'|'apagar'|'ver', dias? }
@@ -31,7 +36,9 @@ export async function tabelasContas(env) {
     env.DB.prepare('CREATE TABLE IF NOT EXISTS conta (email TEXT PRIMARY KEY, nome TEXT, sal TEXT, hash TEXT, dev TEXT, criado INTEGER, ate INTEGER, ult INTEGER, falhas INTEGER DEFAULT 0, bloq INTEGER DEFAULT 0)'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS disp (dev TEXT PRIMARY KEY, inicio INTEGER)'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS sessao (tok TEXT PRIMARY KEY, email TEXT, dev TEXT, t INTEGER)'),
-    env.DB.prepare('CREATE INDEX IF NOT EXISTS sessao_email ON sessao(email)')]);
+    env.DB.prepare('CREATE INDEX IF NOT EXISTS sessao_email ON sessao(email)'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS vaga (email TEXT, tipo TEXT, dev TEXT, t INTEGER, PRIMARY KEY(email,tipo))'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS fora (tok TEXT PRIMARY KEY, tipo TEXT, t INTEGER)')]);
   pronto = true;
 }
 
@@ -40,14 +47,34 @@ const dias = env => { const d = parseInt(env.TESTE_DIAS || '30', 10); return d >
 const VIT_SAL = 'f1a9ecb830f907998fe49fb2b8fed025';
 const VITALICIOS = new Set(['259da1353d63e9c5c9d3f2d8efc70ad65b7d524b107a17e4df86a0a974f074b6']);
 const fimDe = async (email, ate) => (VITALICIOS.has(await sha(VIT_SAL + email)) ? 0 : ate);
-async function sessao(env, email, dev) {
-  const tok = aleat(32);
-  await env.DB.prepare('INSERT INTO sessao(tok,email,dev,t) VALUES(?1,?2,?3,?4)').bind(await sha(tok), email, dev, Date.now()).run();
-  return tok;
+const TIPOS = ['iphone', 'celular', 'tablet', 'ipad'];
+const tirar = (env, email, dev, tipo) => [
+  env.DB.prepare('INSERT OR REPLACE INTO fora(tok,tipo,t) SELECT tok, ?3, ?4 FROM sessao WHERE email=?1 AND dev=?2').bind(email, dev, tipo, Date.now()),
+  env.DB.prepare('DELETE FROM sessao WHERE email=?1 AND dev=?2').bind(email, dev)];
+/* Um lugar por tipo e conta: fica quem entrou por último. Devolve 'saiu' (este aparelho perdeu o lugar), 'trocou' (outro saiu) ou ''. */
+async function ocupar(env, email, dev, tipo, t) {
+  if (!TIPOS.includes(tipo)) return '';
+  const v = await env.DB.prepare('SELECT dev, t FROM vaga WHERE email=?1 AND tipo=?2').bind(email, tipo).first();
+  if (v && v.dev === dev && v.t >= t) return '';
+  if (v && v.dev !== dev && v.t > t) { await env.DB.batch(tirar(env, email, dev, tipo)); return 'saiu'; }
+  const outro = v && v.dev !== dev ? tirar(env, email, v.dev, tipo) : [];
+  const r = await env.DB.batch([...outro,
+    env.DB.prepare('DELETE FROM vaga WHERE email=?1 AND dev=?2').bind(email, dev),
+    env.DB.prepare('INSERT OR REPLACE INTO vaga(email,tipo,dev,t) VALUES(?1,?2,?3,?4)').bind(email, tipo, dev, t)]);
+  return outro.length && r[1].meta.changes > 0 ? 'trocou' : '';
+}
+async function sessao(env, email, dev, tipo) {
+  const tok = aleat(32), t = Date.now();
+  await env.DB.prepare('INSERT INTO sessao(tok,email,dev,t) VALUES(?1,?2,?3,?4)').bind(await sha(tok), email, dev, t).run();
+  return { tok, trocou: (await ocupar(env, email, dev, tipo, t)) === 'trocou' };
+}
+async function acabou(env, tok) {   // porque é que a sessão deixou de valer
+  const f = /^[0-9a-f]{64}$/.test(tok) ? await env.DB.prepare('SELECT tipo FROM fora WHERE tok=?1').bind(await sha(tok)).first() : null;
+  return [f ? { erro: 'A conta foi aberta noutro aparelho.', motivo: 'outro', tipo: f.tipo } : { erro: 'Sessão terminada. Entre de novo.' }, 401];
 }
 async function quem(env, tok) {
   if (!/^[0-9a-f]{64}$/.test(tok || '')) return null;
-  const r = await env.DB.prepare('SELECT s.email AS email, s.dev AS dev, c.ate AS ate FROM sessao s JOIN conta c ON c.email=s.email WHERE s.tok=?1').bind(await sha(tok)).first();
+  const r = await env.DB.prepare('SELECT s.email AS email, s.dev AS dev, s.t AS t, c.ate AS ate FROM sessao s JOIN conta c ON c.email=s.email WHERE s.tok=?1').bind(await sha(tok)).first();
   return r || null;
 }
 function ler(b) {
@@ -55,7 +82,7 @@ function ler(b) {
   if (!CORREIO.test(email)) return [null, 'E-mail inválido'];
   if (!/^[0-9a-f]{64}$/.test(h)) return [null, 'Palavra-passe inválida'];
   if (!/^[A-Za-z0-9_-]{6,64}$/.test(dev)) return [null, 'Telemóvel não identificado'];
-  return [{ email, h, dev }, null];
+  return [{ email, h, dev, tipo: s(b.tipo, 10) }, null];
 }
 
 async function registar(env, b) {
@@ -68,7 +95,7 @@ async function registar(env, b) {
   const conv = b.conv ? await usarConvite(env, b.conv, d.dev) : null;
   const ate = await direitoAte(env, d.dev, dp ? dp.inicio : agora, dias(env), !!conv, agora), sal = aleat(16);
   await env.DB.prepare('INSERT INTO conta(email,nome,sal,hash,dev,criado,ate,ult) VALUES(?1,?2,?3,?4,?5,?6,?7,?6)').bind(d.email, s(b.nome, 80), sal, await sha(sal + d.h), d.dev, agora, ate).run();
-  return [{ tok: await sessao(env, d.email, d.dev), ate: await fimDe(d.email, ate), agora, email: d.email, conv }];
+  return [{ tok: (await sessao(env, d.email, d.dev, d.tipo)).tok, ate: await fimDe(d.email, ate), agora, email: d.email, conv }];
 }
 
 async function entrar(env, b) {
@@ -82,23 +109,24 @@ async function entrar(env, b) {
     return [{ erro: 'E-mail ou palavra-passe errados' }, 401];
   }
   await env.DB.prepare('UPDATE conta SET falhas=0, bloq=0, ult=?2 WHERE email=?1').bind(d.email, agora).run();
-  return [{ tok: await sessao(env, d.email, d.dev), ate: await fimDe(d.email, c.ate), agora, email: d.email }];
+  return [{ ...(await sessao(env, d.email, d.dev, d.tipo)), ate: await fimDe(d.email, c.ate), agora, email: d.email }];
 }
 
 async function estado(env, b) {
-  const q = await quem(env, s(b.tok, 64)); if (!q) return [{ erro: 'Sessão terminada. Entre de novo.' }, 401];
+  const tok = s(b.tok, 64), q = await quem(env, tok); if (!q) return acabou(env, tok);
+  if ((await ocupar(env, q.email, q.dev, s(b.tipo, 10), q.t)) === 'saiu') return acabou(env, tok);
   const agora = Date.now();
   await env.DB.prepare('UPDATE conta SET ult=?2 WHERE email=?1').bind(q.email, agora).run();
   return [{ ate: await fimDe(q.email, q.ate), agora, email: q.email, uso: await falta1h(env, q.dev), valeu: await premios(env, q.email, q.dev) }];
 }
 
-async function sair(env, b) { const t = s(b.tok, 64); if (/^[0-9a-f]{64}$/.test(t)) await env.DB.prepare('DELETE FROM sessao WHERE tok=?1').bind(await sha(t)).run(); return [{ ok: true }]; }
+async function sair(env, b) { const t = s(b.tok, 64); const q = await quem(env, t); if (q) await env.DB.batch([env.DB.prepare('DELETE FROM sessao WHERE tok=?1').bind(await sha(t)), env.DB.prepare('DELETE FROM vaga WHERE email=?1 AND dev=?2').bind(q.email, q.dev)]); return [{ ok: true }]; }
 
 async function apagar(env, b) {
   const q = await quem(env, s(b.tok, 64)); if (!q) return [{ erro: 'Sessão terminada. Entre de novo.' }, 401];
   const c = await env.DB.prepare('SELECT sal, hash FROM conta WHERE email=?1').bind(q.email).first();
   if (!c || !igual(await sha(c.sal + s(b.h, 64)), c.hash)) return [{ erro: 'Palavra-passe errada' }, 401];
-  await env.DB.batch([env.DB.prepare('DELETE FROM sessao WHERE email=?1').bind(q.email), env.DB.prepare('DELETE FROM conta WHERE email=?1').bind(q.email)]);
+  await env.DB.batch([env.DB.prepare('DELETE FROM sessao WHERE email=?1').bind(q.email), env.DB.prepare('DELETE FROM vaga WHERE email=?1').bind(q.email), env.DB.prepare('DELETE FROM conta WHERE email=?1').bind(q.email)]);
   return [{ ok: true }];
 }
 
@@ -108,7 +136,7 @@ async function admin(env, b) {
   const email = s(b.email, 254).toLowerCase(), c = await env.DB.prepare('SELECT email, nome, criado, ate, ult FROM conta WHERE email=?1').bind(email).first();
   if (!c) return [{ erro: 'sem conta' }, 404];
   if (b.acao === 'prolongar') { const n = Math.min(Math.max(parseInt(b.dias, 10) || 30, 1), 365), ate = Math.max(c.ate, Date.now()) + n * DIA; await env.DB.prepare('UPDATE conta SET ate=?2 WHERE email=?1').bind(email, ate).run(); return [{ ok: true, ate }]; }
-  if (b.acao === 'apagar') { await env.DB.batch([env.DB.prepare('DELETE FROM sessao WHERE email=?1').bind(email), env.DB.prepare('DELETE FROM conta WHERE email=?1').bind(email)]); return [{ ok: true }]; }
+  if (b.acao === 'apagar') { await env.DB.batch([env.DB.prepare('DELETE FROM sessao WHERE email=?1').bind(email), env.DB.prepare('DELETE FROM vaga WHERE email=?1').bind(email), env.DB.prepare('DELETE FROM conta WHERE email=?1').bind(email)]); return [{ ok: true }]; }
   return [c];
 }
 
@@ -125,4 +153,5 @@ export async function tratarContas(fn, req, env) {
 export async function limparContas(env) {
   await tabelasContas(env);
   await env.DB.prepare('DELETE FROM sessao WHERE t < ?1').bind(Date.now() - 180 * DIA).run();
+  await env.DB.prepare('DELETE FROM fora WHERE t < ?1').bind(Date.now() - 180 * DIA).run();
 }
