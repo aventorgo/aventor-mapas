@@ -23,11 +23,13 @@
    --- v10 (21/12) Cópia de segurança cifrada dos dados do motorista: ver copia.js ---
    --- v11 (21/12) Áudio e fotos no chat dos Amigos: ver amigos.js ---
    --- v26 (22/12) Convide seu amigo: link /c/<código> de cada perfil, 30 dias para quem entra por convite: ver convites.js ---
+   --- v32 (22/12) GET /convite: convite de pré-lançamento, link único, só marca AVENTOR: ver prelancamento.js ---
    Precisa de uma base D1 ligada com o nome DB (ver LEIA-ME.md). As tabelas criam-se sozinhas no 1.º pedido. */
 import { rotaAmigos, tratarAmigos, limparAmigos, paginaConvite } from './amigos.js';
 import { postPortoes, getPortoes, limparPortoes } from './portoes.js';
 import { rotaContas, tratarContas, limparContas } from './contas.js';
 import { rotaConvites, tratarConvites, paginaConviteApp } from './convites.js';
+import { paginaPreLancamento } from './prelancamento.js';
 import { postPlacas, getPlacas, limparPlacas } from './placas.js';
 import { postBloq, getBloq, limparBloq } from './bloqueios.js';
 import { tratarOpinioes, limparOpinioes } from './opinioes.js';
@@ -184,6 +186,7 @@ export default {
         if (!/^\d+(\.\d+)*$/.test(v || '')) return new Response('Versão não encontrada', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
         return new Response(null, { status: 302, headers: { Location: RAW + 'AVENTOR.teste.v' + v + '.apk', 'Cache-Control': 'no-store' } });
       }
+      if (/^\/convite\/?$/.test(url.pathname)) return paginaPreLancamento(req);   // convite de pré-lançamento, só marca AVENTOR (22/12)
       if (url.pathname.startsWith('/a/')) return paginaConvite(url.pathname, req);   // link de convite de amigo (21/12)
       if (url.pathname.startsWith('/c/') && env.DB) return await paginaConviteApp(url.pathname, req, env);   // v26: convite de cada perfil
       if (url.pathname === '/v1/saude') { if (env.DB) await tabelas(env); return json({ ok: true, servico: 'aventor-marcas', versao: 30, base: !!env.DB }); }
