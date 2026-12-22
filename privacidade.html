@@ -53,7 +53,7 @@ th,td{border:1px solid var(--line);padding:8px;text-align:left;vertical-align:to
 <tr><td>Amigos e chat (opcional)</td><td>@apelido, nome, cor, lista de amigos, mensagens, se tem o app aberto, posição e velocidade aproximadas (só se escolher ficar visível)</td><td>Mensagens: 30 dias depois de entregues (no máximo 60 dias). Riscos no Mural: 8 dias. Perfil: até o apagar.</td></tr>
 <tr><td>Foto de perfil em Amigos (se puser uma foto)</td><td>Uma cópia pequena da foto do seu perfil (160 × 160 píxeis). Só a recebem os amigos que aceitou, mesmo que esteja "Invisível" ou offline.</td><td>Até trocar ou remover a foto, ou apagar o perfil de Amigos.</td></tr>
 <tr><td>Áudios, fotos e PDF no chat</td><td>O ficheiro que decidir enviar. Só o recebe o amigo a quem o enviou.</td><td>No servidor: 1 dia depois de aberto, ou 14 dias se nunca for aberto (a limpeza é feita uma vez por dia). A cópia recebida fica no telemóvel do seu amigo.</td></tr>
-<tr><td>Chamadas de voz e vídeo entre amigos</td><td>O servidor só avisa o outro telemóvel. O som e a imagem vão diretamente entre os dois telemóveis e não são gravados. Para isso, cada telemóvel fica a conhecer o endereço IP do outro.</td><td>Uma chamada perdida fica no chat como mensagem.</td></tr>
+<tr><td>Chamadas de voz e vídeo entre amigos</td><td>O servidor só avisa o outro telemóvel. O som e a imagem vão diretamente entre os dois telemóveis e não são gravados. Para isso, cada telemóvel fica a conhecer o endereço IP do outro. Quando as redes não permitem a ligação direta, passam cifrados por um servidor de passagem do ExpressTURN, que não os consegue ouvir nem ver.</td><td>Uma chamada perdida fica no chat como mensagem.</td></tr>
 <tr><td>Marcar na via, bloqueios, portões, parques</td><td>Tipo de aviso, local, hora, identificador do aparelho (para contar votos e evitar abusos)</td><td>De 8 dias a 2 anos, conforme o tipo (por exemplo, portões 2 anos, parques 180 dias)</td></tr>
 <tr><td>"AVENTOR que aprende" (só com o seu consentimento)</td><td>Velocidades reais por troço de estrada, estradas evitadas, uso de parques, identificador do aparelho</td><td>Velocidades guardadas como médias por quadrícula, sem nome. Estradas evitadas: 120 dias. Parques: 180 dias.</td></tr>
 <tr><td>Sinais lidos pela câmara</td><td>Limite lido e local (não envia imagem)</td><td>1 ano</td></tr>
@@ -69,6 +69,7 @@ th,td{border:1px solid var(--line);padding:8px;text-align:left;vertical-align:to
 <li>GitHub (download dos mapas offline e dados semanais)</li>
 <li>Cloudflare (alojamento do servidor da AVENTOR)</li>
 <li>Cloudflare e Google (servidores STUN, só durante as chamadas, para os dois telemóveis se encontrarem)</li>
+<li>ExpressTURN (servidor de passagem das chamadas, só durante as chamadas: recebe o endereço IP e o som e a imagem cifrados)</li>
 </ul>
 <p>Cada serviço tem a sua política de privacidade. O AVENTOR não lhes envia o seu nome nem o seu e-mail.</p>
 
@@ -129,7 +130,7 @@ th,td{border:1px solid var(--line);padding:8px;text-align:left;vertical-align:to
 <tr><td>Friends and chat (optional)</td><td>@nickname, name, colour, friend list, messages, whether you have the app open, approximate position and speed (only if you choose to be visible)</td><td>Messages: 30 days after delivery (60 days at most). Hazard wall posts: 8 days. Profile: until you delete it.</td></tr>
 <tr><td>Profile photo in Friends (if you add one)</td><td>A small copy of your profile photo (160 × 160 pixels). Only friends you accepted receive it, even if you are "Invisible" or offline.</td><td>Until you change or remove the photo, or delete your Friends profile.</td></tr>
 <tr><td>Voice messages, photos and PDFs in chat</td><td>The file you choose to send. Only the friend you sent it to receives it.</td><td>On the server: 1 day after it is opened, or 14 days if never opened (clean-up runs once a day). The copy received stays on your friend's phone.</td></tr>
-<tr><td>Voice and video calls between friends</td><td>The server only alerts the other phone. Sound and video go directly between the two phones and are not recorded. For this, each phone learns the other's IP address.</td><td>A missed call stays in the chat as a message.</td></tr>
+<tr><td>Voice and video calls between friends</td><td>The server only alerts the other phone. Sound and video go directly between the two phones and are not recorded. For this, each phone learns the other's IP address. When the networks do not allow a direct connection, they pass encrypted through an ExpressTURN relay server, which cannot hear or see them.</td><td>A missed call stays in the chat as a message.</td></tr>
 <tr><td>Road reports, closures, gates, parking</td><td>Report type, place, time, device identifier (to count votes and prevent abuse)</td><td>8 days to 2 years depending on type (e.g. gates 2 years, parking 180 days)</td></tr>
 <tr><td>"AVENTOR learns" (only with your consent)</td><td>Real speeds per road segment, avoided roads, parking use, device identifier</td><td>Speeds stored as averages per grid cell, without names. Avoided roads: 120 days. Parking: 180 days.</td></tr>
 <tr><td>Signs read by the camera</td><td>Speed limit read and place (no image)</td><td>1 year</td></tr>
@@ -145,6 +146,7 @@ th,td{border:1px solid var(--line);padding:8px;text-align:left;vertical-align:to
 <li>GitHub (offline map and weekly data downloads)</li>
 <li>Cloudflare (hosting of the AVENTOR server)</li>
 <li>Cloudflare and Google (STUN servers, only during calls, so the two phones can find each other)</li>
+<li>ExpressTURN (call relay server, only during calls: receives the IP address and the encrypted sound and video)</li>
 </ul>
 <p>Each service has its own privacy policy. AVENTOR never sends them your name or e-mail.</p>
 
