@@ -8,6 +8,7 @@ O que entra = o que o app pede ao Overpass (services.js POI_TYPES + wayRules):
   postos, parques de camiões, áreas de serviço, duches, lavagens, balanças, oficinas/lojas truck, radares, aduanas, ferries,
   polícia, SOS, passagens de nível, aeroportos, portos, portagens, inspeções, câmaras, correntes de neve,
   pontes/estradas com limite de peso, túneis ADR, vias proibidas a camiões / mercadorias perigosas / com horário,
+  placas de altura, largura, comprimento, eixo e peso em qualquer estrada (rota segura),
   limites de velocidade para camiões (maxspeed:hgv, :conditional com peso) e proibições de ultrapassar (overtaking*)."""
 import json, math, os, re, sys
 import osmium
@@ -62,6 +63,29 @@ def line_way(t):
     if g('highway') and any(k.startswith('overtaking') for k in t): return True
     return False
 
+# placas de medidas e peso em qualquer estrada (23/12, rota segura do app): altura, largura, comprimento, eixo e peso fora de ponte.
+# Só limites que um camião pode ultrapassar (o de 60 t inclui os gigaliners); caminhos de peões, bicicletas e obras ficam fora.
+LIMS = {'maxheight': 4.6, 'maxwidth': 3.0, 'maxlength': 25.5, 'maxaxleload': 13.0, 'maxweight': 60.0}
+HW_ROAD = re.compile(r'^(motorway|trunk|primary|secondary|tertiary|unclassified|residential|living_street|service|track|busway|road)(_link)?$')
+KEEP_LIM = re.compile(r'^(highway|name|ref|oneway|bridge|tunnel|access|service|hgv|hazmat|max(height|width|length|axleload|weight))')
+
+def valor(v):
+    """'3.5' | '3,5 m' | '350 cm' | 12'6" | '7500 kg' | '7.5 t' -> metros ou toneladas; None se nao for numero (default, none...)"""
+    v = v.strip().replace(',', '.')
+    m = re.match(r"^(\d+)\s*'\s*(?:(\d+)\s*(?:\"|''))?$", v)
+    if m: return (int(m[1]) * 12 + int(m[2] or 0)) * 0.0254
+    m = re.match(r'^(\d+(?:\.\d+)?)\s*(m|cm|t|kg|st|lbs)?$', v)
+    if not m: return None
+    return float(m[1]) * {'cm': 0.01, 'kg': 0.001, 'st': 0.907, 'lbs': 0.000454}.get(m[2], 1)
+
+def limit_way(t):
+    if not HW_ROAD.match(t.get('highway', '')): return False
+    for k, teto in LIMS.items():
+        for s in ('', ':hgv', ':physical'):
+            x = valor(t.get(k + s, ''))
+            if x is not None and 0.5 < x < teto: return True
+    return False
+
 DROP = re.compile(r'^(name:|alt_name|old_name|official_name|loc_name|short_name:|source|wikidata|wikipedia|wikimedia|note|fixme|FIXME|description|image|mapillary|check_date|survey|created_by|is_in|tiger:|ref:|website|contact:|email|phone|fax|url|panoramax|osmc:|network:wikidata|brand:wikidata|brand:wikipedia|operator:wikidata|subject:|not:)')
 def slim(t):
     return {k: v for k, v in t.items() if not DROP.match(k) and len(v) < 200}
@@ -93,7 +117,7 @@ def simplify(pts, tol=0.00004):
     return [p for p, k in zip(pts, keep) if k]
 
 class H(osmium.SimpleHandler):
-    def __init__(s): super().__init__(); s.n = s.w = 0
+    def __init__(s): super().__init__(); s.n = s.w = s.l = 0
     def node(s, n):
         if not n.tags: return
         t = {x.k: x.v for x in n.tags}
@@ -104,6 +128,8 @@ class H(osmium.SimpleHandler):
         if not w.tags: return
         t = {x.k: x.v for x in w.tags}
         area, line = poi_node_or_area(t, False), line_way(t)
+        if not area and not line and limit_way(t):   # só a placa: guarda apenas as etiquetas que a rota segura lê (ficheiros pequenos)
+            line = True; t = {k: v for k, v in t.items() if KEEP_LIM.match(k)}; s.l += 1
         if not area and not line: return
         try: pts = [(nd.lon, nd.lat) for nd in w.nodes if nd.location.valid()]
         except Exception: return
@@ -126,4 +152,4 @@ h = H()
 h.apply_file(SRC, locations=True, idx='flex_mem')
 for k, rows in tiles.items():
     with open(os.path.join(OUT, k + '.json'), 'w') as f: json.dump(rows, f, ensure_ascii=False, separators=(',', ':'))
-print('nós', h.n, 'vias', h.w, 'quadrículas', len(tiles))
+print('nós', h.n, 'vias', h.w, 'só placas de medidas/peso', h.l, 'quadrículas', len(tiles))

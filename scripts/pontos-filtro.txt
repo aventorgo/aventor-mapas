@@ -18,8 +18,11 @@ nw/craft=truck_repair
 nw/hazard
 w/bridge
 w/tunnel
-w/maxweightrating
-w/maxweightrating:hgv
+w/maxweight*
+w/maxheight*
+w/maxwidth*
+w/maxlength*
+w/maxaxleload*
 w/hazmat
 w/hazmat:water
 w/hgv:conditional

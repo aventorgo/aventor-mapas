@@ -80,7 +80,8 @@ jobs:
           gh release view pontos >/dev/null 2>&1 || gh release create pontos --latest=false --title 'Pontos OSM (fontes por país)' --notes 'Cópia por país dos pontos de camião (workflow Pontos OSM). Se a Geofabrik falhar numa semana, usa-se a da semana anterior. Dados © colaboradores do OpenStreetMap, ODbL.'
           mkdir -p entrada
           for n in $(python3 -c "import json;print(' '.join(s.split('/')[-1] for p in json.load(open('pacotes.json')) for s in p.get('src',[])))"); do
-            if [ -f entrada/pontos-$n/$n.poly ]; then
+            if [ -f entrada/pontos-$n/$n.poly ] && [ "$GITHUB_REF" != refs/heads/main ]; then echo "$n: teste, a cópia da release fica como está"
+            elif [ -f entrada/pontos-$n/$n.poly ]; then
               tar -czf pontos-$n.tgz -C entrada/pontos-$n . && gh release upload pontos pontos-$n.tgz --clobber && rm pontos-$n.tgz
             else
               rm -rf entrada/pontos-$n; mkdir -p entrada/pontos-$n
@@ -94,10 +95,10 @@ jobs:
           du -sh saida/pontos
           T=$(du -sm saida | cut -f1); if [ "$T" -gt 900 ]; then echo "::error::Dados com $T MB: perto do limite recomendado do GitHub (1 GB). Não publico."; exit 1; fi
           cp scripts/pontos-LEIA-ME.md saida/LEIA-ME.md
-      - name: Publicar no ramo dados (substitui o anterior; sem histórico, o repositório não cresce)
-        env: { GH_TOKEN: '${{ github.token }}' }
+      - name: Publicar no ramo dados (substitui o anterior; sem histórico, o repositório não cresce). Corrido noutro ramo = teste, vai para dados-teste
+        env: { GH_TOKEN: '${{ github.token }}', RAMO: "${{ github.ref == 'refs/heads/main' && 'dados' || 'dados-teste' }}" }
         run: |
           cd saida
-          git init -q -b dados && git config user.name 'AVENTOR dados' && git config user.email 'actions@users.noreply.github.com'
+          git init -q -b "$RAMO" && git config user.name 'AVENTOR dados' && git config user.email 'actions@users.noreply.github.com'
           git add -A && git commit -qm "Pontos OSM $(date -u +%F)"
-          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" dados
+          git push -f "https://x-access-token:${GH_TOKEN}@github.com/${{ github.repository }}.git" "$RAMO"
