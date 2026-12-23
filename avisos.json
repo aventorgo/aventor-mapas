@@ -1,0 +1,133 @@
+{
+ "avisos": [
+  {
+   "id": "fr-2026-12-24",
+   "de": "2026-12-23T00:00:00Z",
+   "ate": "2026-12-25T21:00:00Z",
+   "so": "camiao",
+   "fonte": "https://www.bison-fute.gouv.fr/IMG/pdf/26056_BROCHURE_2026_FR.pdf",
+   "t": {
+    "pt-BR": {
+     "titulo": "França: proibido circular",
+     "de": "De quinta 24/12, 22h",
+     "ate": "até sexta 25/12, 22h",
+     "quem": "Caminhões acima de 7,5 t, em toda a França",
+     "notas": [
+      "Saída de Paris (A6, A10, A12, A13, A106): já a partir das 16h de quinta.",
+      "Alsácia e Moselle: 26/12 também é feriado. Confirme antes de rodar.",
+      "Há exceções, como perecíveis e animais vivos."
+     ],
+     "ok": "Entendi"
+    },
+    "pt-PT": {
+     "titulo": "França: proibido circular",
+     "de": "De quinta 24/12, 22h",
+     "ate": "até sexta 25/12, 22h",
+     "quem": "Camiões acima de 7,5 t, em toda a França",
+     "notas": [
+      "Saída de Paris (A6, A10, A12, A13, A106): já a partir das 16h de quinta.",
+      "Alsácia e Mosela: 26/12 também é feriado. Confirme antes de circular.",
+      "Há exceções, como perecíveis e animais vivos."
+     ],
+     "ok": "Percebi"
+    },
+    "es-ES": {
+     "titulo": "Francia: prohibido circular",
+     "de": "Del jueves 24/12, 22 h",
+     "ate": "al viernes 25/12, 22 h",
+     "quem": "Camiones de más de 7,5 t, en toda Francia",
+     "notas": [
+      "Salida de París (A6, A10, A12, A13, A106): ya desde las 16 h del jueves.",
+      "Alsacia y Mosela: el 26/12 también es festivo. Confirme antes de circular.",
+      "Hay excepciones, como perecederos y animales vivos."
+     ],
+     "ok": "Entendido"
+    },
+    "en-GB": {
+     "titulo": "France: truck driving ban",
+     "de": "From Thursday 24/12, 22:00",
+     "ate": "to Friday 25/12, 22:00",
+     "quem": "Trucks over 7.5 t, all of France",
+     "notas": [
+      "Leaving Paris (A6, A10, A12, A13, A106): from 16:00 on Thursday.",
+      "Alsace and Moselle: 26/12 is also a holiday. Check before driving.",
+      "Exceptions apply, such as perishables and live animals."
+     ],
+     "ok": "Got it"
+    },
+    "fr-FR": {
+     "titulo": "France : circulation interdite",
+     "de": "Du jeudi 24/12, 22 h",
+     "ate": "au vendredi 25/12, 22 h",
+     "quem": "Poids lourds de plus de 7,5 t, dans toute la France",
+     "notas": [
+      "Sortie de Paris (A6, A10, A12, A13, A106) : dès 16 h jeudi.",
+      "Alsace et Moselle : le 26/12 est aussi férié. Vérifiez avant de rouler.",
+      "Il existe des dérogations, comme les denrées périssables et les animaux vivants."
+     ],
+     "ok": "Compris"
+    },
+    "it-IT": {
+     "titulo": "Francia: divieto di circolazione",
+     "de": "Da giovedì 24/12, ore 22",
+     "ate": "a venerdì 25/12, ore 22",
+     "quem": "Camion oltre 7,5 t, in tutta la Francia",
+     "notas": [
+      "Uscita da Parigi (A6, A10, A12, A13, A106): già dalle 16 di giovedì.",
+      "Alsazia e Mosella: anche il 26/12 è festivo. Verifichi prima di partire.",
+      "Sono previste eccezioni, come deperibili e animali vivi."
+     ],
+     "ok": "Ho capito"
+    },
+    "de-DE": {
+     "titulo": "Frankreich: Lkw-Fahrverbot",
+     "de": "Von Donnerstag 24.12., 22 Uhr",
+     "ate": "bis Freitag 25.12., 22 Uhr",
+     "quem": "Lkw über 7,5 t, in ganz Frankreich",
+     "notas": [
+      "Ausfahrt Paris (A6, A10, A12, A13, A106): bereits ab Donnerstag 16 Uhr.",
+      "Elsass und Moselle: Auch der 26.12. ist Feiertag. Vor der Fahrt prüfen.",
+      "Ausnahmen gelten z. B. für verderbliche Waren und lebende Tiere."
+     ],
+     "ok": "Verstanden"
+    },
+    "nl-NL": {
+     "titulo": "Frankrijk: rijverbod vrachtwagens",
+     "de": "Van donderdag 24/12, 22 uur",
+     "ate": "tot vrijdag 25/12, 22 uur",
+     "quem": "Vrachtwagens boven 7,5 t, in heel Frankrijk",
+     "notas": [
+      "Vanuit Parijs (A6, A10, A12, A13, A106): al vanaf donderdag 16 uur.",
+      "Elzas en Moselle: 26/12 is ook een feestdag. Controleer dit voor vertrek.",
+      "Er zijn uitzonderingen, zoals bederfelijke waren en levende dieren."
+     ],
+     "ok": "Begrepen"
+    },
+    "pl-PL": {
+     "titulo": "Francja: zakaz jazdy",
+     "de": "Od czwartku 24.12, godz. 22",
+     "ate": "do piątku 25.12, godz. 22",
+     "quem": "Ciężarówki powyżej 7,5 t, w całej Francji",
+     "notas": [
+      "Wyjazd z Paryża (A6, A10, A12, A13, A106): już od 16 w czwartek.",
+      "Alzacja i Mozela: 26.12 to także święto. Sprawdź przed jazdą.",
+      "Są wyjątki, np. towary łatwo psujące się i żywe zwierzęta."
+     ],
+     "ok": "Rozumiem"
+    },
+    "ro-RO": {
+     "titulo": "Franța: circulație interzisă",
+     "de": "De joi 24/12, ora 22",
+     "ate": "până vineri 25/12, ora 22",
+     "quem": "Camioane peste 7,5 t, în toată Franța",
+     "notas": [
+      "Ieșirea din Paris (A6, A10, A12, A13, A106): deja de joi, ora 16.",
+      "Alsacia și Moselle: și 26/12 este sărbătoare. Verificați înainte de drum.",
+      "Există excepții, precum mărfurile perisabile și animalele vii."
+     ],
+     "ok": "Am înțeles"
+    }
+   }
+  }
+ ]
+}
