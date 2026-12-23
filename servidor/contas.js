@@ -6,6 +6,7 @@
    Teste grátis: 30 dias (env.TESTE_DIAS) a contar do 1.º registo NESSE TELEMÓVEL (dev): uma conta nova no mesmo telemóvel
    não dá mais dias.
    Acesso vitalício (21/12): contas em VITALICIOS recebem ate = 0, que o app lê como "sem fim" (todas as versões).
+   Acesso grátis até uma data (23/12): contas em GRATIS_ATE recebem esse fim, se for depois do que já tinham.
    Convite (22/12): registar com conv = código do convite de um amigo dá 30 dias completos a partir desse registo, uma vez por
    telemóvel, mesmo que o teste deste telemóvel já tenha começado ou acabado (ver convites.js). Nunca reduz o que a pessoa já tinha.
    Limite de aparelhos (22/12, utilizador): cada conta vale em 1 iPhone, 1 celular Android e 1 tablet Android ao mesmo tempo (o iPad, que
@@ -47,7 +48,9 @@ const dias = env => { const d = parseInt(env.TESTE_DIAS || '30', 10); return d >
 // Acesso vitalício: SHA-256(VIT_SAL + e-mail em minúsculas). O repositório é público: nunca escrever aqui o e-mail.
 const VIT_SAL = 'f1a9ecb830f907998fe49fb2b8fed025';
 const VITALICIOS = new Set(['259da1353d63e9c5c9d3f2d8efc70ad65b7d524b107a17e4df86a0a974f074b6']);
-const fimDe = async (email, ate) => (VITALICIOS.has(await sha(VIT_SAL + email)) ? 0 : ate);
+// Acesso grátis até uma data: o mesmo hash -> fim em ms. Nunca encurta o que a conta já tem (ex.: dias ganhos por convite).
+const GRATIS_ATE = new Map([['19f2a765e6304a475950e63e19bd41ec5857905edfa7bec0117611b98ccd670d', Date.UTC(2027, 11, 23, 23, 59, 59)]]);
+const fimDe = async (email, ate) => { const k = await sha(VIT_SAL + email); return VITALICIOS.has(k) ? 0 : Math.max(ate, GRATIS_ATE.get(k) || 0); };
 const promoDe = async (env, email, ate) => (ate === 0 ? 0 : (await fimPromo(env, email)) || 0);
 const TIPOS = ['iphone', 'celular', 'tablet', 'ipad'];
 const tirar = (env, email, dev, tipo) => [
