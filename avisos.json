@@ -17,7 +17,8 @@
       "Alsácia e Moselle: 26/12 também é feriado. Confirme antes de rodar.",
       "Há exceções, como perecíveis e animais vivos."
      ],
-     "ok": "Entendi"
+     "fonte": "Fonte: Bison Futé, calendário oficial 2026",
+     "toque": "Toque para fechar"
     },
     "pt-PT": {
      "titulo": "França: proibido circular",
@@ -29,7 +30,8 @@
       "Alsácia e Mosela: 26/12 também é feriado. Confirme antes de circular.",
       "Há exceções, como perecíveis e animais vivos."
      ],
-     "ok": "Percebi"
+     "fonte": "Fonte: Bison Futé, calendário oficial 2026",
+     "toque": "Toque para fechar"
     },
     "es-ES": {
      "titulo": "Francia: prohibido circular",
@@ -41,7 +43,8 @@
       "Alsacia y Mosela: el 26/12 también es festivo. Confirme antes de circular.",
       "Hay excepciones, como perecederos y animales vivos."
      ],
-     "ok": "Entendido"
+     "fonte": "Fuente: Bison Futé, calendario oficial 2026",
+     "toque": "Toque para cerrar"
     },
     "en-GB": {
      "titulo": "France: truck driving ban",
@@ -53,7 +56,8 @@
       "Alsace and Moselle: 26/12 is also a holiday. Check before driving.",
       "Exceptions apply, such as perishables and live animals."
      ],
-     "ok": "Got it"
+     "fonte": "Source: Bison Futé, official 2026 calendar",
+     "toque": "Tap to close"
     },
     "fr-FR": {
      "titulo": "France : circulation interdite",
@@ -65,7 +69,8 @@
       "Alsace et Moselle : le 26/12 est aussi férié. Vérifiez avant de rouler.",
       "Il existe des dérogations, comme les denrées périssables et les animaux vivants."
      ],
-     "ok": "Compris"
+     "fonte": "Source : Bison Futé, calendrier officiel 2026",
+     "toque": "Touchez pour fermer"
     },
     "it-IT": {
      "titulo": "Francia: divieto di circolazione",
@@ -77,19 +82,21 @@
       "Alsazia e Mosella: anche il 26/12 è festivo. Verifichi prima di partire.",
       "Sono previste eccezioni, come deperibili e animali vivi."
      ],
-     "ok": "Ho capito"
+     "fonte": "Fonte: Bison Futé, calendario ufficiale 2026",
+     "toque": "Tocchi per chiudere"
     },
     "de-DE": {
      "titulo": "Frankreich: Lkw-Fahrverbot",
-     "de": "Von Donnerstag 24.12., 22 Uhr",
-     "ate": "bis Freitag 25.12., 22 Uhr",
+     "de": "Von Do. 24.12., 22 Uhr",
+     "ate": "bis Fr. 25.12., 22 Uhr",
      "quem": "Lkw über 7,5 t, in ganz Frankreich",
      "notas": [
       "Ausfahrt Paris (A6, A10, A12, A13, A106): bereits ab Donnerstag 16 Uhr.",
       "Elsass und Moselle: Auch der 26.12. ist Feiertag. Vor der Fahrt prüfen.",
       "Ausnahmen gelten z. B. für verderbliche Waren und lebende Tiere."
      ],
-     "ok": "Verstanden"
+     "fonte": "Quelle: Bison Futé, offizieller Kalender 2026",
+     "toque": "Zum Schließen tippen"
     },
     "nl-NL": {
      "titulo": "Frankrijk: rijverbod vrachtwagens",
@@ -101,7 +108,8 @@
       "Elzas en Moselle: 26/12 is ook een feestdag. Controleer dit voor vertrek.",
       "Er zijn uitzonderingen, zoals bederfelijke waren en levende dieren."
      ],
-     "ok": "Begrepen"
+     "fonte": "Bron: Bison Futé, officiële kalender 2026",
+     "toque": "Tik om te sluiten"
     },
     "pl-PL": {
      "titulo": "Francja: zakaz jazdy",
@@ -113,7 +121,8 @@
       "Alzacja i Mozela: 26.12 to także święto. Sprawdź przed jazdą.",
       "Są wyjątki, np. towary łatwo psujące się i żywe zwierzęta."
      ],
-     "ok": "Rozumiem"
+     "fonte": "Źródło: Bison Futé, oficjalny kalendarz 2026",
+     "toque": "Dotknij, aby zamknąć"
     },
     "ro-RO": {
      "titulo": "Franța: circulație interzisă",
@@ -125,7 +134,8 @@
       "Alsacia și Moselle: și 26/12 este sărbătoare. Verificați înainte de drum.",
       "Există excepții, precum mărfurile perisabile și animalele vii."
      ],
-     "ok": "Am înțeles"
+     "fonte": "Sursa: Bison Futé, calendar oficial 2026",
+     "toque": "Atingeți pentru a închide"
     }
    }
   }
