@@ -2,14 +2,14 @@
 # O app lê-os em vez do Overpass público (mais rápido e sem "servidor ocupado"): postos, parques, radares, SOS, portagens,
 # pontes com peso, túneis ADR, proibições, limites para camiões, proibições de ultrapassar…
 # Publicado no ramo "dados" (pasta pontos/), servido grátis por raw.githubusercontent.com. Só dados OSM (ODbL); nada da HERE.
-# Correr à mão: Actions → Pontos OSM → Run workflow (paises vazio = todos; ex.: italy,belgium = só esses, os outros ficam como estavam).
+# Correr à mão: Actions → Pontos OSM → Run workflow (paises vazio = toda a Europa; ex.: italy,belgium = só esses, os outros ficam como estavam).
 # Cópia por país na release "pontos": se a Geofabrik falhar num país, fica o da semana anterior.
 name: Pontos OSM
 on:
   workflow_dispatch:
     inputs:
       paises:
-        description: 'Extratos Geofabrik a refazer (ex.: italy,belgium). Vazio = todos'
+        description: 'Extratos Geofabrik a refazer (ex.: italy,belgium). Vazio = toda a Europa'
         required: false
         default: ''
   schedule:
@@ -30,7 +30,7 @@ jobs:
           import json, os
           want = [x.strip() for x in os.environ.get('P', '').split(',') if x.strip()]
           src = [s for p in json.load(open('pacotes.json')) for s in p.get('src', [])]
-          src = [s for s in src if not want or s.split('/')[-1] in want]
+          src = [s for s in src if (s.split('/')[-1] in want if want else s.startswith('europe/'))]   # sem lista = Europa; EUA, Canadá, Brasil… só pedidos pelo nome
           print('m=' + json.dumps([{'n': s.split('/')[-1], 's': s} for s in src]))
           PY
         env: { P: '${{ github.event.inputs.paises }}' }
