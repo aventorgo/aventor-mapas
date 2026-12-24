@@ -16,6 +16,7 @@
    --- v19 (22/12) Chamadas de voz e vídeo entre amigos: ver chamadas.js ---
    --- v4 Portão de camiões do cliente: ver portoes.js ---
    --- v5 Contas da versão de teste (e-mail + palavra-passe, 30 dias): ver contas.js ---
+   --- v38 (24/12) Listas de lugares só para uma conta (/v1/conta/listas): ver listas.js ---
    --- v6 Placas de velocidade lidas pela câmara (confirmadas por 2+ camiões): ver placas.js ---
    --- v12 Placas fixas marcadas pelos motoristas (proibido ultrapassar, limite de camiões): ver sinais.js ---
    --- v7 Vias bloqueadas marcadas pelos motoristas (desvio automático): ver bloqueios.js ---
@@ -189,7 +190,7 @@ export default {
       if (/^\/convite\/?$/.test(url.pathname)) return paginaPreLancamento(req);   // convite de pré-lançamento, só marca AVENTOR (22/12)
       if (url.pathname.startsWith('/a/')) return paginaConvite(url.pathname, req);   // link de convite de amigo (21/12)
       if (url.pathname.startsWith('/c/') && env.DB) return await paginaConviteApp(url.pathname, req, env);   // v26: convite de cada perfil
-      if (url.pathname === '/v1/saude') { if (env.DB) await tabelas(env); return json({ ok: true, servico: 'aventor-marcas', versao: 36, base: !!env.DB }); }
+      if (url.pathname === '/v1/saude') { if (env.DB) await tabelas(env); return json({ ok: true, servico: 'aventor-marcas', versao: 38, base: !!env.DB }); }
       // v8: configuração que o app lê sozinho (zero configuração): endereço do servidor de rotas próprio (wrangler.toml ROTAS_URL; vazio = desligado)
       if (url.pathname === '/v1/config') return json({ rotas: String(env.ROTAS_URL || '') }, 200, { 'Cache-Control': 'public, max-age=600' });
       if (url.pathname === '/v1/poi-marcas') {

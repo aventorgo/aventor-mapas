@@ -18,10 +18,13 @@
    POST /v1/conta/entrar   { email, h, dev, tipo? }  -> { tok, ate, agora, email, trocou }   trocou = outro aparelho saiu; 401 errado; 429 após 5 erros (15 min)
    POST /v1/conta/estado   { tok, tipo? }            -> { ate, agora, email, uso, valeu, promo }   401 sessão inválida; uso = convidado com a hora por contar; valeu = convites que já deram +30 dias;
         promo = até quando convidar dá +30 dias (ms; 0 = conta vitalícia, sem promoção). registar e entrar também o devolvem
+   listas (24/12) = versão das listas de lugares só desta conta; registar, entrar e estado só a devolvem se a conta tiver listas (ver listas.js)
+   POST /v1/conta/listas   { tok }                   -> { v, listas: [{ file, tipo, text }] }
    POST /v1/conta/sair     { tok }                   -> { ok }
    POST /v1/conta/apagar   { tok, h }                -> { ok }   (RGPD: apaga conta e sessões; o telemóvel mantém a data do teste)
    POST /v1/conta/admin    { segredo, email, acao: 'prolongar'|'apagar'|'ver', dias? }
         Só funciona se o dono puser a variável secreta ADMIN no Cloudflare (Configurações → Variáveis e segredos). */
+import { versaoListas, abrirListas } from './listas.js';
 import { usarConvite, direitoAte, falta1h, premios, fimPromo } from './convites.js';
 const DIA = 86400000;
 const CORREIO = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,24}$/;
@@ -51,6 +54,7 @@ const VITALICIOS = new Set(['259da1353d63e9c5c9d3f2d8efc70ad65b7d524b107a17e4df8
 // Acesso grátis até uma data: o mesmo hash -> fim em ms. Nunca encurta o que a conta já tem (ex.: dias ganhos por convite).
 const GRATIS_ATE = new Map([['19f2a765e6304a475950e63e19bd41ec5857905edfa7bec0117611b98ccd670d', Date.UTC(2027, 11, 23, 23, 59, 59)]]);
 const fimDe = async (email, ate) => { const k = await sha(VIT_SAL + email); return VITALICIOS.has(k) ? 0 : Math.max(ate, GRATIS_ATE.get(k) || 0); };
+const listasDe = async email => { const v = versaoListas(await sha(VIT_SAL + email)); return v ? { listas: v } : {}; };
 const promoDe = async (env, email, ate) => (ate === 0 ? 0 : (await fimPromo(env, email)) || 0);
 const TIPOS = ['iphone', 'celular', 'tablet', 'ipad'];
 const tirar = (env, email, dev, tipo) => [
@@ -101,7 +105,7 @@ async function registar(env, b) {
   const ate = await direitoAte(env, d.dev, dp ? dp.inicio : agora, dias(env), !!conv, agora), sal = aleat(16);
   await env.DB.prepare('INSERT INTO conta(email,nome,sal,hash,dev,criado,ate,ult) VALUES(?1,?2,?3,?4,?5,?6,?7,?6)').bind(d.email, s(b.nome, 80), sal, await sha(sal + d.h), d.dev, agora, ate).run();
   const fim = await fimDe(d.email, ate);
-  return [{ tok: (await sessao(env, d.email, d.dev, d.tipo)).tok, ate: fim, agora, email: d.email, conv, promo: await promoDe(env, d.email, fim) }];
+  return [{ tok: (await sessao(env, d.email, d.dev, d.tipo)).tok, ate: fim, agora, email: d.email, conv, promo: await promoDe(env, d.email, fim), ...(await listasDe(d.email)) }];
 }
 
 async function entrar(env, b) {
@@ -116,7 +120,7 @@ async function entrar(env, b) {
   }
   await env.DB.prepare('UPDATE conta SET falhas=0, bloq=0, ult=?2 WHERE email=?1').bind(d.email, agora).run();
   const fim = await fimDe(d.email, c.ate);
-  return [{ ...(await sessao(env, d.email, d.dev, d.tipo)), ate: fim, agora, email: d.email, promo: await promoDe(env, d.email, fim) }];
+  return [{ ...(await sessao(env, d.email, d.dev, d.tipo)), ate: fim, agora, email: d.email, promo: await promoDe(env, d.email, fim), ...(await listasDe(d.email)) }];
 }
 
 async function estado(env, b) {
@@ -125,7 +129,12 @@ async function estado(env, b) {
   const agora = Date.now();
   await env.DB.prepare('UPDATE conta SET ult=?2 WHERE email=?1').bind(q.email, agora).run();
   const fim = await fimDe(q.email, q.ate);
-  return [{ ate: fim, agora, email: q.email, uso: await falta1h(env, q.dev), valeu: await premios(env, q.email, q.dev), promo: await promoDe(env, q.email, fim) }];
+  return [{ ate: fim, agora, email: q.email, uso: await falta1h(env, q.dev), valeu: await premios(env, q.email, q.dev), promo: await promoDe(env, q.email, fim), ...(await listasDe(q.email)) }];
+}
+
+async function listas(env, b) {
+  const q = await quem(env, s(b.tok, 64)); if (!q) return [{ erro: 'Sessão terminada. Entre de novo.' }, 401];
+  return [await abrirListas(await sha(VIT_SAL + q.email), VIT_SAL, q.email)];
 }
 
 async function sair(env, b) { const t = s(b.tok, 64); const q = await quem(env, t); if (q) await env.DB.batch([env.DB.prepare('DELETE FROM sessao WHERE tok=?1').bind(await sha(t)), env.DB.prepare('DELETE FROM vaga WHERE email=?1 AND dev=?2').bind(q.email, q.dev)]); return [{ ok: true }]; }
@@ -148,7 +157,7 @@ async function admin(env, b) {
   return [c];
 }
 
-const ROTAS = { '/v1/conta/registar': registar, '/v1/conta/entrar': entrar, '/v1/conta/estado': estado, '/v1/conta/sair': sair, '/v1/conta/apagar': apagar, '/v1/conta/admin': admin };
+const ROTAS = { '/v1/conta/registar': registar, '/v1/conta/entrar': entrar, '/v1/conta/estado': estado, '/v1/conta/listas': listas, '/v1/conta/sair': sair, '/v1/conta/apagar': apagar, '/v1/conta/admin': admin };
 export const rotaContas = p => ROTAS[p];
 export async function tratarContas(fn, req, env) {
   if (req.method !== 'POST') return [{ erro: 'método não suportado' }, 405];
