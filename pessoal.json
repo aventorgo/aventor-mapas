@@ -1,0 +1,22 @@
+{
+ "version": "0.98",
+ "url": "https://raw.githubusercontent.com/aventorgo/aventor-mapas/apk-teste/AVENTOR.pessoal.v0.98.bin",
+ "sha256": "6d0e126b69db9d27d0d09a224f5389e431cbb068098a35029770656cf916cc15",
+ "tamanho": 28930485,
+ "destaque": {
+  "i": "buzina",
+  "t": "Buzina pro seu Amigo!!!",
+  "tr": {
+   "en-GB": "Honk at your friend!!!",
+   "en-US": "Honk at your friend!!!",
+   "es-ES": "¡¡¡Pítale a tu amigo!!!",
+   "es-419": "¡¡¡Tócale la bocina a tu amigo!!!",
+   "fr-FR": "Klaxonnez votre ami !!!",
+   "it-IT": "Suona il clacson al tuo amico!!!",
+   "de-DE": "Hup deinen Freund an!!!",
+   "nl-NL": "Toeter naar je vriend!!!",
+   "pl-PL": "Zatrąb do kolegi!!!",
+   "ro-RO": "Claxonează-ți prietenul!!!"
+  }
+ }
+}
