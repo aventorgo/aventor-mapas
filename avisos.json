@@ -1,6 +1,135 @@
 {
  "avisos": [
   {
+   "id": "mancha-2026-12-24",
+   "de": "2026-12-24T00:00:00Z",
+   "ate": "2026-12-26T07:00:00Z",
+   "so": "camiao",
+   "fonte": "https://calais-port.fr/fret-ferries/ ; https://www.portofdover.com/ferry/travel-advice/getaway/",
+   "t": {
+    "pt-BR": {
+     "titulo": "Calais e Dover: balsas param no Natal",
+     "de": "Calais: check-in até 24/12, 14h",
+     "ate": "Reabre sábado 26/12, 6h",
+     "quem": "Dover: entrada fecha 24/12, 14:45 e reabre 26/12, 7h (hora inglesa)",
+     "notas": [
+      "Saída do porto de Dover: fecha 24/12, 16:15.",
+      "Eurotúnel: confirme o horário do dia 25 em leshuttlefreight.com"
+     ],
+     "fonte": "Fonte: portos de Calais e de Dover",
+     "toque": "Toque para fechar"
+    },
+    "pt-PT": {
+     "titulo": "Calais e Dover: ferries param no Natal",
+     "de": "Calais: check-in até 24/12, 14h",
+     "ate": "Reabre sábado 26/12, 6h",
+     "quem": "Dover: entrada fecha 24/12, 14:45 e reabre 26/12, 7h (hora inglesa)",
+     "notas": [
+      "Saída do porto de Dover: fecha 24/12, 16:15.",
+      "Eurotúnel: confirme o horário do dia 25 em leshuttlefreight.com"
+     ],
+     "fonte": "Fonte: portos de Calais e de Dover",
+     "toque": "Toque para fechar"
+    },
+    "es-ES": {
+     "titulo": "Calais y Dover: sin ferris en Navidad",
+     "de": "Calais: check-in hasta el 24/12, 14 h",
+     "ate": "Reabre el sábado 26/12, 6 h",
+     "quem": "Dover: la entrada cierra el 24/12, 14:45 y reabre el 26/12, 7 h (hora inglesa)",
+     "notas": [
+      "Salida del puerto de Dover: cierra el 24/12, 16:15.",
+      "Eurotúnel: confirme el horario del día 25 en leshuttlefreight.com"
+     ],
+     "fonte": "Fuente: puertos de Calais y Dover",
+     "toque": "Toque para cerrar"
+    },
+    "en-GB": {
+     "titulo": "Calais and Dover: no ferries at Christmas",
+     "de": "Calais: check-in until 24/12, 14:00",
+     "ate": "Reopens Saturday 26/12, 06:00",
+     "quem": "Dover: entrance closes 24/12, 14:45, reopens 26/12, 07:00 (UK time)",
+     "notas": [
+      "Dover port exit closes 24/12, 16:15.",
+      "Eurotunnel: check the 25 December timetable at leshuttlefreight.com"
+     ],
+     "fonte": "Source: ports of Calais and Dover",
+     "toque": "Tap to close"
+    },
+    "fr-FR": {
+     "titulo": "Calais et Douvres : pas de ferries à Noël",
+     "de": "Calais : enregistrement jusqu'au 24/12, 14 h",
+     "ate": "Reprise samedi 26/12, 6 h",
+     "quem": "Douvres : entrée fermée le 24/12 à 14 h 45, réouverture le 26/12 à 7 h (heure anglaise)",
+     "notas": [
+      "Sortie du port de Douvres : ferme le 24/12 à 16 h 15.",
+      "Eurotunnel : vérifiez l'horaire du 25 sur leshuttlefreight.com"
+     ],
+     "fonte": "Source : ports de Calais et de Douvres",
+     "toque": "Touchez pour fermer"
+    },
+    "it-IT": {
+     "titulo": "Calais e Dover: niente traghetti a Natale",
+     "de": "Calais: check-in fino al 24/12, ore 14",
+     "ate": "Riapre sabato 26/12, ore 6",
+     "quem": "Dover: l'ingresso chiude il 24/12, 14:45 e riapre il 26/12, ore 7 (ora inglese)",
+     "notas": [
+      "Uscita dal porto di Dover: chiude il 24/12, 16:15.",
+      "Eurotunnel: verifichi l'orario del 25 su leshuttlefreight.com"
+     ],
+     "fonte": "Fonte: porti di Calais e Dover",
+     "toque": "Tocchi per chiudere"
+    },
+    "de-DE": {
+     "titulo": "Calais und Dover: Weihnachten keine Fähren",
+     "de": "Calais: Check-in bis 24.12., 14 Uhr",
+     "ate": "Wieder ab Sa. 26.12., 6 Uhr",
+     "quem": "Dover: Einfahrt schließt 24.12., 14:45, öffnet 26.12., 7 Uhr (britische Zeit)",
+     "notas": [
+      "Hafenausfahrt Dover: schließt 24.12., 16:15 Uhr.",
+      "Eurotunnel: Fahrplan für den 25. auf leshuttlefreight.com prüfen"
+     ],
+     "fonte": "Quelle: Häfen Calais und Dover",
+     "toque": "Zum Schließen tippen"
+    },
+    "nl-NL": {
+     "titulo": "Calais en Dover: geen veerboten met Kerst",
+     "de": "Calais: inchecken tot 24/12, 14 uur",
+     "ate": "Weer open zaterdag 26/12, 6 uur",
+     "quem": "Dover: ingang dicht 24/12, 14:45, weer open 26/12, 7 uur (Britse tijd)",
+     "notas": [
+      "Uitgang haven Dover: dicht 24/12, 16:15.",
+      "Eurotunnel: controleer de tijden van 25/12 op leshuttlefreight.com"
+     ],
+     "fonte": "Bron: havens van Calais en Dover",
+     "toque": "Tik om te sluiten"
+    },
+    "pl-PL": {
+     "titulo": "Calais i Dover: brak promów w święta",
+     "de": "Calais: odprawa do 24.12, godz. 14",
+     "ate": "Ponownie w sobotę 26.12, godz. 6",
+     "quem": "Dover: wjazd zamknięty od 24.12, 14:45 do 26.12, godz. 7 (czas brytyjski)",
+     "notas": [
+      "Wyjazd z portu Dover: zamknięty od 24.12, 16:15.",
+      "Eurotunel: sprawdź rozkład na 25.12 na leshuttlefreight.com"
+     ],
+     "fonte": "Źródło: porty Calais i Dover",
+     "toque": "Dotknij, aby zamknąć"
+    },
+    "ro-RO": {
+     "titulo": "Calais și Dover: fără feriboturi de Crăciun",
+     "de": "Calais: check-in până la 24/12, ora 14",
+     "ate": "Se redeschide sâmbătă 26/12, ora 6",
+     "quem": "Dover: intrarea se închide 24/12, 14:45 și se redeschide 26/12, ora 7 (ora engleză)",
+     "notas": [
+      "Ieșirea din portul Dover: se închide 24/12, 16:15.",
+      "Eurotunnel: verificați orarul din 25 pe leshuttlefreight.com"
+     ],
+     "fonte": "Sursa: porturile Calais și Dover",
+     "toque": "Atingeți pentru a închide"
+    }
+   }
+  },
+  {
    "id": "fr-2026-12-24",
    "de": "2026-12-23T00:00:00Z",
    "ate": "2026-12-25T21:00:00Z",
