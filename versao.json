@@ -1,1 +1,24 @@
-{"version": "0.96", "url": "https://aventor-marcas.aventorgo.workers.dev/teste", "notes": "⛔ França: caminhões acima de 7,5 t não podem circular de quinta 24/12, 22h, até sexta 25/12, 22h. 📢 Buzina pro seu Amigo!!! 🚛 Veja as novidades! E tem mais coisa nova esperando por você.", "destaque": {"i": "buzina", "t": "Buzina pro seu Amigo!!!", "tr": {"en-GB": "Honk at your friend!!!", "en-US": "Honk at your friend!!!", "es-ES": "¡¡¡Pítale a tu amigo!!!", "es-419": "¡¡¡Tócale la bocina a tu amigo!!!", "fr-FR": "Klaxonnez votre ami !!!", "it-IT": "Suona il clacson al tuo amico!!!", "de-DE": "Hup deinen Freund an!!!", "nl-NL": "Toeter naar je vriend!!!", "pl-PL": "Zatrąb do kolegi!!!", "ro-RO": "Claxonează-ți prietenul!!!"}}}
+{
+ "version": "0.97",
+ "url": "https://aventor-marcas.aventorgo.workers.dev/teste",
+ "notes": "⛔ França: caminhões acima de 7,5 t não podem circular de quinta 24/12, 22h, até sexta 25/12, 22h. 📢 Buzina pro seu Amigo!!! 🚛 Veja as novidades! E tem mais coisa nova esperando por você.",
+ "destaque": {
+  "i": "buzina",
+  "t": "Buzina pro seu Amigo!!!",
+  "tr": {
+   "en-GB": "Honk at your friend!!!",
+   "en-US": "Honk at your friend!!!",
+   "es-ES": "¡¡¡Pítale a tu amigo!!!",
+   "es-419": "¡¡¡Tócale la bocina a tu amigo!!!",
+   "fr-FR": "Klaxonnez votre ami !!!",
+   "it-IT": "Suona il clacson al tuo amico!!!",
+   "de-DE": "Hup deinen Freund an!!!",
+   "nl-NL": "Toeter naar je vriend!!!",
+   "pl-PL": "Zatrąb do kolegi!!!",
+   "ro-RO": "Claxonează-ți prietenul!!!"
+  }
+ },
+ "sha256": "6d668b6b779eb4d9ca556407d86fc5757f6fc0288b66a656492c9a75faa094ae",
+ "tamanho": 28889186,
+ "apk": "https://raw.githubusercontent.com/aventorgo/aventor-mapas/apk-teste/AVENTOR.teste.v0.97.apk"
+}
