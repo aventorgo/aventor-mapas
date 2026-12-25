@@ -1,5 +1,5 @@
 {
- "version": "0.98",
+ "version": "0.99",
  "url": "https://aventor-marcas.aventorgo.workers.dev/teste",
  "notes": "⛔ França: caminhões acima de 7,5 t não podem circular de quinta 24/12, 22h, até sexta 25/12, 22h. 📢 Buzina pro seu Amigo!!! 🚛 Veja as novidades! E tem mais coisa nova esperando por você.",
  "destaque": {
@@ -18,7 +18,7 @@
    "ro-RO": "Claxonează-ți prietenul!!!"
   }
  },
- "sha256": "9bcec5c51dc0b837ca48f058873aa3ec983903d3015af196715c9761f2c8d312",
- "tamanho": 28926373,
- "apk": "https://raw.githubusercontent.com/aventorgo/aventor-mapas/apk-teste/AVENTOR.teste.v0.98.apk"
+ "sha256": "10742aefe09b35a481bc1728cba2c2dcb68c0467c928ea83beedff3f9e0775ca",
+ "tamanho": 29079207,
+ "apk": "https://raw.githubusercontent.com/aventorgo/aventor-mapas/apk-teste/AVENTOR.teste.v0.99.apk"
 }
