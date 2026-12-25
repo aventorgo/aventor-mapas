@@ -1,5 +1,5 @@
 #!/bin/bash
-# AVENTOR – servidor de rotas próprio (Valhalla) numa máquina Ubuntu 24.04 arm64 (Hetzner CAX31 ou Oracle Ampere A1).
+# AVENTOR – servidor de rotas próprio (Valhalla) numa máquina Ubuntu 24.04, x86 ou arm64 (Hetzner CX43 ou CAX31, Oracle Ampere A1).
 # Corre UMA vez, sozinho, quando a máquina é criada (cloud-init). Pode correr outra vez sem estragar nada.
 # O que faz:
 #   1. memória extra (swap 8 GB) e ferramentas (docker, osmium, caddy)

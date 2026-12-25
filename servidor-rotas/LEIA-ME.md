@@ -30,7 +30,7 @@ O instalar.sh prepara tudo sozinho. A 1.ª preparação dos mapas (15 países) d
 Endereço do servidor: `https://<ip com hífenes>.sslip.io` (ex.: IP 1.2.3.4 → `https://1-2-3-4.sslip.io/status`).
 
 ## Hetzner (pago, teste de 1 mês, escolhido em 25/12/2026)
-Máquina **CAX31** (Arm64, 8 vCPU, 16 GB, 160 GB), **Ubuntu 24.04**, IPv4 público ligado, sem cópias extra. Em **Cloud config** colar as mesmas 2 linhas do ponto 6.
+Máquina **CX43** (x86) ou **CAX31** (Arm64), as duas com 8 vCPU, 16 GB e 160 GB, **Ubuntu 24.04** (o site marca 26.04, trocar: só a 24.04 foi testada), IPv4 público ligado, sem cópias extra. Em **Cloud config** colar as mesmas 2 linhas do ponto 6.
 Cobra por hora até **apagar** a máquina e o IPv4 (desligar não para a cobrança). Quando fica pronto, `https://<ip com hífenes>.sslip.io/medidas.txt` mostra tempo, disco e memória gastos.
 
 ## Ligar ao app
