@@ -46,6 +46,7 @@ jobs:
       - uses: actions/checkout@v4
       - name: Correr o instalar.sh
         run: |
+          sudo apt-get purge -y -q docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin || true   # a máquina do GitHub já traz outro docker; a nova vem limpa
           sudo mkdir -p /opt/aventor && sudo git clone -q . /opt/aventor/repo
           sudo PAISES="${{ github.event.inputs.paises }}" bash servidor-rotas/instalar.sh || { sudo tail -40 /var/log/aventor-instalar.log; exit 1; }
           for i in $(seq 60); do [ -e /opt/aventor/publico/medidas.txt ] && break; sleep 15; done
