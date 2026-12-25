@@ -5,9 +5,10 @@ on:
   workflow_dispatch:
     inputs:
       paises: { description: 'pacotes (ids do pacotes.json)', default: 'lu' }
+      maquina: { description: 'ubuntu-24.04-arm (CAX31, Oracle) ou ubuntu-24.04 (x86: CX43)', default: 'ubuntu-24.04-arm' }
 jobs:
   teste:
-    runs-on: ubuntu-24.04-arm
+    runs-on: ${{ github.event.inputs.maquina }}
     timeout-minutes: 120
     steps:
       - uses: actions/checkout@v4
@@ -40,7 +41,7 @@ jobs:
           PY
   # o instalador inteiro, como na máquina nova (só não há certificado HTTPS: a máquina de teste não recebe ligações de fora)
   instalador:
-    runs-on: ubuntu-24.04-arm
+    runs-on: ${{ github.event.inputs.maquina }}
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
