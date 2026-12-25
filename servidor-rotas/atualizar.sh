@@ -1,17 +1,31 @@
 #!/bin/bash
-# AVENTOR – prepara os mapas de rota do servidor próprio (os 15 países do pacotes.json numa rede só, sem fronteiras cortadas).
+# AVENTOR – prepara os mapas de rota do servidor próprio (15 países da Europa numa rede só, sem fronteiras cortadas).
 # Mesmas correções dos mapas offline do app (scripts/pesos_camiao.py: maxweightrating → maxweight, túneis ADR → hazmat=no).
 # Constrói numa pasta nova; só no fim troca e reinicia (o servidor não pára durante a preparação).
-# Disco (máquina de 200 GB): pico ≈ 120 GB. Memória: 12 GB + 8 GB swap, 2 processos.
+# Disco: pico estimado ≈ 120 GB. Memória: 12 GB ou mais + 8 GB swap, 2 a 4 processos. O que gastou de verdade fica em medidas.txt.
 set -euo pipefail
 A=${AVENTOR_DIR:-/opt/aventor}; R=${AVENTOR_REPO:-$A/repo}; IMG=ghcr.io/valhalla/valhalla:3.9.3
 exec 9>$A/.lock; flock -n 9 || { echo "já está a atualizar"; exit 0; }
+PAISES=${PAISES:-pt,es,fr,it,de,be,nl,lu,ch,at,gb,ie,dk,pl,cz}
+# sem espaço não começa: o servidor continua com os mapas que tem (MINIMO_GB só conta com vários países)
+LIVRE=$(df -BG --output=avail "$A" | tail -1 | tr -dc 0-9)
+case "$PAISES" in *,*,*) MIN=${MINIMO_GB:-125} ;; *) MIN=${MINIMO_GB:-10} ;; esac
+[ "$LIVRE" -ge "$MIN" ] || { echo "== $(date -u) sem espaço: $LIVRE GB livres, precisa de $MIN"; exit 0; }
+P=$(( $(nproc) / 2 )); P=$(( P < 2 ? 2 : P > 4 ? 4 : P ))
+T0=$(date +%s)
+# mede o pico de disco e de memória durante a preparação (é o que diz que computador próprio chega)
+M=$A/.medir; echo "0 0 0" > $M
+( while sleep 20; do read -r d m w < $M
+    D=$(df -BM --output=used "$A" | tail -1 | tr -dc 0-9); U=$(free -m | awk '/^Mem/{print $3}'); W=$(free -m | awk '/^Swap/{print $3}')
+    echo "$(( D > d ? D : d )) $(( U > m ? U : m )) $(( W > w ? W : w ))" > $M
+  done ) 9>&- & MEDE=$!
+trap 'kill $MEDE 2>/dev/null || true' EXIT
 N=$A/build-$(date -u +%Y%m%d%H%M); rm -rf "$N"; mkdir -p "$N/fontes"; cd "$N"
 echo "== $(date -u) início $N"
 docker pull -q $IMG
 # 1. extratos Geofabrik dos países do pacotes.json
-# PAISES=lu,pt (teste) = só esses pacotes; vazio = todos
-for S in $(jq -r --arg p "${PAISES:-}" '.[] | select($p == "" or (.id as $i | $p | split(",") | index($i))) | .src[]?' $R/pacotes.json); do
+# PAISES=lu,pt (teste) = só esses pacotes. Lista fixa: o pacotes.json já tem mais de 120 (EUA, Brasil…) e todos juntos não cabem na máquina
+for S in $(jq -r --arg p "$PAISES" '.[] | select(.id as $i | $p | split(",") | index($i)) | .src[]?' $R/pacotes.json); do
   f="fontes/$(echo $S | tr / _).osm.pbf"
   curl -fsSL --retry 5 --retry-delay 30 -o "$f" "https://download.geofabrik.de/$S-latest.osm.pbf"
 done
@@ -24,10 +38,10 @@ $A/venv/bin/python $R/scripts/pesos_camiao.py sel.osm.pbf peso.osc
 osmium apply-changes tudo.osm.pbf peso.osc -o rota.osm.pbf --overwrite
 rm -f sel.osm.pbf peso.osc tudo.osm.pbf
 # 3. Valhalla: países (regras de camião por país + aviso de fronteira), fusos, rede de estradas
-docker run --rm -v "$N:/data" $IMG bash -c '
+docker run --rm -e P=$P -v "$N:/data" $IMG bash -c '
   set -e; cd /data
   valhalla_build_config --mjolnir-tile-dir /data/tiles --mjolnir-tile-extract /data/rota.tar --mjolnir-admin /data/admin.sqlite \
-    --mjolnir-timezone /data/tz.sqlite --mjolnir-concurrency 2 > base.json
+    --mjolnir-timezone /data/tz.sqlite --mjolnir-concurrency $P > base.json
   valhalla_build_admins -c base.json rota.osm.pbf
   valhalla_build_timezones > tz.sqlite || true
   valhalla_build_tiles -c base.json rota.osm.pbf
@@ -48,4 +62,10 @@ AVENTOR_DIR=$A bash $R/servidor-rotas/arrancar.sh
 sleep 20
 curl -fsS http://127.0.0.1:8002/status | head -c 300; echo
 case "$OLD" in "$A"/build-*) [ "$OLD" != "$N" ] && rm -rf "$OLD" ;; esac
+read -r D U W < $M
+mkdir -p $A/publico
+{ echo "mapas de $(date -u +%F) paises $PAISES"
+  echo "preparacao_min $(( ($(date +%s) - T0) / 60 ))"; echo "pico_disco_gb $(( D / 1024 ))"; echo "pico_memoria_mb $U"; echo "pico_swap_mb $W"
+  echo "rotas_gb $(du -BG -s "$N" | tr -dc '0-9\t' | cut -f1)"; echo "maquina_cpus $(nproc) memoria_mb $(free -m | awk '/^Mem/{print $2}')"; } > $A/publico/medidas.txt
+cat $A/publico/medidas.txt
 echo "== $(date -u) pronto $N ($(du -sh $N | cut -f1))"

@@ -29,6 +29,10 @@ Oracle Cloud **Always Free** (verificado 20/12/2026 em docs.oracle.com):
 O instalar.sh prepara tudo sozinho. A 1.ª preparação dos mapas (15 países) demora **várias horas** (2 CPUs).
 Endereço do servidor: `https://<ip com hífenes>.sslip.io` (ex.: IP 1.2.3.4 → `https://1-2-3-4.sslip.io/status`).
 
+## Hetzner (pago, teste de 1 mês, escolhido em 25/12/2026)
+Máquina **CAX31** (Arm64, 8 vCPU, 16 GB, 160 GB), **Ubuntu 24.04**, IPv4 público ligado, sem cópias extra. Em **Cloud config** colar as mesmas 2 linhas do ponto 6.
+Cobra por hora até **apagar** a máquina e o IPv4 (desligar não para a cobrança). Quando fica pronto, `https://<ip com hífenes>.sslip.io/medidas.txt` mostra tempo, disco e memória gastos.
+
 ## Ligar ao app
 Pôr o endereço em `servidor/wrangler.toml` → `ROTAS_URL` e enviar para main (a Cloudflare publica sozinha).
 O app lê `GET /v1/config` a cada 6 h; sem servidor (vazio, fora do ar, erro) usa o público como antes.

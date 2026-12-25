@@ -1,5 +1,5 @@
 #!/bin/bash
-# AVENTOR – servidor de rotas próprio (Valhalla) numa máquina Oracle Cloud Always Free (Ampere A1, Ubuntu 24.04 arm64).
+# AVENTOR – servidor de rotas próprio (Valhalla) numa máquina Ubuntu 24.04 arm64 (Hetzner CAX31 ou Oracle Ampere A1).
 # Corre UMA vez, sozinho, quando a máquina é criada (cloud-init). Pode correr outra vez sem estragar nada.
 # O que faz:
 #   1. memória extra (swap 8 GB) e ferramentas (docker, osmium, caddy)
@@ -45,6 +45,10 @@ $HOST {
     header Access-Control-Allow-Headers Content-Type
     respond 204
   }
+  handle /medidas.txt {
+    root * $A/publico
+    file_server
+  }
   handle {
     reverse_proxy 127.0.0.1:8002 {
       header_down Access-Control-Allow-Origin *
@@ -52,7 +56,12 @@ $HOST {
   }
 }
 CADDY
+mkdir -p $A/publico
 systemctl restart caddy
+
+# entrada por SSH só com chave (nunca por senha); a consola do site do fornecedor continua a funcionar
+echo 'PasswordAuthentication no' > /etc/ssh/sshd_config.d/00-aventor.conf
+systemctl reload ssh || true
 
 cat > /etc/cron.d/aventor-rotas <<'CRON'
 # mapas novos da Geofabrik todos os meses (dia 4, 01:00 UTC); o servidor continua a responder com os antigos enquanto prepara
