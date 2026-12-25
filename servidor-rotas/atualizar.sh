@@ -17,7 +17,7 @@ T0=$(date +%s)
 M=$A/.medir; echo "0 0 0" > $M
 ( while sleep 20; do read -r d m w < $M
     D=$(df -BM --output=used "$A" | tail -1 | tr -dc 0-9); U=$(free -m | awk '/^Mem/{print $3}'); W=$(free -m | awk '/^Swap/{print $3}')
-    echo "$(( D > d ? D : d )) $(( U > m ? U : m )) $(( W > w ? W : w ))" > $M
+    echo "$(( D > d ? D : d )) $(( U > m ? U : m )) $(( W > w ? W : w ))" > $M.n && mv $M.n $M
   done ) 9>&- & MEDE=$!
 trap 'kill $MEDE 2>/dev/null || true' EXIT
 N=$A/build-$(date -u +%Y%m%d%H%M); rm -rf "$N"; mkdir -p "$N/fontes"; cd "$N"
