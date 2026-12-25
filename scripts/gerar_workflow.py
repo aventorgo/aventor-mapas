@@ -2,6 +2,7 @@
 """Gera .github/workflows/mapas.yml a partir de pacotes.json (um passo de upload por país: o GitHub não deixa repetir passos em ciclo)."""
 import json
 PK = [p for p in json.load(open('pacotes.json')) if p['id'] != 'base']
+assert len(PK) <= 128, 'o GitHub aceita no máximo 256 combinações (país x parte): dividir o trabalho pais'
 ids = [p['id'] for p in PK]
 # cada extrato Geofabrik é baixado num trabalho próprio, todos ao mesmo tempo (18/12: num só trabalho, um a seguir ao outro,
 # a Geofabrik dava ~1 MB/s e 15 países passavam das 5 h do limite; a França sozinha levou 95 min)
@@ -54,7 +55,20 @@ jobs:
       matrix:
         f: {json.dumps(fonte)}
     steps:
+      - uses: actions/checkout@v4
+      - name: Preciso deste extrato?   # só alguns países: baixa só os deles e os dos vizinhos
+        id: q
+        run: |
+          P="${{{{ github.event.inputs.paises }}}}"
+          python3 - "$P" "${{{{ matrix.f.s }}}}" >> $GITHUB_OUTPUT <<'PY'
+          import json, sys
+          pk = {{p['id']: p for p in json.load(open('pacotes.json')) if p['id'] != 'base'}}
+          q = [x for x in sys.argv[1].split(',') if x in pk]
+          s = {{x for i in q for j in [i] + pk[i]['nb'] for x in pk[j]['src']}}
+          print('sim=1' if not q or sys.argv[2] in s else 'sim=')
+          PY
       - name: Baixar ${{{{ matrix.f.s }}}} (Geofabrik)
+        if: steps.q.outputs.sim
         run: |
           sudo mkdir -p /mnt/fontes && sudo chown -R $USER /mnt/fontes
           sudo apt-get update -qq && sudo apt-get install -y -qq aria2 || true
@@ -65,6 +79,7 @@ jobs:
           curl -sSfL --retry 12 --retry-all-errors --retry-delay 60 -o /mnt/fontes/$N.poly $U.poly
           ls -la /mnt/fontes
       - uses: actions/upload-artifact@v4
+        if: steps.q.outputs.sim
         with: {{ name: 'fonte-${{{{ matrix.f.n }}}}', path: /mnt/fontes, compression-level: 0, retention-days: 2 }}
 
   dados:
