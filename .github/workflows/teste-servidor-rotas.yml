@@ -54,7 +54,7 @@ jobs:
       - name: Conferir
         run: |
           systemctl is-active caddy docker; caddy validate --config /etc/caddy/Caddyfile
-          sudo sshd -T | grep -i '^passwordauthentication no'
+          sudo mkdir -p /run/sshd; sudo sshd -T | grep -i '^passwordauthentication no'
           sleep 20; curl -fsS http://127.0.0.1:8002/status | head -c 200; echo
           sed 's/^[0-9-]*\.sslip\.io {/http:\/\/localhost:8088 {/' /etc/caddy/Caddyfile > /tmp/Caddyfile; caddy start --config /tmp/Caddyfile --adapter caddyfile || (caddy adapt --config /tmp/Caddyfile; sudo systemctl stop caddy; caddy start --config /tmp/Caddyfile --adapter caddyfile)
           curl -fsS http://localhost:8088/medidas.txt; curl -fsS -D - -o /dev/null http://localhost:8088/status | grep -i 'HTTP/\|allow-origin'
