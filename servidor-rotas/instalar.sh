@@ -37,7 +37,9 @@ echo "https://$HOST" > $A/URL
 cat > /etc/caddy/Caddyfile <<CADDY
 $HOST {
   encode gzip
-  request_body { max_size 2MB }
+  request_body {
+    max_size 2MB
+  }
   @pre method OPTIONS
   handle @pre {
     header Access-Control-Allow-Origin *

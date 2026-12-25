@@ -38,3 +38,22 @@ jobs:
           j, _ = post('/trace_attributes', {'shape': sh, 'costing': 'truck', 'shape_match': 'map_snap', 'filters': {'attributes': ['edge.way_id', 'admin.country_code'], 'action': 'include'}})
           print('trace_attributes:', len(j.get('edges', [])), 'troços; países', sorted({x.get('country_code') for x in j.get('admins', [])}))
           PY
+  # o instalador inteiro, como na máquina nova (só não há certificado HTTPS: a máquina de teste não recebe ligações de fora)
+  instalador:
+    runs-on: ubuntu-24.04-arm
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Correr o instalar.sh
+        run: |
+          sudo mkdir -p /opt/aventor && sudo git clone -q . /opt/aventor/repo
+          sudo PAISES="${{ github.event.inputs.paises }}" bash servidor-rotas/instalar.sh || { sudo tail -40 /var/log/aventor-instalar.log; exit 1; }
+          for i in $(seq 60); do [ -e /opt/aventor/publico/medidas.txt ] && break; sleep 15; done
+          sudo tail -5 /var/log/aventor-instalar.log; sudo tail -15 /var/log/aventor-atualizar.log
+      - name: Conferir
+        run: |
+          systemctl is-active caddy docker; caddy validate --config /etc/caddy/Caddyfile
+          sudo sshd -T | grep -i '^passwordauthentication no'
+          sleep 20; curl -fsS http://127.0.0.1:8002/status | head -c 200; echo
+          sed 's/^[0-9-]*\.sslip\.io {/http:\/\/localhost:8088 {/' /etc/caddy/Caddyfile > /tmp/Caddyfile; caddy start --config /tmp/Caddyfile --adapter caddyfile || (caddy adapt --config /tmp/Caddyfile; sudo systemctl stop caddy; caddy start --config /tmp/Caddyfile --adapter caddyfile)
+          curl -fsS http://localhost:8088/medidas.txt; curl -fsS -D - -o /dev/null http://localhost:8088/status | grep -i 'HTTP/\|allow-origin'
