@@ -1,8 +1,9 @@
 #!/bin/bash
-# AVENTOR – servidor de rotas próprio (Valhalla) numa máquina Ubuntu 24.04, x86 ou arm64 (Hetzner CX43 ou CAX31, Oracle Ampere A1).
+# AVENTOR – servidor de rotas próprio (Valhalla) numa máquina Ubuntu 24.04, x86 ou arm64 (netcup VPS 8000, Hetzner CX43 ou CAX31, Oracle Ampere A1).
 # Corre UMA vez, sozinho, quando a máquina é criada (cloud-init). Pode correr outra vez sem estragar nada.
 # O que faz:
-#   1. memória extra (swap 8 GB) e ferramentas (docker, osmium, caddy)
+# Mundo inteiro (netcup VPS 8000): curl … | PAISES=mundo bash
+#   1. memória extra (swap 8 GB; 32 GB no mundo) e ferramentas (docker, osmium, caddy)
 #   2. abre as portas 80/443 na firewall interna do Ubuntu da Oracle (só a 22 vem aberta)
 #   3. HTTPS grátis automático (Caddy + Let's Encrypt) em <ip>.sslip.io — não precisa de domínio
 #   4. primeira preparação dos mapas (atualizar.sh, demora horas) e atualização todos os meses (dia 4, 01:00 UTC)
@@ -13,7 +14,7 @@ A=/opt/aventor
 mkdir -p $A
 
 if ! swapon --show | grep -q /swapfile; then
-  fallocate -l 8G /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile
+  fallocate -l $([ "${PAISES:-}" = mundo ] && [ "$(df -BG --output=avail / | tail -1 | tr -dc 0-9)" -gt 800 ] && echo 32G || echo 8G) /swapfile && chmod 600 /swapfile && mkswap /swapfile && swapon /swapfile
   grep -q /swapfile /etc/fstab || echo '/swapfile none swap sw 0 0' >> /etc/fstab
 fi
 

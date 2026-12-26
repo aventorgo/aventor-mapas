@@ -6,6 +6,10 @@ on:
     inputs:
       paises: { description: 'pacotes (ids do pacotes.json)', default: 'lu' }
       maquina: { description: 'ubuntu-24.04-arm (CAX31, Oracle) ou ubuntu-24.04 (x86: CX43)', default: 'ubuntu-24.04-arm' }
+      mundo_url: { description: 'com paises=mundo: ficheiro pequeno no lugar do planeta', default: 'https://download.geofabrik.de/europe/luxembourg-latest.osm.pbf' }
+env:
+  MUNDO_URL: ${{ github.event.inputs.mundo_url }}
+  MINIMO_GB: '10'
 jobs:
   teste:
     runs-on: ${{ github.event.inputs.maquina }}
@@ -19,7 +23,7 @@ jobs:
           docker --version
       - name: Preparar mapas e arrancar (atualizar.sh)
         run: |
-          sudo PAISES="${{ github.event.inputs.paises }}" AVENTOR_DIR=/srv/av AVENTOR_REPO=$PWD bash servidor-rotas/atualizar.sh
+          sudo -E PAISES="${{ github.event.inputs.paises }}" AVENTOR_DIR=/srv/av AVENTOR_REPO=$PWD bash servidor-rotas/atualizar.sh
           jq '.service_limits.truck.max_locations, .mjolnir.max_cache_size' /srv/av/ativo/valhalla.json
       - name: Pedir rotas de camião
         run: |
@@ -49,7 +53,7 @@ jobs:
         run: |
           sudo apt-get purge -y -q docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin || true   # a máquina do GitHub já traz outro docker; a nova vem limpa
           sudo mkdir -p /opt/aventor && sudo git clone -q . /opt/aventor/repo
-          sudo PAISES="${{ github.event.inputs.paises }}" bash servidor-rotas/instalar.sh || { sudo tail -40 /var/log/aventor-instalar.log; exit 1; }
+          sudo -E PAISES="${{ github.event.inputs.paises }}" bash servidor-rotas/instalar.sh || { sudo tail -40 /var/log/aventor-instalar.log; exit 1; }
           for i in $(seq 60); do [ -e /opt/aventor/publico/medidas.txt ] && break; sleep 15; done
           sudo tail -5 /var/log/aventor-instalar.log; sudo tail -15 /var/log/aventor-atualizar.log
       - name: Conferir

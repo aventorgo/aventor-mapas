@@ -33,6 +33,11 @@ Endereço do servidor: `https://<ip com hífenes>.sslip.io` (ex.: IP 1.2.3.4 →
 Máquina **CX43** (x86) ou **CAX31** (Arm64), as duas com 8 vCPU, 16 GB e 160 GB, **Ubuntu 24.04** (o site marca 26.04, trocar: só a 24.04 foi testada), IPv4 público ligado, sem cópias extra. Em **Cloud config** colar as mesmas 2 linhas do ponto 6.
 Cobra por hora até **apagar** a máquina e o IPv4 (desligar não para a cobrança). Quando fica pronto, `https://<ip com hífenes>.sslip.io/medidas.txt` mostra tempo, disco e memória gastos.
 
+## netcup VPS 8000 (pago, 1 mês, mundo inteiro, escolhido em 26/12/2026)
+16 vCPU, 64 GB, 1 TB, x86, Ubuntu 24.04 com a partição grande. Não tem Cloud config: entrar por SSH e correr
+`curl -fsSL https://raw.githubusercontent.com/aventorgo/aventor-mapas/main/servidor-rotas/instalar.sh | PAISES=mundo bash`
+Usa o planeta oficial do OpenStreetMap (~97 GB). Precisa de 800 GB livres. O contrato renova-se até ser cancelado, com 1 mês de aviso.
+
 ## Ligar ao app
 Pôr o endereço em `servidor/wrangler.toml` → `ROTAS_URL` e enviar para main (a Cloudflare publica sozinha).
 O app lê `GET /v1/config` a cada 6 h; sem servidor (vazio, fora do ar, erro) usa o público como antes.

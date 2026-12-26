@@ -6,12 +6,18 @@
 set -euo pipefail
 A=${AVENTOR_DIR:-/opt/aventor}; R=${AVENTOR_REPO:-$A/repo}; IMG=ghcr.io/valhalla/valhalla:3.9.3
 exec 9>$A/.lock; flock -n 9 || { echo "já está a atualizar"; exit 0; }
-PAISES=${PAISES:-pt,es,fr,it,de,be,nl,lu,ch,at,gb,ie,dk,pl,cz}
+# PAISES=mundo = o planeta inteiro (netcup VPS 8000: 16 vCPU, 64 GB, 1 TB). A escolha fica em $A/paises para o cron repetir a mesma.
+[ -n "${PAISES:-}" ] && echo "$PAISES" > $A/paises
+PAISES=${PAISES:-$(cat $A/paises 2>/dev/null || true)}; PAISES=${PAISES:-pt,es,fr,it,de,be,nl,lu,ch,at,gb,ie,dk,pl,cz}
+# o mundo leva muitas horas: não se refaz se os mapas têm menos de 25 dias (FORCAR=1 refaz)
+if [ "$PAISES" = mundo ] && [ -z "${FORCAR:-}" ] && [ -n "$(find -L $A/ativo/rota.tar -mtime -25 2>/dev/null)" ]; then echo "== $(date -u) mundo ainda recente"; exit 0; fi
 # sem espaço não começa: o servidor continua com os mapas que tem (MINIMO_GB só conta com vários países)
 LIVRE=$(df -BG --output=avail "$A" | tail -1 | tr -dc 0-9)
-case "$PAISES" in *,*,*) MIN=${MINIMO_GB:-125} ;; *) MIN=${MINIMO_GB:-10} ;; esac
+case "$PAISES" in mundo) MIN=${MINIMO_GB:-800} ;; *,*,*) MIN=${MINIMO_GB:-125} ;; *) MIN=${MINIMO_GB:-10} ;; esac
 [ "$LIVRE" -ge "$MIN" ] || { echo "== $(date -u) sem espaço: $LIVRE GB livres, precisa de $MIN"; exit 0; }
 P=$(( $(nproc) / 2 )); P=$(( P < 2 ? 2 : P > 4 ? 4 : P ))
+# mundo: 12 processos (relatos do Valhalla: pico de 41 GB com 16); nunca mais do que 1 por cada 4 GB de memória
+if [ "$PAISES" = mundo ]; then G=$(free -g | awk '/^Mem/{print int($2/4)}'); P=$(nproc); P=$(( P > 12 ? 12 : P )); P=$(( P > G ? G : P )); P=$(( P < 2 ? 2 : P )); fi
 T0=$(date +%s)
 # mede o pico de disco e de memória durante a preparação (é o que diz que computador próprio chega)
 M=$A/.medir; echo "0 0 0" > $M
@@ -23,7 +29,20 @@ trap 'kill $MEDE 2>/dev/null || true' EXIT
 N=$A/build-$(date -u +%Y%m%d%H%M); rm -rf "$N"; mkdir -p "$N/fontes"; cd "$N"
 echo "== $(date -u) início $N"
 docker pull -q $IMG
-# 1. extratos Geofabrik dos países do pacotes.json
+# 1. mundo: planeta oficial do OpenStreetMap (cópia pública na Amazon, com md5; MUNDO_URL troca o ficheiro nos testes)
+if [ "$PAISES" = mundo ]; then
+  AWS=https://osm-planet-eu-central-1.s3.amazonaws.com
+  if [ -z "${MUNDO_URL:-}" ]; then
+    K=$(curl -fsS --retry 5 "$AWS/?list-type=2&prefix=planet/pbf/$(date -u +%Y)/" | grep -oE 'planet/pbf/[0-9]+/planet-[0-9]+\.osm\.pbf<' | tr -d '<' | sort | tail -1 || true)
+    # início de janeiro: a pasta do ano novo ainda está vazia
+    [ -n "$K" ] || K=$(curl -fsS --retry 5 "$AWS/?list-type=2&prefix=planet/pbf/$(( $(date -u +%Y) - 1 ))/" | grep -oE 'planet/pbf/[0-9]+/planet-[0-9]+\.osm\.pbf<' | tr -d '<' | sort | tail -1)
+    MUNDO_URL=$AWS/$K; echo "planeta: $K"
+  fi
+  # ~97 GB: se a ligação cair continua de onde parou
+  for i in $(seq 20); do curl -fsSL -C - -o tudo.osm.pbf "$MUNDO_URL" && break; [ $i -lt 20 ] || exit 1; sleep 30; done
+  case "$MUNDO_URL" in "$AWS"/*) echo "$(curl -fsS --retry 5 "$MUNDO_URL.md5" | cut -c1-32)  tudo.osm.pbf" | md5sum -c - ;; esac
+else
+# extratos Geofabrik dos países do pacotes.json
 # PAISES=lu,pt (teste) = só esses pacotes. Lista fixa: o pacotes.json já tem mais de 120 (EUA, Brasil…) e todos juntos não cabem na máquina
 for S in $(jq -r --arg p "$PAISES" '.[] | select(.id as $i | $p | split(",") | index($i)) | .src[]?' $R/pacotes.json); do
   f="fontes/$(echo $S | tr / _).osm.pbf"
@@ -33,6 +52,7 @@ ls -la fontes
 # 2. tudo num ficheiro + correções de peso/ADR
 osmium merge fontes/*.osm.pbf -o tudo.osm.pbf --overwrite
 rm -rf fontes
+fi
 osmium tags-filter -R tudo.osm.pbf w/maxweightrating w/maxweightrating:hgv w/hazmat:adr_tunnel_cat -o sel.osm.pbf --overwrite
 $A/venv/bin/python $R/scripts/pesos_camiao.py sel.osm.pbf peso.osc
 osmium apply-changes tudo.osm.pbf peso.osc -o rota.osm.pbf --overwrite
@@ -45,6 +65,7 @@ docker run --rm -e P=$P -v "$N:/data" $IMG bash -c '
   valhalla_build_admins -c base.json rota.osm.pbf
   valhalla_build_timezones > tz.sqlite || true
   valhalla_build_tiles -c base.json rota.osm.pbf
+  rm -f rota.osm.pbf
   valhalla_build_extract -c base.json -v --overwrite'
 rm -rf "$N/tiles" "$N/rota.osm.pbf"
 # 4. limites do serviço: 50 pontos por rota (o público aceita 10), 2 alternativas, formas longas (limites/faixas ao longo da rota)
@@ -66,6 +87,6 @@ read -r D U W < $M
 mkdir -p $A/publico
 { echo "mapas de $(date -u +%F) paises $PAISES"
   echo "preparacao_min $(( ($(date +%s) - T0) / 60 ))"; echo "pico_disco_gb $(( D / 1024 ))"; echo "pico_memoria_mb $U"; echo "pico_swap_mb $W"
-  echo "rotas_gb $(du -BG -s "$N" | tr -dc '0-9\t' | cut -f1)"; echo "maquina_cpus $(nproc) memoria_mb $(free -m | awk '/^Mem/{print $2}')"; } > $A/publico/medidas.txt
+  echo "rotas_gb $(du -BG -s "$N" | tr -dc '0-9\t' | cut -f1)"; echo "processos $P"; echo "maquina_cpus $(nproc) memoria_mb $(free -m | awk '/^Mem/{print $2}')"; } > $A/publico/medidas.txt
 cat $A/publico/medidas.txt
 echo "== $(date -u) pronto $N ($(du -sh $N | cut -f1))"
