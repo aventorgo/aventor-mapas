@@ -35,7 +35,8 @@ Cobra por hora até **apagar** a máquina e o IPv4 (desligar não para a cobran�
 
 ## netcup VPS 8000 (pago, 1 mês, mundo inteiro, escolhido em 26/12/2026)
 16 vCPU, 64 GB, 1 TB, x86, Ubuntu 24.04 com a partição grande. Não tem Cloud config: entrar por SSH e correr
-`curl -fsSL https://raw.githubusercontent.com/aventorgo/aventor-mapas/main/servidor-rotas/instalar.sh | PAISES=mundo bash`
+`curl -fsSL https://raw.githubusercontent.com/aventorgo/aventor-mapas/main/servidor-rotas/mundo.sh | bash`
+(confere a máquina, instala por trás e diz quando se pode fechar o computador; correr outra vez mostra em que ponto está).
 Usa o planeta oficial do OpenStreetMap (~97 GB). Precisa de 800 GB livres. O contrato renova-se até ser cancelado, com 1 mês de aviso.
 
 ## Ligar ao app

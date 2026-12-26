@@ -63,3 +63,21 @@ jobs:
           sleep 20; curl -fsS http://127.0.0.1:8002/status | head -c 200; echo
           sed 's/^[0-9-]*\.sslip\.io {/http:\/\/localhost:8088 {/' /etc/caddy/Caddyfile > /tmp/Caddyfile; caddy start --config /tmp/Caddyfile --adapter caddyfile || (caddy adapt --config /tmp/Caddyfile; sudo systemctl stop caddy; caddy start --config /tmp/Caddyfile --adapter caddyfile)
           curl -fsS http://localhost:8088/medidas.txt; curl -fsS -D - -o /dev/null http://localhost:8088/status | grep -i 'HTTP/\|allow-origin'
+  # o comando que se cola na netcup (mundo.sh): instala por trás e só diz que se pode fechar quando a preparação começou
+  mundo:
+    if: github.event.inputs.paises == 'mundo'
+    runs-on: ${{ github.event.inputs.maquina }}
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - name: Correr o mundo.sh como na máquina nova
+        run: |
+          sudo apt-get purge -y -q docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin || true
+          sudo mkdir -p /opt/aventor && sudo git clone -q . /opt/aventor/repo
+          cat servidor-rotas/mundo.sh | sudo -E INSTALAR_URL=file://$PWD/servidor-rotas/instalar.sh bash || { sudo tail -40 /var/log/aventor-instalar.log; exit 1; }
+          echo '--- segunda vez'; cat servidor-rotas/mundo.sh | sudo -E bash
+          for i in $(seq 60); do [ -e /opt/aventor/publico/medidas.txt ] && break; sleep 15; done
+          echo '--- depois de pronto'; cat servidor-rotas/mundo.sh | sudo -E bash; cat /opt/aventor/publico/medidas.txt
+          systemctl is-active fail2ban caddy; [ ! -e /etc/ssh/sshd_config.d/00-aventor.conf ]
+          for i in $(seq 24); do [ -e /opt/aventor/publico/estado.txt ] && break; sleep 15; done; cat /opt/aventor/publico/estado.txt
+          caddy validate --config /etc/caddy/Caddyfile
