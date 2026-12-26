@@ -42,7 +42,7 @@ import { postFronteiras, getFronteiras, limparFronteiras } from './fronteiras.js
 import { postSinais, getSinais, limparSinais } from './sinais.js';
 import { postAlertas, getAlertas, limparAlertas } from './alertas.js';
 import { postFechados, getFechados, limparFechados } from './fechados.js';
-import { abrirChamadas, limparChamadas } from './chamadas.js';
+import { abrirChamadas, fechouApp, limparChamadas } from './chamadas.js';
 export { Toque } from './chamadas.js';
 import { rotaCopia, tratarCopia, limparCopia } from './copia.js';
 const KEYS = new Set(['toilets', 'shower', 'parking', 'gate', 'rest', 'cafe', 'shop']);
@@ -196,7 +196,7 @@ export default {
       if (url.pathname.startsWith('/a/')) return paginaConvite(url.pathname, req);   // link de convite de amigo (21/12)
       if (url.pathname.startsWith('/c/') && env.DB) return await paginaConviteApp(url.pathname, req, env);   // v26: convite de cada perfil
       if (url.pathname.startsWith('/p/')) return paginaPonto(url, req);   // v45: ponto partilhado, sem base de dados
-      if (url.pathname === '/v1/saude') { if (env.DB) await tabelas(env); return json({ ok: true, servico: 'aventor-marcas', versao: 46, base: !!env.DB }); }
+      if (url.pathname === '/v1/saude') { if (env.DB) await tabelas(env); return json({ ok: true, servico: 'aventor-marcas', versao: 47, base: !!env.DB }); }
       // v8: configuração que o app lê sozinho (zero configuração): endereço do servidor de rotas próprio (wrangler.toml ROTAS_URL; vazio = desligado)
       if (url.pathname === '/v1/config') return json({ rotas: String(env.ROTAS_URL || '') }, 200, { 'Cache-Control': 'public, max-age=600' });
       if (url.pathname === '/v1/poi-marcas') {
@@ -222,6 +222,7 @@ export default {
         return json(o, st || 200, req.method === 'GET' ? { 'Cache-Control': 'public, max-age=60' } : {});
       }
       // v19 (22/12): chamadas de voz e vídeo entre amigos, ver chamadas.js
+      if (url.pathname === '/v1/chamadas' && req.method === 'POST' && env.TOQUE && env.DB) { const [o, st] = await fechouApp(req, env); return json(o, st); }
       if (url.pathname === '/v1/chamadas') return env.TOQUE && env.DB ? abrirChamadas(req, url, env) : json({ erro: 'chamadas não ligadas' }, 503);
       // v18 (21/12): alertas ao vivo (objeto, veículo parado, acidente, animal), ver alertas.js
       if (url.pathname === '/v1/alertas') {

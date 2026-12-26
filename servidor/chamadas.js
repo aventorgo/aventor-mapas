@@ -8,7 +8,7 @@
    Rede difícil: { t:'gelo', id }                            -> os dois recebem { t:'gelo', id, gelo } com o servidor de passagem (TURN), se existir
    Fim:          { t:'fim', id, motivo }                     -> o outro recebe o mesmo; motivo 'perdida' com o amigo desligado deixa uma mensagem no chat
    On-line (v22): { t:'ver', on }                            -> guarda se o app está aberto (visível ou a navegar); 'entrar' com ver:false = ligado mas escondido
-                 v44: on:false (app em segundo plano) já não esconde; v46: continua on-line até 12 h depois do último sinal (FICA), mesmo com a ligação cortada, porque o telemóvel corta-a ao sair do ecrã; fechar o app não se distingue disso. Só off:true é imediato
+                 v44: on:false (app em segundo plano) já não esconde; v46: continua on-line até 12 h depois do último sinal (FICA), mesmo com a ligação cortada, porque o telemóvel corta-a ao sair do ecrã; fechar o app não se distingue disso. Só off:true é imediato. v47: POST /v1/chamadas { dev, chave } = app fechado de vez, também imediato
                   off:true em 'entrar' ou 'ver' (v24) = escolheu ficar off-line: não toca, quem liga recebe online:false e fica a chamada perdida
                   { t:'quem' }                               -> { t:'ligados', n:[apelidos] }   só amigos aceites, e só se os dois não estiverem invisíveis ("Quem me vê"); quem escolheu ficar off-line não aparece a ninguém
    Pedido de ajuda (v31): o servidor manda { t:'msg' }       -> o app faz já um sync e recebe a mensagem
@@ -31,6 +31,13 @@ export function abrirChamadas(req, url, env) {
   if (!/^[A-Za-z0-9_-]{6,64}$/.test(d)) return new Response('d', { status: 400 });
   if (req.headers.get('Upgrade') !== 'websocket') return new Response('websocket', { status: 426 });
   return env.TOQUE.get(env.TOQUE.idFromName(d)).fetch(req);
+}
+
+/* v47: POST /v1/chamadas { dev, chave } = o app foi fechado de vez: off-line na hora */
+export async function fechouApp(req, env) {
+  let b; try { b = await req.json(); } catch (e) { return [{ erro: 'pedido inválido' }, 400]; }
+  await tabelasAmigos(env); const u = await quem(env, b || {}, false); if (!u) return [{ erro: 'chave' }, 401];
+  await env.TOQUE.get(env.TOQUE.idFromName(u.dev)).fechou(u.dev); return [{ ok: true }, 200];
 }
 
 /* conta fixa: sempre a mesma, sem pedido nem contagem; vazio enquanto os segredos não existirem */
@@ -102,6 +109,11 @@ export class Toque extends DurableObject {
     if (Date.now() - t < FICA) return true;
     if (!on.length) { await this.ctx.storage.delete('saiu'); await this.marca(dev, false); }   // ligação ainda aberta fica na lista: volta a contar assim que der sinal
     return false;
+  }
+  /* app fechado de vez: as ligações que restem já não contam; ao reabrir, 'entrar' põe-no on-line outra vez */
+  async fechou(dev) {
+    for (const w of this.dentro()) { const a = w.deserializeAttachment(); a.on = false; w.serializeAttachment(a); this.fecha(w, 4000); }
+    await this.ctx.storage.delete('saiu'); await this.marca(dev, false);
   }
   async quem(ws, a) {
     if (Date.now() - (a.q || 0) < 3000) return;
