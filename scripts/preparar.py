@@ -6,7 +6,7 @@ Para cada país grava <saida>/<id>/:
   mais.osm.pbf   o país + 20 km dos vizinhos (a rota de camião continua até lá dentro: é aí que o app junta duas rotas na fronteira)
   pais.geojson / pais.poly   contorno do país (Geofabrik) = o que o mapa e a busca mostram
   vizinhos.geojson           contornos dos vizinhos (para saber para que país vai cada passagem de fronteira)"""
-import json, os, subprocess, sys
+import json, os, subprocess, sys, time
 from pacotes import nome
 from shapely.geometry import Polygon, MultiPolygon, mapping, box
 from shapely.ops import unary_union
@@ -25,6 +25,15 @@ BUF = 0.2   # graus (~15–22 km)
 GF = 'https://download.geofabrik.de/'
 
 def run(*a): print('+', ' '.join(a), flush=True); subprocess.run(a, check=True)
+
+def baixar(url, dest):
+    # a Geofabrik recusa a ligação a alguns dos computadores do GitHub (26/12: 5 em 25). Aí não adianta insistir:
+    # o trabalho falha depressa e corre-se de novo noutro computador, em vez de sair um pacote sem a faixa do vizinho
+    for t in range(3):
+        if subprocess.run(['curl', '-sI', '-o', '/dev/null', '--connect-timeout', '15', GF]).returncode == 0: break
+        time.sleep(20)
+    else: sys.exit('a Geofabrik não aceita ligações deste computador: correr de novo os trabalhos que falharam')
+    run('curl', '-sSfL', '--retry', '12', '--retry-all-errors', '--retry-delay', '60', '-o', dest, url)
 
 def read_poly(path):
     polys, holes, ring, name = [], [], None, None
@@ -66,8 +75,8 @@ for p in packs:
     for k, s in enumerate(p['src']):
         n = nome(s)
         try:
-            if not os.path.exists(f'{SRC}/{n}.osm.pbf'): run('curl', '-sSfL', '--retry', '12', '--retry-all-errors', '--retry-delay', '60', '-o', f'{SRC}/{n}.osm.pbf', GF + s + '-latest.osm.pbf')
-            if not os.path.exists(f'{SRC}/{n}.poly'): run('curl', '-sSfL', '--retry', '12', '--retry-all-errors', '--retry-delay', '60', '-o', f'{SRC}/{n}.poly', GF + s + '.poly')
+            for ext, url in (('osm.pbf', GF + s + '-latest.osm.pbf'), ('poly', GF + s + '.poly')):
+                if not os.path.exists(f'{SRC}/{n}.{ext}'): baixar(url, f'{SRC}/{n}.{ext}')
             ok.append(s)
         except subprocess.CalledProcessError:
             if k == 0 and (not ONLY or p['id'] == ONLY): raise   # o país principal tem de existir

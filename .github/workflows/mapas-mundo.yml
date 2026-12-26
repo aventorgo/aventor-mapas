@@ -13,8 +13,10 @@ on:
     - cron: '0 2 3 * *'
 permissions:
   contents: write
+  actions: read
 env:
   RELEASE: mapas-mundo
+concurrency: { group: mapas-offline, cancel-in-progress: false }   # os dois grupos nunca ao mesmo tempo (um ficheiro a ser trocado sairia da lista do app)
 jobs:
   fonte:
     if: ${{ github.event.inputs.paises != 'lista' }}   # paises=lista: só refaz a lista do app (rápido)
@@ -32,6 +34,7 @@ jobs:
         run: python3 scripts/pacotes.py
       - name: Preciso deste extrato?   # só alguns países: baixa só os deles e os dos vizinhos
         id: q
+        env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           P="${{ github.event.inputs.paises }}"
           python3 - "$P" "${{ matrix.f.s }}" >> $GITHUB_OUTPUT <<'PY'
@@ -48,16 +51,64 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq aria2 || true
           U=https://download.geofabrik.de/${{ matrix.f.s }}
           N=${{ matrix.f.n }}
+          # a Geofabrik recusa a ligação a alguns computadores do GitHub: desistir já, o fonte2 tenta noutro
+          for t in 1 2 3; do curl -sI -o /dev/null --connect-timeout 15 https://download.geofabrik.de/ && break; [ $t = 3 ] && { echo "::warning::sem ligação à Geofabrik neste computador"; exit 1; }; sleep 20; done
           # 4 ligações (aria2c); se a Geofabrik recusar, uma só (curl)
           aria2c --console-log-level=warn --summary-interval=120 -x 2 -s 2 -k 50M --max-tries=10 --retry-wait=60 -d /mnt/fontes -o $N.osm.pbf $U-latest.osm.pbf || { rm -f /mnt/fontes/$N.osm.pbf*; curl -sSfL --retry 12 --retry-all-errors --retry-delay 60 -o /mnt/fontes/$N.osm.pbf $U-latest.osm.pbf; }
           curl -sSfL --retry 12 --retry-all-errors --retry-delay 60 -o /mnt/fontes/$N.poly $U.poly
           ls -la /mnt/fontes
       - uses: actions/upload-artifact@v4
         if: steps.q.outputs.sim
-        with: { name: 'fonte-${{ matrix.f.n }}', path: /mnt/fontes, compression-level: 0, retention-days: 2 }
+        with: { name: 'fonte-${{ matrix.f.n }}', path: /mnt/fontes, compression-level: 0, retention-days: 2, overwrite: true }
+
+  fonte2:
+    needs: fonte
+    if: ${{ !cancelled() && github.event.inputs.paises != 'lista' }}   # paises=lista: só refaz a lista do app (rápido)
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    continue-on-error: true   # microestado sem extrato próprio: o país fica sem ele (preparar.py avisa)
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        f: [{"n": "asia-afghanistan", "s": "asia/afghanistan"}, {"n": "asia-iran", "s": "asia/iran"}, {"n": "asia-pakistan", "s": "asia/pakistan"}, {"n": "asia-turkmenistan", "s": "asia/turkmenistan"}, {"n": "asia-uzbekistan", "s": "asia/uzbekistan"}, {"n": "asia-tajikistan", "s": "asia/tajikistan"}, {"n": "asia-china", "s": "asia/china"}, {"n": "asia-armenia", "s": "asia/armenia"}, {"n": "europe-georgia", "s": "europe/georgia"}, {"n": "asia-azerbaijan", "s": "asia/azerbaijan"}, {"n": "europe-turkey", "s": "europe/turkey"}, {"n": "russia-north-caucasus-fed-district", "s": "russia/north-caucasus-fed-district"}, {"n": "russia-south-fed-district", "s": "russia/south-fed-district"}, {"n": "asia-bangladesh", "s": "asia/bangladesh"}, {"n": "asia-india", "s": "asia/india"}, {"n": "asia-myanmar", "s": "asia/myanmar"}, {"n": "asia-bhutan", "s": "asia/bhutan"}, {"n": "asia-cambodia", "s": "asia/cambodia"}, {"n": "asia-thailand", "s": "asia/thailand"}, {"n": "asia-laos", "s": "asia/laos"}, {"n": "asia-vietnam", "s": "asia/vietnam"}, {"n": "asia-kazakhstan", "s": "asia/kazakhstan"}, {"n": "asia-kyrgyzstan", "s": "asia/kyrgyzstan"}, {"n": "asia-nepal", "s": "asia/nepal"}, {"n": "asia-mongolia", "s": "asia/mongolia"}, {"n": "russia-far-eastern-fed-district", "s": "russia/far-eastern-fed-district"}, {"n": "russia-siberian-fed-district", "s": "russia/siberian-fed-district"}, {"n": "asia-north-korea", "s": "asia/north-korea"}, {"n": "asia-east-timor", "s": "asia/east-timor"}, {"n": "asia-indonesia", "s": "asia/indonesia"}, {"n": "asia-malaysia-singapore-brunei", "s": "asia/malaysia-singapore-brunei"}, {"n": "australia-oceania-papua-new-guinea", "s": "australia-oceania/papua-new-guinea"}, {"n": "asia-iraq", "s": "asia/iraq"}, {"n": "asia-syria", "s": "asia/syria"}, {"n": "asia-jordan", "s": "asia/jordan"}, {"n": "asia-gcc-states", "s": "asia/gcc-states"}, {"n": "asia-israel-and-palestine", "s": "asia/israel-and-palestine"}, {"n": "asia-lebanon", "s": "asia/lebanon"}, {"n": "africa-egypt", "s": "africa/egypt"}, {"n": "asia-japan", "s": "asia/japan"}, {"n": "asia-maldives", "s": "asia/maldives"}, {"n": "asia-south-korea", "s": "asia/south-korea"}, {"n": "asia-philippines", "s": "asia/philippines"}, {"n": "asia-sri-lanka", "s": "asia/sri-lanka"}, {"n": "asia-taiwan", "s": "asia/taiwan"}, {"n": "asia-yemen", "s": "asia/yemen"}, {"n": "russia-central-fed-district", "s": "russia/central-fed-district"}, {"n": "russia-northwestern-fed-district", "s": "russia/northwestern-fed-district"}, {"n": "russia-volga-fed-district", "s": "russia/volga-fed-district"}, {"n": "europe-ukraine", "s": "europe/ukraine"}, {"n": "europe-belarus", "s": "europe/belarus"}, {"n": "russia-ural-fed-district", "s": "russia/ural-fed-district"}, {"n": "europe-finland", "s": "europe/finland"}, {"n": "europe-estonia", "s": "europe/estonia"}, {"n": "europe-latvia", "s": "europe/latvia"}, {"n": "europe-norway", "s": "europe/norway"}, {"n": "russia-kaliningrad", "s": "russia/kaliningrad"}, {"n": "europe-poland", "s": "europe/poland"}, {"n": "europe-lithuania", "s": "europe/lithuania"}, {"n": "africa-angola", "s": "africa/angola"}, {"n": "africa-congo-democratic-republic", "s": "africa/congo-democratic-republic"}, {"n": "africa-congo-brazzaville", "s": "africa/congo-brazzaville"}, {"n": "africa-zambia", "s": "africa/zambia"}, {"n": "africa-namibia", "s": "africa/namibia"}, {"n": "africa-benin", "s": "africa/benin"}, {"n": "africa-togo", "s": "africa/togo"}, {"n": "africa-burkina-faso", "s": "africa/burkina-faso"}, {"n": "africa-niger", "s": "africa/niger"}, {"n": "africa-nigeria", "s": "africa/nigeria"}, {"n": "africa-botswana", "s": "africa/botswana"}, {"n": "africa-south-africa", "s": "africa/south-africa"}, {"n": "africa-lesotho", "s": "africa/lesotho"}, {"n": "africa-swaziland", "s": "africa/swaziland"}, {"n": "africa-zimbabwe", "s": "africa/zimbabwe"}, {"n": "africa-mali", "s": "africa/mali"}, {"n": "africa-ghana", "s": "africa/ghana"}, {"n": "africa-ivory-coast", "s": "africa/ivory-coast"}, {"n": "africa-burundi", "s": "africa/burundi"}, {"n": "africa-rwanda", "s": "africa/rwanda"}, {"n": "africa-tanzania", "s": "africa/tanzania"}, {"n": "africa-cameroon", "s": "africa/cameroon"}, {"n": "africa-chad", "s": "africa/chad"}, {"n": "africa-central-african-republic", "s": "africa/central-african-republic"}, {"n": "africa-gabon", "s": "africa/gabon"}, {"n": "africa-equatorial-guinea", "s": "africa/equatorial-guinea"}, {"n": "africa-sao-tome-and-principe", "s": "africa/sao-tome-and-principe"}, {"n": "africa-cape-verde", "s": "africa/cape-verde"}, {"n": "africa-sudan", "s": "africa/sudan"}, {"n": "africa-south-sudan", "s": "africa/south-sudan"}, {"n": "africa-libya", "s": "africa/libya"}, {"n": "africa-uganda", "s": "africa/uganda"}, {"n": "africa-djibouti", "s": "africa/djibouti"}, {"n": "africa-eritrea", "s": "africa/eritrea"}, {"n": "africa-ethiopia", "s": "africa/ethiopia"}, {"n": "africa-somalia", "s": "africa/somalia"}, {"n": "africa-kenya", "s": "africa/kenya"}, {"n": "africa-guinea", "s": "africa/guinea"}, {"n": "africa-guinea-bissau", "s": "africa/guinea-bissau"}, {"n": "africa-senegal-and-gambia", "s": "africa/senegal-and-gambia"}, {"n": "africa-liberia", "s": "africa/liberia"}, {"n": "africa-sierra-leone", "s": "africa/sierra-leone"}, {"n": "africa-tunisia", "s": "africa/tunisia"}, {"n": "africa-algeria", "s": "africa/algeria"}, {"n": "africa-madagascar", "s": "africa/madagascar"}, {"n": "africa-malawi", "s": "africa/malawi"}, {"n": "africa-mozambique", "s": "africa/mozambique"}, {"n": "africa-mauritania", "s": "africa/mauritania"}, {"n": "africa-morocco", "s": "africa/morocco"}, {"n": "africa-mauritius", "s": "africa/mauritius"}, {"n": "europe-france-reunion", "s": "europe/france/reunion"}, {"n": "europe-france-mayotte", "s": "europe/france/mayotte"}, {"n": "africa-comores", "s": "africa/comores"}, {"n": "africa-seychelles", "s": "africa/seychelles"}, {"n": "central-america-guatemala", "s": "central-america/guatemala"}, {"n": "north-america-mexico", "s": "north-america/mexico"}, {"n": "central-america-belize", "s": "central-america/belize"}, {"n": "central-america-el-salvador", "s": "central-america/el-salvador"}, {"n": "central-america-honduras", "s": "central-america/honduras"}, {"n": "central-america-nicaragua", "s": "central-america/nicaragua"}, {"n": "central-america-costa-rica", "s": "central-america/costa-rica"}, {"n": "central-america-panama", "s": "central-america/panama"}, {"n": "south-america-colombia", "s": "south-america/colombia"}, {"n": "central-america-cuba", "s": "central-america/cuba"}, {"n": "central-america-haiti-and-domrep", "s": "central-america/haiti-and-domrep"}, {"n": "central-america-jamaica", "s": "central-america/jamaica"}, {"n": "central-america-bahamas", "s": "central-america/bahamas"}, {"n": "north-america-us-puerto-rico", "s": "north-america/us/puerto-rico"}, {"n": "north-america-us-us-virgin-islands", "s": "north-america/us/us-virgin-islands"}, {"n": "europe-france-guadeloupe", "s": "europe/france/guadeloupe"}, {"n": "europe-france-martinique", "s": "europe/france/martinique"}, {"n": "europe-france-guyane", "s": "europe/france/guyane"}, {"n": "south-america-guyana", "s": "south-america/guyana"}, {"n": "south-america-suriname", "s": "south-america/suriname"}, {"n": "south-america-brazil-norte", "s": "south-america/brazil/norte"}, {"n": "south-america-venezuela", "s": "south-america/venezuela"}, {"n": "north-america-greenland", "s": "north-america/greenland"}, {"n": "europe-faroe-islands", "s": "europe/faroe-islands"}, {"n": "europe-guernsey-jersey", "s": "europe/guernsey-jersey"}, {"n": "europe-isle-of-man", "s": "europe/isle-of-man"}, {"n": "africa-canary-islands", "s": "africa/canary-islands"}, {"n": "australia-oceania-fiji", "s": "australia-oceania/fiji"}, {"n": "australia-oceania-new-caledonia", "s": "australia-oceania/new-caledonia"}, {"n": "australia-oceania-polynesie-francaise", "s": "australia-oceania/polynesie-francaise"}, {"n": "australia-oceania-solomon-islands", "s": "australia-oceania/solomon-islands"}, {"n": "australia-oceania-vanuatu", "s": "australia-oceania/vanuatu"}, {"n": "australia-oceania-micronesia", "s": "australia-oceania/micronesia"}, {"n": "australia-oceania-american-oceania", "s": "australia-oceania/american-oceania"}, {"n": "australia-oceania-marshall-islands", "s": "australia-oceania/marshall-islands"}, {"n": "australia-oceania-palau", "s": "australia-oceania/palau"}, {"n": "australia-oceania-nauru", "s": "australia-oceania/nauru"}, {"n": "australia-oceania-kiribati", "s": "australia-oceania/kiribati"}, {"n": "australia-oceania-samoa", "s": "australia-oceania/samoa"}, {"n": "australia-oceania-tonga", "s": "australia-oceania/tonga"}, {"n": "australia-oceania-cook-islands", "s": "australia-oceania/cook-islands"}, {"n": "australia-oceania-niue", "s": "australia-oceania/niue"}, {"n": "australia-oceania-tuvalu", "s": "australia-oceania/tuvalu"}, {"n": "australia-oceania-wallis-et-futuna", "s": "australia-oceania/wallis-et-futuna"}, {"n": "australia-oceania-tokelau", "s": "australia-oceania/tokelau"}]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Lista de todos os pacotes
+        run: python3 scripts/pacotes.py
+      - name: Preciso deste extrato?   # só alguns países: baixa só os deles e os dos vizinhos
+        id: q
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          N=$(gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts?name=fonte-${{ matrix.f.n }}" --jq .total_count)
+          if [ "$N" -gt 0 ]; then echo "sim=" >> $GITHUB_OUTPUT; exit 0; fi
+          P="${{ github.event.inputs.paises }}"
+          python3 - "$P" "${{ matrix.f.s }}" >> $GITHUB_OUTPUT <<'PY'
+          import json, sys
+          pk = {p['id']: p for p in json.load(open('pacotes.json')) if p['id'] != 'base'}
+          q = [x for x in sys.argv[1].split(',') if x in pk]
+          s = {x for i in q for j in [i] + pk[i]['nb'] for x in pk[j]['src']}
+          print('sim=1' if not q or sys.argv[2] in s else 'sim=')
+          PY
+      - name: Baixar ${{ matrix.f.s }} (Geofabrik)
+        if: steps.q.outputs.sim
+        run: |
+          sudo mkdir -p /mnt/fontes && sudo chown -R $USER /mnt/fontes
+          sudo apt-get update -qq && sudo apt-get install -y -qq aria2 || true
+          U=https://download.geofabrik.de/${{ matrix.f.s }}
+          N=${{ matrix.f.n }}
+          # a Geofabrik recusa a ligação a alguns computadores do GitHub: desistir já, o fonte2 tenta noutro
+          for t in 1 2 3; do curl -sI -o /dev/null --connect-timeout 15 https://download.geofabrik.de/ && break; [ $t = 3 ] && { echo "::warning::sem ligação à Geofabrik neste computador"; exit 1; }; sleep 20; done
+          # 4 ligações (aria2c); se a Geofabrik recusar, uma só (curl)
+          aria2c --console-log-level=warn --summary-interval=120 -x 2 -s 2 -k 50M --max-tries=10 --retry-wait=60 -d /mnt/fontes -o $N.osm.pbf $U-latest.osm.pbf || { rm -f /mnt/fontes/$N.osm.pbf*; curl -sSfL --retry 12 --retry-all-errors --retry-delay 60 -o /mnt/fontes/$N.osm.pbf $U-latest.osm.pbf; }
+          curl -sSfL --retry 12 --retry-all-errors --retry-delay 60 -o /mnt/fontes/$N.poly $U.poly
+          ls -la /mnt/fontes
+      - uses: actions/upload-artifact@v4
+        if: steps.q.outputs.sim
+        with: { name: 'fonte-${{ matrix.f.n }}', path: /mnt/fontes, compression-level: 0, retention-days: 2, overwrite: true }
 
   dados:
-    needs: fonte
+    needs: [fonte, fonte2]
     if: ${{ !cancelled() && github.event.inputs.paises != 'lista' }}
     runs-on: ubuntu-latest
     timeout-minutes: 120

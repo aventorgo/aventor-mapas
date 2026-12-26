@@ -13,8 +13,10 @@ on:
     - cron: '0 2 1 * *'
 permissions:
   contents: write
+  actions: read
 env:
   RELEASE: mapas
+concurrency: { group: mapas-offline, cancel-in-progress: false }   # os dois grupos nunca ao mesmo tempo (um ficheiro a ser trocado sairia da lista do app)
 jobs:
   fonte:
     if: ${{ github.event.inputs.paises != 'lista' }}   # paises=lista: só refaz a lista do app (rápido)
@@ -32,6 +34,7 @@ jobs:
         run: python3 scripts/pacotes.py
       - name: Preciso deste extrato?   # só alguns países: baixa só os deles e os dos vizinhos
         id: q
+        env: { GH_TOKEN: '${{ github.token }}' }
         run: |
           P="${{ github.event.inputs.paises }}"
           python3 - "$P" "${{ matrix.f.s }}" >> $GITHUB_OUTPUT <<'PY'
@@ -48,16 +51,64 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq aria2 || true
           U=https://download.geofabrik.de/${{ matrix.f.s }}
           N=${{ matrix.f.n }}
+          # a Geofabrik recusa a ligação a alguns computadores do GitHub: desistir já, o fonte2 tenta noutro
+          for t in 1 2 3; do curl -sI -o /dev/null --connect-timeout 15 https://download.geofabrik.de/ && break; [ $t = 3 ] && { echo "::warning::sem ligação à Geofabrik neste computador"; exit 1; }; sleep 20; done
           # 4 ligações (aria2c); se a Geofabrik recusar, uma só (curl)
           aria2c --console-log-level=warn --summary-interval=120 -x 2 -s 2 -k 50M --max-tries=10 --retry-wait=60 -d /mnt/fontes -o $N.osm.pbf $U-latest.osm.pbf || { rm -f /mnt/fontes/$N.osm.pbf*; curl -sSfL --retry 12 --retry-all-errors --retry-delay 60 -o /mnt/fontes/$N.osm.pbf $U-latest.osm.pbf; }
           curl -sSfL --retry 12 --retry-all-errors --retry-delay 60 -o /mnt/fontes/$N.poly $U.poly
           ls -la /mnt/fontes
       - uses: actions/upload-artifact@v4
         if: steps.q.outputs.sim
-        with: { name: 'fonte-${{ matrix.f.n }}', path: /mnt/fontes, compression-level: 0, retention-days: 2 }
+        with: { name: 'fonte-${{ matrix.f.n }}', path: /mnt/fontes, compression-level: 0, retention-days: 2, overwrite: true }
+
+  fonte2:
+    needs: fonte
+    if: ${{ !cancelled() && github.event.inputs.paises != 'lista' }}   # paises=lista: só refaz a lista do app (rápido)
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    continue-on-error: true   # microestado sem extrato próprio: o país fica sem ele (preparar.py avisa)
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        f: [{"n": "europe-portugal", "s": "europe/portugal"}, {"n": "europe-spain", "s": "europe/spain"}, {"n": "europe-andorra", "s": "europe/andorra"}, {"n": "europe-france", "s": "europe/france"}, {"n": "europe-monaco", "s": "europe/monaco"}, {"n": "europe-belgium", "s": "europe/belgium"}, {"n": "europe-luxembourg", "s": "europe/luxembourg"}, {"n": "europe-germany", "s": "europe/germany"}, {"n": "europe-switzerland", "s": "europe/switzerland"}, {"n": "europe-liechtenstein", "s": "europe/liechtenstein"}, {"n": "europe-italy", "s": "europe/italy"}, {"n": "europe-austria", "s": "europe/austria"}, {"n": "europe-slovenia", "s": "europe/slovenia"}, {"n": "europe-denmark", "s": "europe/denmark"}, {"n": "europe-netherlands", "s": "europe/netherlands"}, {"n": "europe-czech-republic", "s": "europe/czech-republic"}, {"n": "europe-poland", "s": "europe/poland"}, {"n": "europe-slovakia", "s": "europe/slovakia"}, {"n": "europe-hungary", "s": "europe/hungary"}, {"n": "europe-united-kingdom", "s": "europe/united-kingdom"}, {"n": "europe-ireland-and-northern-ireland", "s": "europe/ireland-and-northern-ireland"}, {"n": "europe-sweden", "s": "europe/sweden"}, {"n": "europe-lithuania", "s": "europe/lithuania"}, {"n": "europe-ukraine", "s": "europe/ukraine"}, {"n": "europe-belarus", "s": "europe/belarus"}, {"n": "russia-kaliningrad", "s": "russia/kaliningrad"}, {"n": "north-america-us-alabama", "s": "north-america/us/alabama"}, {"n": "north-america-us-florida", "s": "north-america/us/florida"}, {"n": "north-america-us-georgia", "s": "north-america/us/georgia"}, {"n": "north-america-us-mississippi", "s": "north-america/us/mississippi"}, {"n": "north-america-us-tennessee", "s": "north-america/us/tennessee"}, {"n": "north-america-us-alaska", "s": "north-america/us/alaska"}, {"n": "north-america-canada-yukon", "s": "north-america/canada/yukon"}, {"n": "north-america-canada-british-columbia", "s": "north-america/canada/british-columbia"}, {"n": "north-america-us-arizona", "s": "north-america/us/arizona"}, {"n": "north-america-us-california", "s": "north-america/us/california"}, {"n": "north-america-us-colorado", "s": "north-america/us/colorado"}, {"n": "north-america-us-new-mexico", "s": "north-america/us/new-mexico"}, {"n": "north-america-us-nevada", "s": "north-america/us/nevada"}, {"n": "north-america-us-utah", "s": "north-america/us/utah"}, {"n": "north-america-mexico", "s": "north-america/mexico"}, {"n": "north-america-us-arkansas", "s": "north-america/us/arkansas"}, {"n": "north-america-us-louisiana", "s": "north-america/us/louisiana"}, {"n": "north-america-us-missouri", "s": "north-america/us/missouri"}, {"n": "north-america-us-oklahoma", "s": "north-america/us/oklahoma"}, {"n": "north-america-us-texas", "s": "north-america/us/texas"}, {"n": "north-america-us-oregon", "s": "north-america/us/oregon"}, {"n": "north-america-us-kansas", "s": "north-america/us/kansas"}, {"n": "north-america-us-nebraska", "s": "north-america/us/nebraska"}, {"n": "north-america-us-wyoming", "s": "north-america/us/wyoming"}, {"n": "north-america-us-connecticut", "s": "north-america/us/connecticut"}, {"n": "north-america-us-massachusetts", "s": "north-america/us/massachusetts"}, {"n": "north-america-us-new-york", "s": "north-america/us/new-york"}, {"n": "north-america-us-rhode-island", "s": "north-america/us/rhode-island"}, {"n": "north-america-us-delaware", "s": "north-america/us/delaware"}, {"n": "north-america-us-maryland", "s": "north-america/us/maryland"}, {"n": "north-america-us-new-jersey", "s": "north-america/us/new-jersey"}, {"n": "north-america-us-pennsylvania", "s": "north-america/us/pennsylvania"}, {"n": "north-america-us-district-of-columbia", "s": "north-america/us/district-of-columbia"}, {"n": "north-america-us-virginia", "s": "north-america/us/virginia"}, {"n": "north-america-us-north-carolina", "s": "north-america/us/north-carolina"}, {"n": "north-america-us-south-carolina", "s": "north-america/us/south-carolina"}, {"n": "north-america-us-hawaii", "s": "north-america/us/hawaii"}, {"n": "north-america-us-idaho", "s": "north-america/us/idaho"}, {"n": "north-america-us-montana", "s": "north-america/us/montana"}, {"n": "north-america-us-washington", "s": "north-america/us/washington"}, {"n": "north-america-us-illinois", "s": "north-america/us/illinois"}, {"n": "north-america-us-indiana", "s": "north-america/us/indiana"}, {"n": "north-america-us-iowa", "s": "north-america/us/iowa"}, {"n": "north-america-us-kentucky", "s": "north-america/us/kentucky"}, {"n": "north-america-us-wisconsin", "s": "north-america/us/wisconsin"}, {"n": "north-america-us-michigan", "s": "north-america/us/michigan"}, {"n": "north-america-us-ohio", "s": "north-america/us/ohio"}, {"n": "north-america-us-minnesota", "s": "north-america/us/minnesota"}, {"n": "north-america-us-south-dakota", "s": "north-america/us/south-dakota"}, {"n": "north-america-us-west-virginia", "s": "north-america/us/west-virginia"}, {"n": "north-america-us-maine", "s": "north-america/us/maine"}, {"n": "north-america-us-new-hampshire", "s": "north-america/us/new-hampshire"}, {"n": "north-america-canada-quebec", "s": "north-america/canada/quebec"}, {"n": "north-america-canada-new-brunswick", "s": "north-america/canada/new-brunswick"}, {"n": "north-america-us-vermont", "s": "north-america/us/vermont"}, {"n": "north-america-canada-ontario", "s": "north-america/canada/ontario"}, {"n": "north-america-us-north-dakota", "s": "north-america/us/north-dakota"}, {"n": "north-america-canada-manitoba", "s": "north-america/canada/manitoba"}, {"n": "north-america-canada-alberta", "s": "north-america/canada/alberta"}, {"n": "north-america-canada-saskatchewan", "s": "north-america/canada/saskatchewan"}, {"n": "north-america-canada-northwest-territories", "s": "north-america/canada/northwest-territories"}, {"n": "north-america-canada-nunavut", "s": "north-america/canada/nunavut"}, {"n": "north-america-canada-nova-scotia", "s": "north-america/canada/nova-scotia"}, {"n": "north-america-canada-prince-edward-island", "s": "north-america/canada/prince-edward-island"}, {"n": "north-america-canada-newfoundland-and-labrador", "s": "north-america/canada/newfoundland-and-labrador"}, {"n": "central-america-guatemala", "s": "central-america/guatemala"}, {"n": "central-america-belize", "s": "central-america/belize"}, {"n": "south-america-brazil-norte", "s": "south-america/brazil/norte"}, {"n": "south-america-brazil-nordeste", "s": "south-america/brazil/nordeste"}, {"n": "south-america-brazil-centro-oeste", "s": "south-america/brazil/centro-oeste"}, {"n": "south-america-bolivia", "s": "south-america/bolivia"}, {"n": "south-america-colombia", "s": "south-america/colombia"}, {"n": "south-america-venezuela", "s": "south-america/venezuela"}, {"n": "south-america-peru", "s": "south-america/peru"}, {"n": "europe-france-guyane", "s": "europe/france/guyane"}, {"n": "south-america-guyana", "s": "south-america/guyana"}, {"n": "south-america-suriname", "s": "south-america/suriname"}, {"n": "south-america-brazil-sudeste", "s": "south-america/brazil/sudeste"}, {"n": "south-america-brazil-sul", "s": "south-america/brazil/sul"}, {"n": "south-america-paraguay", "s": "south-america/paraguay"}, {"n": "south-america-argentina", "s": "south-america/argentina"}, {"n": "south-america-uruguay", "s": "south-america/uruguay"}, {"n": "south-america-chile", "s": "south-america/chile"}, {"n": "europe-norway", "s": "europe/norway"}, {"n": "europe-finland", "s": "europe/finland"}, {"n": "russia-northwestern-fed-district", "s": "russia/northwestern-fed-district"}, {"n": "europe-estonia", "s": "europe/estonia"}, {"n": "europe-latvia", "s": "europe/latvia"}, {"n": "europe-croatia", "s": "europe/croatia"}, {"n": "europe-serbia", "s": "europe/serbia"}, {"n": "europe-romania", "s": "europe/romania"}, {"n": "europe-bosnia-herzegovina", "s": "europe/bosnia-herzegovina"}, {"n": "europe-montenegro", "s": "europe/montenegro"}, {"n": "europe-bulgaria", "s": "europe/bulgaria"}, {"n": "europe-macedonia", "s": "europe/macedonia"}, {"n": "europe-kosovo", "s": "europe/kosovo"}, {"n": "europe-albania", "s": "europe/albania"}, {"n": "europe-greece", "s": "europe/greece"}, {"n": "europe-turkey", "s": "europe/turkey"}, {"n": "europe-moldova", "s": "europe/moldova"}, {"n": "russia-central-fed-district", "s": "russia/central-fed-district"}, {"n": "russia-south-fed-district", "s": "russia/south-fed-district"}, {"n": "asia-armenia", "s": "asia/armenia"}, {"n": "asia-azerbaijan", "s": "asia/azerbaijan"}, {"n": "europe-georgia", "s": "europe/georgia"}, {"n": "asia-iran", "s": "asia/iran"}, {"n": "asia-iraq", "s": "asia/iraq"}, {"n": "asia-syria", "s": "asia/syria"}, {"n": "europe-cyprus", "s": "europe/cyprus"}, {"n": "europe-malta", "s": "europe/malta"}, {"n": "europe-iceland", "s": "europe/iceland"}, {"n": "africa-morocco", "s": "africa/morocco"}, {"n": "africa-algeria", "s": "africa/algeria"}, {"n": "africa-mauritania", "s": "africa/mauritania"}, {"n": "africa-tunisia", "s": "africa/tunisia"}, {"n": "africa-libya", "s": "africa/libya"}, {"n": "africa-mali", "s": "africa/mali"}, {"n": "africa-niger", "s": "africa/niger"}, {"n": "south-america-ecuador", "s": "south-america/ecuador"}, {"n": "central-america-panama", "s": "central-america/panama"}, {"n": "australia-oceania-australia", "s": "australia-oceania/australia"}, {"n": "australia-oceania-new-zealand", "s": "australia-oceania/new-zealand"}, {"n": "asia-kazakhstan", "s": "asia/kazakhstan"}, {"n": "asia-china", "s": "asia/china"}, {"n": "asia-kyrgyzstan", "s": "asia/kyrgyzstan"}, {"n": "asia-turkmenistan", "s": "asia/turkmenistan"}, {"n": "asia-uzbekistan", "s": "asia/uzbekistan"}, {"n": "russia-volga-fed-district", "s": "russia/volga-fed-district"}, {"n": "russia-ural-fed-district", "s": "russia/ural-fed-district"}, {"n": "russia-siberian-fed-district", "s": "russia/siberian-fed-district"}, {"n": "asia-gcc-states", "s": "asia/gcc-states"}, {"n": "asia-jordan", "s": "asia/jordan"}, {"n": "asia-yemen", "s": "asia/yemen"}]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Lista de todos os pacotes
+        run: python3 scripts/pacotes.py
+      - name: Preciso deste extrato?   # só alguns países: baixa só os deles e os dos vizinhos
+        id: q
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: |
+          N=$(gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts?name=fonte-${{ matrix.f.n }}" --jq .total_count)
+          if [ "$N" -gt 0 ]; then echo "sim=" >> $GITHUB_OUTPUT; exit 0; fi
+          P="${{ github.event.inputs.paises }}"
+          python3 - "$P" "${{ matrix.f.s }}" >> $GITHUB_OUTPUT <<'PY'
+          import json, sys
+          pk = {p['id']: p for p in json.load(open('pacotes.json')) if p['id'] != 'base'}
+          q = [x for x in sys.argv[1].split(',') if x in pk]
+          s = {x for i in q for j in [i] + pk[i]['nb'] for x in pk[j]['src']}
+          print('sim=1' if not q or sys.argv[2] in s else 'sim=')
+          PY
+      - name: Baixar ${{ matrix.f.s }} (Geofabrik)
+        if: steps.q.outputs.sim
+        run: |
+          sudo mkdir -p /mnt/fontes && sudo chown -R $USER /mnt/fontes
+          sudo apt-get update -qq && sudo apt-get install -y -qq aria2 || true
+          U=https://download.geofabrik.de/${{ matrix.f.s }}
+          N=${{ matrix.f.n }}
+          # a Geofabrik recusa a ligação a alguns computadores do GitHub: desistir já, o fonte2 tenta noutro
+          for t in 1 2 3; do curl -sI -o /dev/null --connect-timeout 15 https://download.geofabrik.de/ && break; [ $t = 3 ] && { echo "::warning::sem ligação à Geofabrik neste computador"; exit 1; }; sleep 20; done
+          # 4 ligações (aria2c); se a Geofabrik recusar, uma só (curl)
+          aria2c --console-log-level=warn --summary-interval=120 -x 2 -s 2 -k 50M --max-tries=10 --retry-wait=60 -d /mnt/fontes -o $N.osm.pbf $U-latest.osm.pbf || { rm -f /mnt/fontes/$N.osm.pbf*; curl -sSfL --retry 12 --retry-all-errors --retry-delay 60 -o /mnt/fontes/$N.osm.pbf $U-latest.osm.pbf; }
+          curl -sSfL --retry 12 --retry-all-errors --retry-delay 60 -o /mnt/fontes/$N.poly $U.poly
+          ls -la /mnt/fontes
+      - uses: actions/upload-artifact@v4
+        if: steps.q.outputs.sim
+        with: { name: 'fonte-${{ matrix.f.n }}', path: /mnt/fontes, compression-level: 0, retention-days: 2, overwrite: true }
 
   dados:
-    needs: fonte
+    needs: [fonte, fonte2]
     if: ${{ !cancelled() && github.event.inputs.paises != 'lista' }}
     runs-on: ubuntu-latest
     timeout-minutes: 120

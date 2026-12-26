@@ -35,6 +35,53 @@ def gera(ficheiro, saida, titulo, rel, dia, base):
     srcs = list(dict.fromkeys(s for i in ids for j in [i] + TODOS[i]['nb'] for s in TODOS[j]['src']))
     assert len(srcs) <= 256, 'extratos a mais para um trabalho'
     fonte = [{'n': nome(s), 's': s} for s in srcs]
+    def trabalho_fonte(jid, precisa, vivo, ja): return f'''  {jid}:
+{precisa}    if: ${{{{ {vivo}github.event.inputs.paises != 'lista' }}}}   # paises=lista: só refaz a lista do app (rápido)
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    continue-on-error: true   # microestado sem extrato próprio: o país fica sem ele (preparar.py avisa)
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        f: {json.dumps(fonte)}
+    steps:
+      - uses: actions/checkout@v4
+{JUNTAR}      - name: Preciso deste extrato?   # só alguns países: baixa só os deles e os dos vizinhos
+        id: q
+        env: {{ GH_TOKEN: '${{{{ github.token }}}}' }}
+        run: |
+{ja}          P="${{{{ github.event.inputs.paises }}}}"
+          python3 - "$P" "${{{{ matrix.f.s }}}}" >> $GITHUB_OUTPUT <<'PY'
+          import json, sys
+          pk = {{p['id']: p for p in json.load(open('pacotes.json')) if p['id'] != 'base'}}
+          q = [x for x in sys.argv[1].split(',') if x in pk]
+          s = {{x for i in q for j in [i] + pk[i]['nb'] for x in pk[j]['src']}}
+          print('sim=1' if not q or sys.argv[2] in s else 'sim=')
+          PY
+      - name: Baixar ${{{{ matrix.f.s }}}} (Geofabrik)
+        if: steps.q.outputs.sim
+        run: |
+          sudo mkdir -p /mnt/fontes && sudo chown -R $USER /mnt/fontes
+          sudo apt-get update -qq && sudo apt-get install -y -qq aria2 || true
+          U=https://download.geofabrik.de/${{{{ matrix.f.s }}}}
+          N=${{{{ matrix.f.n }}}}
+          # a Geofabrik recusa a ligação a alguns computadores do GitHub: desistir já, o fonte2 tenta noutro
+          for t in 1 2 3; do curl -sI -o /dev/null --connect-timeout 15 https://download.geofabrik.de/ && break; [ $t = 3 ] && {{ echo "::warning::sem ligação à Geofabrik neste computador"; exit 1; }}; sleep 20; done
+          # 4 ligações (aria2c); se a Geofabrik recusar, uma só (curl)
+          aria2c --console-log-level=warn --summary-interval=120 -x 2 -s 2 -k 50M --max-tries=10 --retry-wait=60 -d /mnt/fontes -o $N.osm.pbf $U-latest.osm.pbf || {{ rm -f /mnt/fontes/$N.osm.pbf*; curl -sSfL --retry 12 --retry-all-errors --retry-delay 60 -o /mnt/fontes/$N.osm.pbf $U-latest.osm.pbf; }}
+          curl -sSfL --retry 12 --retry-all-errors --retry-delay 60 -o /mnt/fontes/$N.poly $U.poly
+          ls -la /mnt/fontes
+      - uses: actions/upload-artifact@v4
+        if: steps.q.outputs.sim
+        with: {{ name: 'fonte-${{{{ matrix.f.n }}}}', path: /mnt/fontes, compression-level: 0, retention-days: 2, overwrite: true }}
+
+'''
+    f1 = trabalho_fonte('fonte', '', '', '')
+    # segunda tentativa, noutro computador, só do que falhou na primeira
+    f2 = trabalho_fonte('fonte2', '    needs: fonte\n', '!cancelled() && ', '''          N=$(gh api "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts?name=fonte-${{ matrix.f.n }}" --jq .total_count)
+          if [ "$N" -gt 0 ]; then echo "sim=" >> $GITHUB_OUTPUT; exit 0; fi
+''')
     y = f'''# AVENTOR – prepara os mapas offline grátis (OpenStreetMap via Geofabrik), UM PACOTE POR PAÍS, e publica-os na release "{rel}".
 # Gerado por scripts/gerar_workflow.py a partir de {ficheiro} (não editar à mão).
 # Correr: Actions → {titulo} → Run workflow. Também corre sozinho no dia {dia} de cada mês (dados novos).
@@ -50,49 +97,13 @@ on:
     - cron: '0 2 {dia} * *'
 permissions:
   contents: write
+  actions: read
 env:
   RELEASE: {rel}
+concurrency: {{ group: mapas-offline, cancel-in-progress: false }}   # os dois grupos nunca ao mesmo tempo (um ficheiro a ser trocado sairia da lista do app)
 jobs:
-  fonte:
-    if: ${{{{ github.event.inputs.paises != 'lista' }}}}   # paises=lista: só refaz a lista do app (rápido)
-    runs-on: ubuntu-latest
-    timeout-minutes: 300
-    continue-on-error: true   # microestado sem extrato próprio: o país fica sem ele (preparar.py avisa)
-    strategy:
-      fail-fast: false
-      max-parallel: 8
-      matrix:
-        f: {json.dumps(fonte)}
-    steps:
-      - uses: actions/checkout@v4
-{JUNTAR}      - name: Preciso deste extrato?   # só alguns países: baixa só os deles e os dos vizinhos
-        id: q
-        run: |
-          P="${{{{ github.event.inputs.paises }}}}"
-          python3 - "$P" "${{{{ matrix.f.s }}}}" >> $GITHUB_OUTPUT <<'PY'
-          import json, sys
-          pk = {{p['id']: p for p in json.load(open('pacotes.json')) if p['id'] != 'base'}}
-          q = [x for x in sys.argv[1].split(',') if x in pk]
-          s = {{x for i in q for j in [i] + pk[i]['nb'] for x in pk[j]['src']}}
-          print('sim=1' if not q or sys.argv[2] in s else 'sim=')
-          PY
-      - name: Baixar ${{{{ matrix.f.s }}}} (Geofabrik)
-        if: steps.q.outputs.sim
-        run: |
-          sudo mkdir -p /mnt/fontes && sudo chown -R $USER /mnt/fontes
-          sudo apt-get update -qq && sudo apt-get install -y -qq aria2 || true
-          U=https://download.geofabrik.de/${{{{ matrix.f.s }}}}
-          N=${{{{ matrix.f.n }}}}
-          # 4 ligações (aria2c); se a Geofabrik recusar, uma só (curl)
-          aria2c --console-log-level=warn --summary-interval=120 -x 2 -s 2 -k 50M --max-tries=10 --retry-wait=60 -d /mnt/fontes -o $N.osm.pbf $U-latest.osm.pbf || {{ rm -f /mnt/fontes/$N.osm.pbf*; curl -sSfL --retry 12 --retry-all-errors --retry-delay 60 -o /mnt/fontes/$N.osm.pbf $U-latest.osm.pbf; }}
-          curl -sSfL --retry 12 --retry-all-errors --retry-delay 60 -o /mnt/fontes/$N.poly $U.poly
-          ls -la /mnt/fontes
-      - uses: actions/upload-artifact@v4
-        if: steps.q.outputs.sim
-        with: {{ name: 'fonte-${{{{ matrix.f.n }}}}', path: /mnt/fontes, compression-level: 0, retention-days: 2 }}
-
-  dados:
-    needs: fonte
+{f1}{f2}  dados:
+    needs: [fonte, fonte2]
     if: ${{{{ !cancelled() && github.event.inputs.paises != 'lista' }}}}
     runs-on: ubuntu-latest
     timeout-minutes: 120
