@@ -62,7 +62,8 @@ $HOST {
 }
 CADDY
 mkdir -p $A/publico
-systemctl restart caddy
+# visto num teste: o caddy pode falhar ao reiniciar logo a seguir a ser instalado; tenta de novo e, se não der, os mapas preparam-se na mesma
+for i in 1 2 3 4 5 6; do systemctl restart caddy && break; journalctl -u caddy -n 15 --no-pager; systemctl reset-failed caddy || true; sleep 10; done
 
 # entrada por SSH só com chave (nunca por senha); a consola do site do fornecedor continua a funcionar
 # SENHA_SSH=1 (mundo.sh): continua a aceitar a senha, para se poder voltar a entrar enquanto o mundo se prepara; o fail2ban trava quem tenta adivinhar
