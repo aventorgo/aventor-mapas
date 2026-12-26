@@ -8,7 +8,7 @@
    Rede difícil: { t:'gelo', id }                            -> os dois recebem { t:'gelo', id, gelo } com o servidor de passagem (TURN), se existir
    Fim:          { t:'fim', id, motivo }                     -> o outro recebe o mesmo; motivo 'perdida' com o amigo desligado deixa uma mensagem no chat
    On-line (v22): { t:'ver', on }                            -> guarda se o app está aberto (visível ou a navegar); 'entrar' com ver:false = ligado mas escondido
-                 v44: on:false (app em segundo plano) já não esconde; conta como on-line enquanto dá sinal (SINAL). Só off:true, fechar o app ou ficar sem sinal
+                 v44: on:false (app em segundo plano) já não esconde; v46: continua on-line até 12 h depois do último sinal (FICA), mesmo com a ligação cortada, porque o telemóvel corta-a ao sair do ecrã; fechar o app não se distingue disso. Só off:true é imediato
                   off:true em 'entrar' ou 'ver' (v24) = escolheu ficar off-line: não toca, quem liga recebe online:false e fica a chamada perdida
                   { t:'quem' }                               -> { t:'ligados', n:[apelidos] }   só amigos aceites, e só se os dois não estiverem invisíveis ("Quem me vê"); quem escolheu ficar off-line não aparece a ninguém
    Pedido de ajuda (v31): o servidor manda { t:'msg' }       -> o app faz já um sync e recebe a mensagem
@@ -59,7 +59,7 @@ export async function limparChamadas(env) {
 /* quem tem o app aberto: uma linha por telemóvel ligado, escrita só quando abre ou fecha */
 let temLigado = false;
 async function tabLigado(env) { if (!temLigado) { await env.DB.prepare('CREATE TABLE IF NOT EXISTS ligado (dev TEXT PRIMARY KEY, t INTEGER)').run(); temLigado = true; } }
-const SINAL = 270000;   // o app dá sinal de 2 em 2 min; sem sinal há 4,5 min já não conta (ficou sem rede)
+const FICA = 12 * 3600000;   // v46: com o app aberto e o botão em On-line, o amigo aparece on-line mesmo que o telemóvel suspenda o app ou corte a ligação ao trocar de ecrã; só ao fim de 12 h sem sinal nenhum deixa de contar
 
 export class Toque extends DurableObject {
   constructor(ctx, env) { super(ctx, env); ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('ping', 'pong')); }
@@ -94,10 +94,15 @@ export class Toque extends DurableObject {
   /* este telemóvel já abriu alguma vez uma versão com chamadas? */
   async viu() { return !!(await this.ctx.storage.get('viu')); }
   /* ---------- on-line ---------- */
-  aberto(menos) { return this.dentro().some(w => { if (w === menos) return false; const a = w.deserializeAttachment(), p = this.ctx.getWebSocketAutoResponseTimestamp(w); return a.on && Date.now() - Math.max(a.t0 || 0, p ? p.getTime() : 0) < SINAL; }); }
+  sinal(w) { const p = this.ctx.getWebSocketAutoResponseTimestamp(w); return Math.max(w.deserializeAttachment().t0 || 0, p ? p.getTime() : 0); }
   async marca(dev, on) { await tabLigado(this.env); await this.env.DB.prepare(on ? 'INSERT INTO ligado(dev,t) VALUES(?1,?2) ON CONFLICT(dev) DO UPDATE SET t=?2' : 'DELETE FROM ligado WHERE dev=?1 AND ?2>0').bind(dev, Date.now()).run(); }
-  /* perguntado pelo objeto de um amigo: confirma e corrige a lista se o telemóvel ficou sem rede */
-  async aqui(dev) { if (this.aberto()) return true; if (!this.dentro().some(w => w.deserializeAttachment().on)) await this.marca(dev, false); return false; }   // v44: ligação ainda aberta mas calada (túnel, telemóvel suspenso) fica na lista: ao voltar o sinal aparece logo; ao cair, saiu() tira-a
+  /* perguntado pelo objeto de um amigo: vale o último sinal, com a ligação aberta ou já cortada; velho demais, sai da lista */
+  async aqui(dev) {
+    const on = this.dentro().filter(w => w.deserializeAttachment().on), t = on.length ? Math.max(...on.map(w => this.sinal(w))) : (await this.ctx.storage.get('saiu')) || 0;
+    if (Date.now() - t < FICA) return true;
+    if (!on.length) { await this.ctx.storage.delete('saiu'); await this.marca(dev, false); }   // ligação ainda aberta fica na lista: volta a contar assim que der sinal
+    return false;
+  }
   async quem(ws, a) {
     if (Date.now() - (a.q || 0) < 3000) return;
     const b = ws.deserializeAttachment(); b.q = Date.now(); ws.serializeAttachment(b); await tabLigado(this.env);
@@ -109,7 +114,7 @@ export class Toque extends DurableObject {
     if (!!a.off !== off) { const b = ws.deserializeAttachment(); b.off = off; ws.serializeAttachment(b); }
     const agora = Date.now(), l = (a.lv || []).filter(t => agora - t < 600000); if (!!a.on === on || on && l.length >= 40) return;
     const b = ws.deserializeAttachment(); b.on = on; b.t0 = agora; b.lv = [...l, agora].slice(-40); ws.serializeAttachment(b);
-    await this.marca(a.d, on);
+    if (!on) await this.ctx.storage.delete('saiu'); await this.marca(a.d, on);
   }
   outro(dev) { return this.env.TOQUE.get(this.env.TOQUE.idFromName(dev)); }
   perdida(de, para, video) { return this.env.DB.prepare('INSERT INTO msg(de,para,t,at) VALUES(?1,?2,?3,?4)').bind(de, para, video ? '📞 Chamada de vídeo perdida' : '📞 Chamada perdida', Date.now()).run(); }
@@ -127,7 +132,7 @@ export class Toque extends DurableObject {
       const velhos = this.dentro(), g = await this.ctx.storage.get('c'), c = (g && Date.now() - g.t < 120000 ? g.c : []).concat(velhos.flatMap(w => w.deserializeAttachment().c || [])).slice(-4);   // rede trocada a meio: a chamada continua na ligação nova
       if (g) await this.ctx.storage.delete('c');
       velhos.forEach(w => this.fecha(w, 4000));
-      ws.serializeAttachment({ d: a.d, ok: true, c, on: m.off !== true, off: m.off === true, t0: Date.now() }); this.manda(ws, { t: 'pronto' }); await this.marca(a.d, m.off !== true);
+      ws.serializeAttachment({ d: a.d, ok: true, c, on: m.off !== true, off: m.off === true, t0: Date.now() }); this.manda(ws, { t: 'pronto' }); await this.ctx.storage.delete('saiu'); await this.marca(a.d, m.off !== true);
       if (!await this.ctx.storage.get('viu')) await this.ctx.storage.put('viu', Date.now()); return;
     }
     if (m.t === 'ver') return this.ver(ws, a, m.off !== true, m.off === true);
@@ -164,7 +169,7 @@ export class Toque extends DurableObject {
     this.manda(ws, { t: 'chama', id: m.id, online: n > 0, antiga, gelo: fixa(this.env) || STUN });
   }
   async guarda(ws) { const a = ws.deserializeAttachment() || {}; if (a.ok && (a.c || []).length && !this.dentro().some(w => w !== ws)) await this.ctx.storage.put('c', { t: Date.now(), c: a.c }); }   // caiu a meio de uma chamada
-  async saiu(ws) { const a = ws.deserializeAttachment() || {}; if (a.ok && a.on && !this.aberto(ws)) await this.marca(a.d, false); }
+  async saiu(ws) { const a = ws.deserializeAttachment() || {}; if (a.ok && a.on && !this.dentro().some(w => w !== ws)) await this.ctx.storage.put('saiu', this.sinal(ws)); }   // v46: não sai da lista; fica a hora do último sinal
   async webSocketClose(ws) { await this.saiu(ws); await this.guarda(ws); this.fecha(ws, 1000); }
   async webSocketError(ws) { await this.saiu(ws); await this.guarda(ws); this.fecha(ws, 1011); }
 }
