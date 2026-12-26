@@ -1,16 +1,15 @@
 #!/usr/bin/env python3
-"""Gera .github/workflows/mapas.yml a partir de pacotes.json (um passo de upload por país: o GitHub não deixa repetir passos em ciclo)."""
-import json
-PK = [p for p in json.load(open('pacotes.json')) if p['id'] != 'base']
-assert len(PK) <= 128, 'o GitHub aceita no máximo 256 combinações (país x parte): dividir o trabalho pais'
-ids = [p['id'] for p in PK]
-# cada extrato Geofabrik é baixado num trabalho próprio, todos ao mesmo tempo (18/12: num só trabalho, um a seguir ao outro,
-# a Geofabrik dava ~1 MB/s e 15 países passavam das 5 h do limite; a França sozinha levou 95 min)
-srcs = []
-for p in PK:
-    for x in p['src']:
-        if x not in srcs: srcs.append(x)
-fonte = [{'n': x.split('/')[-1], 's': x} for x in srcs]
+"""Gera os workflows dos mapas offline (não editar os .yml à mão):
+  .github/workflows/mapas.yml        pacotes.json        release "mapas"        dia 1 de cada mês
+  .github/workflows/mapas-mundo.yml  pacotes-mundo.json  release "mapas-mundo"  dia 3 de cada mês
+São dois porque o GitHub aceita no máximo 256 combinações (país x parte) por trabalho e 1000 ficheiros por release.
+A lista do app (manifest.json) é uma só, na release "mapas", e junta os pacotes das duas."""
+import json, sys
+sys.path.insert(0, 'scripts')
+from pacotes import nome, todos
+TODOS = {p['id']: p for p in todos() if p['id'] != 'base'}
+JUNTAR = "      - name: Lista de todos os pacotes\n        run: python3 scripts/pacotes.py\n"
+JUNTARQ = JUNTAR.replace("        run:", "        if: steps.q.outputs.sim\n        run:")
 FREE = '''      - name: Libertar espaço no disco
         run: |
           sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost
@@ -28,10 +27,18 @@ SPLIT = '''      - name: Partir ficheiros maiores que 1,9 GB e publicar
           cd .. && python3 scripts/publicar.py saida
 '''
 FREEQ = FREE.replace('      - name: Libertar espaço no disco\n', '      - name: Libertar espaço no disco\n        if: steps.q.outputs.sim\n')
-y = f'''# AVENTOR – prepara os mapas offline grátis (OpenStreetMap via Geofabrik), UM PACOTE POR PAÍS, e publica-os na release "mapas".
-# Gerado por scripts/gerar_workflow.py a partir de pacotes.json (não editar à mão).
-# Correr: Actions → Mapas offline → Run workflow. Também corre sozinho no dia 1 de cada mês (dados novos).
-name: Mapas offline
+def gera(ficheiro, saida, titulo, rel, dia, base):
+    ids = [p['id'] for p in json.load(open(ficheiro)) if p['id'] != 'base']
+    assert len(ids) <= 128, 'o GitHub aceita no máximo 256 combinações (país x parte): criar outro grupo'
+    # cada extrato Geofabrik é baixado num trabalho próprio, todos ao mesmo tempo (18/12: num só trabalho, um a seguir ao outro,
+    # a Geofabrik dava ~1 MB/s e 15 países passavam das 5 h do limite; a França sozinha levou 95 min). Os dos vizinhos também
+    srcs = list(dict.fromkeys(s for i in ids for j in [i] + TODOS[i]['nb'] for s in TODOS[j]['src']))
+    assert len(srcs) <= 256, 'extratos a mais para um trabalho'
+    fonte = [{'n': nome(s), 's': s} for s in srcs]
+    y = f'''# AVENTOR – prepara os mapas offline grátis (OpenStreetMap via Geofabrik), UM PACOTE POR PAÍS, e publica-os na release "{rel}".
+# Gerado por scripts/gerar_workflow.py a partir de {ficheiro} (não editar à mão).
+# Correr: Actions → {titulo} → Run workflow. Também corre sozinho no dia {dia} de cada mês (dados novos).
+name: {titulo}
 on:
   workflow_dispatch:
     inputs:
@@ -40,9 +47,11 @@ on:
         required: false
         default: ''
   schedule:
-    - cron: '0 2 1 * *'
+    - cron: '0 2 {dia} * *'
 permissions:
   contents: write
+env:
+  RELEASE: {rel}
 jobs:
   fonte:
     if: ${{{{ github.event.inputs.paises != 'lista' }}}}   # paises=lista: só refaz a lista do app (rápido)
@@ -56,7 +65,7 @@ jobs:
         f: {json.dumps(fonte)}
     steps:
       - uses: actions/checkout@v4
-      - name: Preciso deste extrato?   # só alguns países: baixa só os deles e os dos vizinhos
+{JUNTAR}      - name: Preciso deste extrato?   # só alguns países: baixa só os deles e os dos vizinhos
         id: q
         run: |
           P="${{{{ github.event.inputs.paises }}}}"
@@ -100,7 +109,7 @@ jobs:
           if [ -z "$P" ] || echo ",$P," | grep -q ",${{{{ matrix.id }}}},"; then echo "sim=1" >> $GITHUB_OUTPUT; fi
       - uses: actions/checkout@v4
         if: steps.q.outputs.sim
-{FREEQ}      - name: Ferramentas
+{JUNTARQ}{FREEQ}      - name: Ferramentas
         if: steps.q.outputs.sim
         run: sudo apt-get update -qq && sudo apt-get install -y -qq osmium-tool && pip install --quiet shapely
       - name: Que extratos (o do país e os dos vizinhos)
@@ -139,7 +148,7 @@ jobs:
           if [ -z "$P" ] || echo ",$P," | grep -q ",${{{{ matrix.id }}}},"; then echo "sim=1" >> $GITHUB_OUTPUT; fi
       - uses: actions/checkout@v4
         if: steps.q.outputs.sim
-{FREE.replace("      - name: Libertar", "      - if: steps.q.outputs.sim\n        name: Libertar")}      - uses: actions/download-artifact@v4
+{JUNTARQ}{FREE.replace("      - name: Libertar", "      - if: steps.q.outputs.sim\n        name: Libertar")}      - uses: actions/download-artifact@v4
         if: steps.q.outputs.sim
         with: {{ name: 'dados-${{{{ matrix.id }}}}', path: dados }}
       - name: Ferramentas
@@ -187,17 +196,21 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Estilos e letras (base.zip) + lista para o app (manifest.json)
+{JUNTAR}      - name: Estilos e letras (base.zip) + lista para o app (manifest.json)
         env:
           GH_TOKEN: ${{{{ github.token }}}}
         run: |
           mkdir -p saida info
-          python3 scripts/base.py saida/base.zip
-          gh release upload mapas saida/base.zip --clobber
-          gh release download mapas -p '*-info.json' -D info --clobber || true
+{base}          gh release download mapas -p '*-info.json' -D info --clobber || true
+          gh release download mapas-mundo -p '*-info.json' -D info --clobber || true
           gh api repos/${{{{ github.repository }}}}/releases/tags/mapas > assets.json
-          python3 scripts/manifest.py pacotes.json assets.json info saida/manifest.json
+          gh api repos/${{{{ github.repository }}}}/releases/tags/mapas-mundo > assets-mundo.json   # se falhar, para aqui: sem ela o app perdia esses países da lista
+          python3 scripts/manifest.py pacotes.json assets.json,assets-mundo.json info saida/manifest.json
           gh release upload mapas saida/manifest.json --clobber
 '''
-open('.github/workflows/mapas.yml', 'w').write(y)
-print('ok', len(ids), 'países')
+    open('.github/workflows/' + saida, 'w').write(y)
+    print(saida, len(ids), 'pacotes', len(srcs), 'extratos')
+
+BASE = "          python3 scripts/base.py saida/base.zip\n          gh release upload mapas saida/base.zip --clobber\n"
+gera('pacotes.json', 'mapas.yml', 'Mapas offline', 'mapas', 1, BASE)
+gera('pacotes-mundo.json', 'mapas-mundo.yml', 'Mapas offline mundo', 'mapas-mundo', 3, '')

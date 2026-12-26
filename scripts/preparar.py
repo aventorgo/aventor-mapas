@@ -7,6 +7,7 @@ Para cada país grava <saida>/<id>/:
   pais.geojson / pais.poly   contorno do país (Geofabrik) = o que o mapa e a busca mostram
   vizinhos.geojson           contornos dos vizinhos (para saber para que país vai cada passagem de fronteira)"""
 import json, os, subprocess, sys
+from pacotes import nome
 from shapely.geometry import Polygon, MultiPolygon, mapping, box
 from shapely.ops import unary_union
 
@@ -15,7 +16,7 @@ if sys.argv[1] == '--fontes':
     me = pk[sys.argv[3]]; seen = []
     for q in [me] + [pk[n] for n in me['nb'] if n in pk]:
         for s in q['src']:
-            n = s.split('/')[-1]
+            n = nome(s)
             if n not in seen: seen.append(n)
     print(' '.join(seen)); sys.exit(0)
 PACKS, SRC, OUT = sys.argv[1:4]
@@ -63,7 +64,7 @@ os.makedirs(SRC, exist_ok=True)
 for p in packs:
     ok = []
     for k, s in enumerate(p['src']):
-        n = s.split('/')[-1]
+        n = nome(s)
         try:
             if not os.path.exists(f'{SRC}/{n}.osm.pbf'): run('curl', '-sSfL', '--retry', '12', '--retry-all-errors', '--retry-delay', '60', '-o', f'{SRC}/{n}.osm.pbf', GF + s + '-latest.osm.pbf')
             if not os.path.exists(f'{SRC}/{n}.poly'): run('curl', '-sSfL', '--retry', '12', '--retry-all-errors', '--retry-delay', '60', '-o', f'{SRC}/{n}.poly', GF + s + '.poly')
@@ -76,7 +77,7 @@ for p in packs:
                 if os.path.exists(x): os.remove(x)
     p['src'] = ok
 packs = [p for p in packs if p['src']]
-area = {p['id']: unary_union([read_poly(f"{SRC}/{s.split('/')[-1]}.poly") for s in p['src']]) for p in packs}
+area = {p['id']: unary_union([read_poly(f"{SRC}/{nome(s)}.poly") for s in p['src']]) for p in packs}
 byid = {p['id']: p for p in packs}
 for p in packs:
     if ONLY and p['id'] != ONLY: continue
@@ -88,11 +89,11 @@ for p in packs:
     buf = g.buffer(BUF).intersection(box(-180, -90, 180, 90))   # Alasca/ilhas do Pacífico: osmium recusa longitudes >180
     json.dump({'type': 'Feature', 'properties': {}, 'geometry': mapping(buf)}, open(f'{d}/buf.geojson', 'w'))
     pieces = []
-    for s in p['src']: pieces.append(f"{SRC}/{s.split('/')[-1]}.osm.pbf")   # o país inteiro
+    for s in p['src']: pieces.append(f"{SRC}/{nome(s)}.osm.pbf")   # o país inteiro
     for n in p['nb']:
         if n not in byid: continue
         for s in byid[n]['src']:
-            nm = s.split('/')[-1]; out = f'{d}/viz-{nm}.osm.pbf'
+            nm = nome(s); out = f'{d}/viz-{nm}.osm.pbf'
             run('osmium', 'extract', '-p', f'{d}/buf.geojson', f'{SRC}/{nm}.osm.pbf', '-o', out, '--overwrite')
             pieces.append(out)
     run('osmium', 'merge', *pieces, '-o', f'{d}/mm.osm.pbf', '--overwrite')

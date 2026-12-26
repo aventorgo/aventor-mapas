@@ -1,0 +1,205 @@
+# AVENTOR – prepara os mapas offline grátis (OpenStreetMap via Geofabrik), UM PACOTE POR PAÍS, e publica-os na release "mapas-mundo".
+# Gerado por scripts/gerar_workflow.py a partir de pacotes-mundo.json (não editar à mão).
+# Correr: Actions → Mapas offline mundo → Run workflow. Também corre sozinho no dia 3 de cada mês (dados novos).
+name: Mapas offline mundo
+on:
+  workflow_dispatch:
+    inputs:
+      paises:
+        description: 'Países a refazer (ex.: pt,es). Vazio = todos. lista = só a lista do app'
+        required: false
+        default: ''
+  schedule:
+    - cron: '0 2 3 * *'
+permissions:
+  contents: write
+env:
+  RELEASE: mapas-mundo
+jobs:
+  fonte:
+    if: ${{ github.event.inputs.paises != 'lista' }}   # paises=lista: só refaz a lista do app (rápido)
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    continue-on-error: true   # microestado sem extrato próprio: o país fica sem ele (preparar.py avisa)
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        f: [{"n": "asia-afghanistan", "s": "asia/afghanistan"}, {"n": "asia-iran", "s": "asia/iran"}, {"n": "asia-pakistan", "s": "asia/pakistan"}, {"n": "asia-turkmenistan", "s": "asia/turkmenistan"}, {"n": "asia-uzbekistan", "s": "asia/uzbekistan"}, {"n": "asia-tajikistan", "s": "asia/tajikistan"}, {"n": "asia-china", "s": "asia/china"}, {"n": "asia-armenia", "s": "asia/armenia"}, {"n": "europe-georgia", "s": "europe/georgia"}, {"n": "asia-azerbaijan", "s": "asia/azerbaijan"}, {"n": "europe-turkey", "s": "europe/turkey"}, {"n": "russia-north-caucasus-fed-district", "s": "russia/north-caucasus-fed-district"}, {"n": "russia-south-fed-district", "s": "russia/south-fed-district"}, {"n": "asia-bangladesh", "s": "asia/bangladesh"}, {"n": "asia-india", "s": "asia/india"}, {"n": "asia-myanmar", "s": "asia/myanmar"}, {"n": "asia-bhutan", "s": "asia/bhutan"}, {"n": "asia-cambodia", "s": "asia/cambodia"}, {"n": "asia-thailand", "s": "asia/thailand"}, {"n": "asia-laos", "s": "asia/laos"}, {"n": "asia-vietnam", "s": "asia/vietnam"}, {"n": "asia-kazakhstan", "s": "asia/kazakhstan"}, {"n": "asia-kyrgyzstan", "s": "asia/kyrgyzstan"}, {"n": "asia-nepal", "s": "asia/nepal"}, {"n": "asia-mongolia", "s": "asia/mongolia"}, {"n": "russia-far-eastern-fed-district", "s": "russia/far-eastern-fed-district"}, {"n": "russia-siberian-fed-district", "s": "russia/siberian-fed-district"}, {"n": "asia-north-korea", "s": "asia/north-korea"}, {"n": "asia-east-timor", "s": "asia/east-timor"}, {"n": "asia-indonesia", "s": "asia/indonesia"}, {"n": "asia-malaysia-singapore-brunei", "s": "asia/malaysia-singapore-brunei"}, {"n": "australia-oceania-papua-new-guinea", "s": "australia-oceania/papua-new-guinea"}, {"n": "asia-iraq", "s": "asia/iraq"}, {"n": "asia-syria", "s": "asia/syria"}, {"n": "asia-jordan", "s": "asia/jordan"}, {"n": "asia-gcc-states", "s": "asia/gcc-states"}, {"n": "asia-israel-and-palestine", "s": "asia/israel-and-palestine"}, {"n": "asia-lebanon", "s": "asia/lebanon"}, {"n": "africa-egypt", "s": "africa/egypt"}, {"n": "asia-japan", "s": "asia/japan"}, {"n": "asia-maldives", "s": "asia/maldives"}, {"n": "asia-south-korea", "s": "asia/south-korea"}, {"n": "asia-philippines", "s": "asia/philippines"}, {"n": "asia-sri-lanka", "s": "asia/sri-lanka"}, {"n": "asia-taiwan", "s": "asia/taiwan"}, {"n": "asia-yemen", "s": "asia/yemen"}, {"n": "russia-central-fed-district", "s": "russia/central-fed-district"}, {"n": "russia-northwestern-fed-district", "s": "russia/northwestern-fed-district"}, {"n": "russia-volga-fed-district", "s": "russia/volga-fed-district"}, {"n": "europe-ukraine", "s": "europe/ukraine"}, {"n": "europe-belarus", "s": "europe/belarus"}, {"n": "russia-ural-fed-district", "s": "russia/ural-fed-district"}, {"n": "europe-finland", "s": "europe/finland"}, {"n": "europe-estonia", "s": "europe/estonia"}, {"n": "europe-latvia", "s": "europe/latvia"}, {"n": "europe-norway", "s": "europe/norway"}, {"n": "russia-kaliningrad", "s": "russia/kaliningrad"}, {"n": "europe-poland", "s": "europe/poland"}, {"n": "europe-lithuania", "s": "europe/lithuania"}, {"n": "africa-angola", "s": "africa/angola"}, {"n": "africa-congo-democratic-republic", "s": "africa/congo-democratic-republic"}, {"n": "africa-congo-brazzaville", "s": "africa/congo-brazzaville"}, {"n": "africa-zambia", "s": "africa/zambia"}, {"n": "africa-namibia", "s": "africa/namibia"}, {"n": "africa-benin", "s": "africa/benin"}, {"n": "africa-togo", "s": "africa/togo"}, {"n": "africa-burkina-faso", "s": "africa/burkina-faso"}, {"n": "africa-niger", "s": "africa/niger"}, {"n": "africa-nigeria", "s": "africa/nigeria"}, {"n": "africa-botswana", "s": "africa/botswana"}, {"n": "africa-south-africa", "s": "africa/south-africa"}, {"n": "africa-lesotho", "s": "africa/lesotho"}, {"n": "africa-swaziland", "s": "africa/swaziland"}, {"n": "africa-zimbabwe", "s": "africa/zimbabwe"}, {"n": "africa-mali", "s": "africa/mali"}, {"n": "africa-ghana", "s": "africa/ghana"}, {"n": "africa-ivory-coast", "s": "africa/ivory-coast"}, {"n": "africa-burundi", "s": "africa/burundi"}, {"n": "africa-rwanda", "s": "africa/rwanda"}, {"n": "africa-tanzania", "s": "africa/tanzania"}, {"n": "africa-cameroon", "s": "africa/cameroon"}, {"n": "africa-chad", "s": "africa/chad"}, {"n": "africa-central-african-republic", "s": "africa/central-african-republic"}, {"n": "africa-gabon", "s": "africa/gabon"}, {"n": "africa-equatorial-guinea", "s": "africa/equatorial-guinea"}, {"n": "africa-sao-tome-and-principe", "s": "africa/sao-tome-and-principe"}, {"n": "africa-cape-verde", "s": "africa/cape-verde"}, {"n": "africa-sudan", "s": "africa/sudan"}, {"n": "africa-south-sudan", "s": "africa/south-sudan"}, {"n": "africa-libya", "s": "africa/libya"}, {"n": "africa-uganda", "s": "africa/uganda"}, {"n": "africa-djibouti", "s": "africa/djibouti"}, {"n": "africa-eritrea", "s": "africa/eritrea"}, {"n": "africa-ethiopia", "s": "africa/ethiopia"}, {"n": "africa-somalia", "s": "africa/somalia"}, {"n": "africa-kenya", "s": "africa/kenya"}, {"n": "africa-guinea", "s": "africa/guinea"}, {"n": "africa-guinea-bissau", "s": "africa/guinea-bissau"}, {"n": "africa-senegal-and-gambia", "s": "africa/senegal-and-gambia"}, {"n": "africa-liberia", "s": "africa/liberia"}, {"n": "africa-sierra-leone", "s": "africa/sierra-leone"}, {"n": "africa-tunisia", "s": "africa/tunisia"}, {"n": "africa-algeria", "s": "africa/algeria"}, {"n": "africa-madagascar", "s": "africa/madagascar"}, {"n": "africa-malawi", "s": "africa/malawi"}, {"n": "africa-mozambique", "s": "africa/mozambique"}, {"n": "africa-mauritania", "s": "africa/mauritania"}, {"n": "africa-morocco", "s": "africa/morocco"}, {"n": "africa-mauritius", "s": "africa/mauritius"}, {"n": "europe-france-reunion", "s": "europe/france/reunion"}, {"n": "europe-france-mayotte", "s": "europe/france/mayotte"}, {"n": "africa-comores", "s": "africa/comores"}, {"n": "africa-seychelles", "s": "africa/seychelles"}, {"n": "central-america-guatemala", "s": "central-america/guatemala"}, {"n": "north-america-mexico", "s": "north-america/mexico"}, {"n": "central-america-belize", "s": "central-america/belize"}, {"n": "central-america-el-salvador", "s": "central-america/el-salvador"}, {"n": "central-america-honduras", "s": "central-america/honduras"}, {"n": "central-america-nicaragua", "s": "central-america/nicaragua"}, {"n": "central-america-costa-rica", "s": "central-america/costa-rica"}, {"n": "central-america-panama", "s": "central-america/panama"}, {"n": "south-america-colombia", "s": "south-america/colombia"}, {"n": "central-america-cuba", "s": "central-america/cuba"}, {"n": "central-america-haiti-and-domrep", "s": "central-america/haiti-and-domrep"}, {"n": "central-america-jamaica", "s": "central-america/jamaica"}, {"n": "central-america-bahamas", "s": "central-america/bahamas"}, {"n": "north-america-us-puerto-rico", "s": "north-america/us/puerto-rico"}, {"n": "north-america-us-us-virgin-islands", "s": "north-america/us/us-virgin-islands"}, {"n": "europe-france-guadeloupe", "s": "europe/france/guadeloupe"}, {"n": "europe-france-martinique", "s": "europe/france/martinique"}, {"n": "europe-france-guyane", "s": "europe/france/guyane"}, {"n": "south-america-guyana", "s": "south-america/guyana"}, {"n": "south-america-suriname", "s": "south-america/suriname"}, {"n": "south-america-brazil-norte", "s": "south-america/brazil/norte"}, {"n": "south-america-venezuela", "s": "south-america/venezuela"}, {"n": "north-america-greenland", "s": "north-america/greenland"}, {"n": "europe-faroe-islands", "s": "europe/faroe-islands"}, {"n": "europe-guernsey-jersey", "s": "europe/guernsey-jersey"}, {"n": "europe-isle-of-man", "s": "europe/isle-of-man"}, {"n": "africa-canary-islands", "s": "africa/canary-islands"}, {"n": "australia-oceania-fiji", "s": "australia-oceania/fiji"}, {"n": "australia-oceania-new-caledonia", "s": "australia-oceania/new-caledonia"}, {"n": "australia-oceania-polynesie-francaise", "s": "australia-oceania/polynesie-francaise"}, {"n": "australia-oceania-solomon-islands", "s": "australia-oceania/solomon-islands"}, {"n": "australia-oceania-vanuatu", "s": "australia-oceania/vanuatu"}, {"n": "australia-oceania-micronesia", "s": "australia-oceania/micronesia"}, {"n": "australia-oceania-american-oceania", "s": "australia-oceania/american-oceania"}, {"n": "australia-oceania-marshall-islands", "s": "australia-oceania/marshall-islands"}, {"n": "australia-oceania-palau", "s": "australia-oceania/palau"}, {"n": "australia-oceania-nauru", "s": "australia-oceania/nauru"}, {"n": "australia-oceania-kiribati", "s": "australia-oceania/kiribati"}, {"n": "australia-oceania-samoa", "s": "australia-oceania/samoa"}, {"n": "australia-oceania-tonga", "s": "australia-oceania/tonga"}, {"n": "australia-oceania-cook-islands", "s": "australia-oceania/cook-islands"}, {"n": "australia-oceania-niue", "s": "australia-oceania/niue"}, {"n": "australia-oceania-tuvalu", "s": "australia-oceania/tuvalu"}, {"n": "australia-oceania-wallis-et-futuna", "s": "australia-oceania/wallis-et-futuna"}, {"n": "australia-oceania-tokelau", "s": "australia-oceania/tokelau"}]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Lista de todos os pacotes
+        run: python3 scripts/pacotes.py
+      - name: Preciso deste extrato?   # só alguns países: baixa só os deles e os dos vizinhos
+        id: q
+        run: |
+          P="${{ github.event.inputs.paises }}"
+          python3 - "$P" "${{ matrix.f.s }}" >> $GITHUB_OUTPUT <<'PY'
+          import json, sys
+          pk = {p['id']: p for p in json.load(open('pacotes.json')) if p['id'] != 'base'}
+          q = [x for x in sys.argv[1].split(',') if x in pk]
+          s = {x for i in q for j in [i] + pk[i]['nb'] for x in pk[j]['src']}
+          print('sim=1' if not q or sys.argv[2] in s else 'sim=')
+          PY
+      - name: Baixar ${{ matrix.f.s }} (Geofabrik)
+        if: steps.q.outputs.sim
+        run: |
+          sudo mkdir -p /mnt/fontes && sudo chown -R $USER /mnt/fontes
+          sudo apt-get update -qq && sudo apt-get install -y -qq aria2 || true
+          U=https://download.geofabrik.de/${{ matrix.f.s }}
+          N=${{ matrix.f.n }}
+          # 4 ligações (aria2c); se a Geofabrik recusar, uma só (curl)
+          aria2c --console-log-level=warn --summary-interval=120 -x 2 -s 2 -k 50M --max-tries=10 --retry-wait=60 -d /mnt/fontes -o $N.osm.pbf $U-latest.osm.pbf || { rm -f /mnt/fontes/$N.osm.pbf*; curl -sSfL --retry 12 --retry-all-errors --retry-delay 60 -o /mnt/fontes/$N.osm.pbf $U-latest.osm.pbf; }
+          curl -sSfL --retry 12 --retry-all-errors --retry-delay 60 -o /mnt/fontes/$N.poly $U.poly
+          ls -la /mnt/fontes
+      - uses: actions/upload-artifact@v4
+        if: steps.q.outputs.sim
+        with: { name: 'fonte-${{ matrix.f.n }}', path: /mnt/fontes, compression-level: 0, retention-days: 2 }
+
+  dados:
+    needs: fonte
+    if: ${{ !cancelled() && github.event.inputs.paises != 'lista' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        id: ["af", "am", "az", "ge", "bd", "bt", "kh", "cn", "tl", "in", "id", "ir", "iq", "il", "jp", "jo", "kg", "la", "lb", "my", "mv", "mn", "mm", "np", "kp", "pk", "ph", "kr", "lk", "sy", "tw", "tj", "th", "tm", "uz", "vn", "ye", "ru-ce", "ru-no", "ru-su", "ru-ca", "ru-vo", "ru-ur", "ru-si", "ru-eo", "ru-kg", "ao", "bj", "bw", "bf", "bi", "cm", "cv", "cf", "td", "cd", "cg", "dj", "eg", "et", "ga", "gh", "gn", "gw", "ci", "ke", "lr", "ly", "mg", "mw", "ml", "mr", "mz", "na", "ne", "ng", "rw", "sn", "sl", "so", "za", "ss", "sd", "tz", "tg", "ug", "zm", "zw", "oi", "gt", "bz", "sv", "hn", "ni", "cr", "pa", "cu", "do", "jm", "bs", "pr", "gp", "gf", "gl", "fo", "gg", "es-ic", "pg", "fj", "nc", "pf", "oc", "oc-n", "oc-s"]
+    steps:
+      - name: Este país?
+        id: q
+        run: |
+          P="${{ github.event.inputs.paises }}"
+          if [ -z "$P" ] || echo ",$P," | grep -q ",${{ matrix.id }},"; then echo "sim=1" >> $GITHUB_OUTPUT; fi
+      - uses: actions/checkout@v4
+        if: steps.q.outputs.sim
+      - name: Lista de todos os pacotes
+        if: steps.q.outputs.sim
+        run: python3 scripts/pacotes.py
+      - name: Libertar espaço no disco
+        if: steps.q.outputs.sim
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          docker image prune -af || true
+          sudo mkdir -p /mnt/saida /mnt/fontes && sudo chown -R $USER /mnt/saida /mnt/fontes
+          df -h / /mnt
+      - name: Ferramentas
+        if: steps.q.outputs.sim
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq osmium-tool && pip install --quiet shapely
+      - name: Que extratos (o do país e os dos vizinhos)
+        if: steps.q.outputs.sim
+        id: f
+        run: |
+          L=$(python3 scripts/preparar.py --fontes pacotes.json ${{ matrix.id }} | tr ' ' ',')
+          case "$L" in *,*) ;; *) L="$L,$L";; esac   # chaves com um só nome não se expandem
+          echo "lista=$L" >> $GITHUB_OUTPUT; echo "$L"
+      - uses: actions/download-artifact@v4   # do trabalho "fonte" desta mesma execução (rápido, dentro do GitHub)
+        if: steps.q.outputs.sim
+        with: { pattern: 'fonte-{${{ steps.f.outputs.lista }}}', path: /mnt/fontes, merge-multiple: true }
+      - name: Cortar 20 km dos vizinhos
+        if: steps.q.outputs.sim
+        run: python3 scripts/preparar.py pacotes.json /mnt/fontes /mnt/saida ${{ matrix.id }} && (sudo rm -rf /mnt/fontes || true) && du -sh /mnt/saida/*
+      - uses: actions/upload-artifact@v4
+        if: steps.q.outputs.sim
+        with: { name: 'dados-${{ matrix.id }}', path: '/mnt/saida/${{ matrix.id }}', compression-level: 0, retention-days: 3 }
+
+  pais:
+    needs: dados
+    if: ${{ !cancelled() && github.event.inputs.paises != 'lista' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        id: ["af", "am", "az", "ge", "bd", "bt", "kh", "cn", "tl", "in", "id", "ir", "iq", "il", "jp", "jo", "kg", "la", "lb", "my", "mv", "mn", "mm", "np", "kp", "pk", "ph", "kr", "lk", "sy", "tw", "tj", "th", "tm", "uz", "vn", "ye", "ru-ce", "ru-no", "ru-su", "ru-ca", "ru-vo", "ru-ur", "ru-si", "ru-eo", "ru-kg", "ao", "bj", "bw", "bf", "bi", "cm", "cv", "cf", "td", "cd", "cg", "dj", "eg", "et", "ga", "gh", "gn", "gw", "ci", "ke", "lr", "ly", "mg", "mw", "ml", "mr", "mz", "na", "ne", "ng", "rw", "sn", "sl", "so", "za", "ss", "sd", "tz", "tg", "ug", "zm", "zw", "oi", "gt", "bz", "sv", "hn", "ni", "cr", "pa", "cu", "do", "jm", "bs", "pr", "gp", "gf", "gl", "fo", "gg", "es-ic", "pg", "fj", "nc", "pf", "oc", "oc-n", "oc-s"]
+        parte: [rota, mapa]
+    steps:
+      - name: Este país?
+        id: q
+        run: |
+          P="${{ github.event.inputs.paises }}"
+          if [ -z "$P" ] || echo ",$P," | grep -q ",${{ matrix.id }},"; then echo "sim=1" >> $GITHUB_OUTPUT; fi
+      - uses: actions/checkout@v4
+        if: steps.q.outputs.sim
+      - name: Lista de todos os pacotes
+        if: steps.q.outputs.sim
+        run: python3 scripts/pacotes.py
+      - if: steps.q.outputs.sim
+        name: Libertar espaço no disco
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL /usr/local/share/boost
+          docker image prune -af || true
+          sudo mkdir -p /mnt/saida /mnt/fontes && sudo chown -R $USER /mnt/saida /mnt/fontes
+          df -h / /mnt
+      - uses: actions/download-artifact@v4
+        if: steps.q.outputs.sim
+        with: { name: 'dados-${{ matrix.id }}', path: dados }
+      - name: Ferramentas
+        if: steps.q.outputs.sim
+        run: |
+          sudo apt-get update -qq && sudo apt-get install -y -qq osmium-tool
+          pip install --quiet osmium shapely
+          mkdir -p saida
+      - name: Rota de camião (Valhalla 3.6.3, igual ao motor do app) + passagens de fronteira
+        if: steps.q.outputs.sim && matrix.parte == 'rota'
+        run: |
+          I=${{ matrix.id }}
+          osmium tags-filter dados/mais.osm.pbf w/highway=motorway,trunk,primary -o dados/estradas.osm.pbf --overwrite
+          python3 scripts/fronteiras.py dados/estradas.osm.pbf dados/pais.geojson dados/vizinhos.geojson saida/$I-info.json
+          rm dados/estradas.osm.pbf
+          # limites de peso franceses (maxweightrating) e túneis ADR (hazmat:adr_tunnel_cat) que o Valhalla não lê → maxweight / hgv=destination / hazmat=no (scripts/pesos_camiao.py)
+          osmium tags-filter -R dados/mais.osm.pbf w/maxweightrating w/maxweightrating:hgv w/hazmat:adr_tunnel_cat -o dados/peso-sel.osm.pbf --overwrite
+          python3 scripts/pesos_camiao.py dados/peso-sel.osm.pbf dados/peso.osc
+          osmium apply-changes dados/mais.osm.pbf dados/peso.osc -o dados/rota.osm.pbf --overwrite
+          rm -f dados/peso-sel.osm.pbf dados/peso.osc
+          docker run --rm -v "$PWD/dados:/data" ghcr.io/valhalla/valhalla:3.6.3 bash -c '
+            set -e; cd /data
+            valhalla_build_config --mjolnir-tile-dir /data/rota --mjolnir-tile-extract /data/rota.tar --mjolnir-admin /data/admin.sqlite --mjolnir-timezone /data/tz.sqlite --mjolnir-concurrency 4 > valhalla.json
+            valhalla_build_admins -c valhalla.json mais.osm.pbf
+            valhalla_build_timezones > tz.sqlite || true
+            valhalla_build_tiles -c valhalla.json rota.osm.pbf
+            valhalla_build_extract -c valhalla.json -v --overwrite
+            rm -rf /data/rota /data/rota.osm.pbf'
+          sudo mv dados/rota.tar saida/$I-rota.tar
+      - name: Mapa (PMTiles, só o país + 20 km) e busca (só o país)
+        if: steps.q.outputs.sim && matrix.parte == 'mapa'
+        run: |
+          I=${{ matrix.id }}
+          CC=$(python3 -c "import json;print(','.join(next(p['countries'] for p in json.load(open('pacotes.json')) if p['id']=='$I')))")
+          osmium extract -p dados/pais.geojson dados/mais.osm.pbf -o dados/pais.osm.pbf --overwrite
+          python3 scripts/busca.py dados/pais.osm.pbf saida/$I-busca.sqlite $CC
+          rm dados/pais.osm.pbf
+          curl -sSfL -o planetiler.jar https://github.com/onthegomap/planetiler/releases/latest/download/planetiler.jar
+          java -Xmx10g -jar planetiler.jar --osm-path=dados/mais.osm.pbf --polygon=dados/pais.poly --download --output=saida/$I-mapa.pmtiles --maxzoom=14 --nodemap-type=sparsearray --storage=mmap --force
+          rm -rf data/sources data/tmp
+      - if: steps.q.outputs.sim
+        name: Partir ficheiros maiores que 1,9 GB e publicar
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd saida
+          for f in *; do s=$(stat -c %s "$f"); if [ "$s" -gt 1900000000 ]; then split -b 1900000000 -d -a 1 "$f" "$f.part"; rm "$f"; fi; done
+          ls -la
+          cd .. && python3 scripts/publicar.py saida
+
+  lista:
+    needs: pais
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Lista de todos os pacotes
+        run: python3 scripts/pacotes.py
+      - name: Estilos e letras (base.zip) + lista para o app (manifest.json)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          mkdir -p saida info
+          gh release download mapas -p '*-info.json' -D info --clobber || true
+          gh release download mapas-mundo -p '*-info.json' -D info --clobber || true
+          gh api repos/${{ github.repository }}/releases/tags/mapas > assets.json
+          gh api repos/${{ github.repository }}/releases/tags/mapas-mundo > assets-mundo.json   # se falhar, para aqui: sem ela o app perdia esses países da lista
+          python3 scripts/manifest.py pacotes.json assets.json,assets-mundo.json info saida/manifest.json
+          gh release upload mapas saida/manifest.json --clobber

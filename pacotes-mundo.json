@@ -1,0 +1,1784 @@
+[
+ {
+  "id": "af",
+  "name": "Afeganistão",
+  "countries": [
+   "af"
+  ],
+  "src": [
+   "asia/afghanistan"
+  ],
+  "nb": [
+   "ir",
+   "pk",
+   "tm",
+   "uz",
+   "tj",
+   "cn"
+  ]
+ },
+ {
+  "id": "am",
+  "name": "Armênia",
+  "countries": [
+   "am"
+  ],
+  "src": [
+   "asia/armenia"
+  ],
+  "nb": [
+   "ge",
+   "az",
+   "ir",
+   "tr"
+  ]
+ },
+ {
+  "id": "az",
+  "name": "Azerbaijão",
+  "countries": [
+   "az"
+  ],
+  "src": [
+   "asia/azerbaijan"
+  ],
+  "nb": [
+   "ge",
+   "am",
+   "ir",
+   "ru-ca",
+   "tr"
+  ]
+ },
+ {
+  "id": "ge",
+  "name": "Geórgia",
+  "countries": [
+   "ge"
+  ],
+  "src": [
+   "europe/georgia"
+  ],
+  "nb": [
+   "tr",
+   "am",
+   "az",
+   "ru-ca"
+  ]
+ },
+ {
+  "id": "bd",
+  "name": "Bangladesh",
+  "countries": [
+   "bd"
+  ],
+  "src": [
+   "asia/bangladesh"
+  ],
+  "nb": [
+   "in",
+   "mm"
+  ]
+ },
+ {
+  "id": "bt",
+  "name": "Butão",
+  "countries": [
+   "bt"
+  ],
+  "src": [
+   "asia/bhutan"
+  ],
+  "nb": [
+   "in"
+  ]
+ },
+ {
+  "id": "kh",
+  "name": "Camboja",
+  "countries": [
+   "kh"
+  ],
+  "src": [
+   "asia/cambodia"
+  ],
+  "nb": [
+   "th",
+   "la",
+   "vn"
+  ]
+ },
+ {
+  "id": "cn",
+  "name": "China",
+  "countries": [
+   "cn",
+   "hk",
+   "mo"
+  ],
+  "src": [
+   "asia/china"
+  ],
+  "nb": [
+   "kz",
+   "kg",
+   "tj",
+   "af",
+   "pk",
+   "in",
+   "np",
+   "bt",
+   "mm",
+   "la",
+   "vn",
+   "mn",
+   "ru-eo",
+   "ru-si",
+   "kp"
+  ]
+ },
+ {
+  "id": "tl",
+  "name": "Timor-Leste",
+  "countries": [
+   "tl"
+  ],
+  "src": [
+   "asia/east-timor"
+  ],
+  "nb": [
+   "id"
+  ]
+ },
+ {
+  "id": "in",
+  "name": "Índia",
+  "countries": [
+   "in"
+  ],
+  "src": [
+   "asia/india"
+  ],
+  "nb": [
+   "pk",
+   "np",
+   "bt",
+   "bd",
+   "mm",
+   "cn"
+  ]
+ },
+ {
+  "id": "id",
+  "name": "Indonésia",
+  "countries": [
+   "id"
+  ],
+  "src": [
+   "asia/indonesia"
+  ],
+  "nb": [
+   "my",
+   "tl",
+   "pg"
+  ]
+ },
+ {
+  "id": "ir",
+  "name": "Irã",
+  "countries": [
+   "ir"
+  ],
+  "src": [
+   "asia/iran"
+  ],
+  "nb": [
+   "iq",
+   "tr",
+   "am",
+   "az",
+   "tm",
+   "af",
+   "pk"
+  ]
+ },
+ {
+  "id": "iq",
+  "name": "Iraque",
+  "countries": [
+   "iq"
+  ],
+  "src": [
+   "asia/iraq"
+  ],
+  "nb": [
+   "ir",
+   "tr",
+   "sy",
+   "jo",
+   "gcc"
+  ]
+ },
+ {
+  "id": "il",
+  "name": "Israel e Palestina",
+  "countries": [
+   "il",
+   "ps"
+  ],
+  "src": [
+   "asia/israel-and-palestine"
+  ],
+  "nb": [
+   "jo",
+   "lb",
+   "sy",
+   "eg"
+  ]
+ },
+ {
+  "id": "jp",
+  "name": "Japão",
+  "countries": [
+   "jp"
+  ],
+  "src": [
+   "asia/japan"
+  ],
+  "nb": []
+ },
+ {
+  "id": "jo",
+  "name": "Jordânia",
+  "countries": [
+   "jo"
+  ],
+  "src": [
+   "asia/jordan"
+  ],
+  "nb": [
+   "il",
+   "sy",
+   "iq",
+   "gcc"
+  ]
+ },
+ {
+  "id": "kg",
+  "name": "Quirguistão",
+  "countries": [
+   "kg"
+  ],
+  "src": [
+   "asia/kyrgyzstan"
+  ],
+  "nb": [
+   "kz",
+   "uz",
+   "tj",
+   "cn"
+  ]
+ },
+ {
+  "id": "la",
+  "name": "Laos",
+  "countries": [
+   "la"
+  ],
+  "src": [
+   "asia/laos"
+  ],
+  "nb": [
+   "th",
+   "vn",
+   "kh",
+   "cn",
+   "mm"
+  ]
+ },
+ {
+  "id": "lb",
+  "name": "Líbano",
+  "countries": [
+   "lb"
+  ],
+  "src": [
+   "asia/lebanon"
+  ],
+  "nb": [
+   "sy",
+   "il"
+  ]
+ },
+ {
+  "id": "my",
+  "name": "Malásia, Singapura e Brunei",
+  "countries": [
+   "my",
+   "sg",
+   "bn"
+  ],
+  "src": [
+   "asia/malaysia-singapore-brunei"
+  ],
+  "nb": [
+   "th",
+   "id"
+  ]
+ },
+ {
+  "id": "mv",
+  "name": "Maldivas",
+  "countries": [
+   "mv"
+  ],
+  "src": [
+   "asia/maldives"
+  ],
+  "nb": []
+ },
+ {
+  "id": "mn",
+  "name": "Mongólia",
+  "countries": [
+   "mn"
+  ],
+  "src": [
+   "asia/mongolia"
+  ],
+  "nb": [
+   "cn",
+   "ru-si",
+   "ru-eo"
+  ]
+ },
+ {
+  "id": "mm",
+  "name": "Mianmar",
+  "countries": [
+   "mm"
+  ],
+  "src": [
+   "asia/myanmar"
+  ],
+  "nb": [
+   "th",
+   "la",
+   "cn",
+   "in",
+   "bd"
+  ]
+ },
+ {
+  "id": "np",
+  "name": "Nepal",
+  "countries": [
+   "np"
+  ],
+  "src": [
+   "asia/nepal"
+  ],
+  "nb": [
+   "in",
+   "cn"
+  ]
+ },
+ {
+  "id": "kp",
+  "name": "Coreia do Norte",
+  "countries": [
+   "kp"
+  ],
+  "src": [
+   "asia/north-korea"
+  ],
+  "nb": [
+   "cn",
+   "kr",
+   "ru-eo"
+  ]
+ },
+ {
+  "id": "pk",
+  "name": "Paquistão",
+  "countries": [
+   "pk"
+  ],
+  "src": [
+   "asia/pakistan"
+  ],
+  "nb": [
+   "in",
+   "af",
+   "ir",
+   "cn"
+  ]
+ },
+ {
+  "id": "ph",
+  "name": "Filipinas",
+  "countries": [
+   "ph"
+  ],
+  "src": [
+   "asia/philippines"
+  ],
+  "nb": []
+ },
+ {
+  "id": "kr",
+  "name": "Coreia do Sul",
+  "countries": [
+   "kr"
+  ],
+  "src": [
+   "asia/south-korea"
+  ],
+  "nb": [
+   "kp"
+  ]
+ },
+ {
+  "id": "lk",
+  "name": "Sri Lanka",
+  "countries": [
+   "lk"
+  ],
+  "src": [
+   "asia/sri-lanka"
+  ],
+  "nb": []
+ },
+ {
+  "id": "sy",
+  "name": "Síria",
+  "countries": [
+   "sy"
+  ],
+  "src": [
+   "asia/syria"
+  ],
+  "nb": [
+   "tr",
+   "iq",
+   "jo",
+   "lb",
+   "il"
+  ]
+ },
+ {
+  "id": "tw",
+  "name": "Taiwan",
+  "countries": [
+   "tw"
+  ],
+  "src": [
+   "asia/taiwan"
+  ],
+  "nb": []
+ },
+ {
+  "id": "tj",
+  "name": "Tajiquistão",
+  "countries": [
+   "tj"
+  ],
+  "src": [
+   "asia/tajikistan"
+  ],
+  "nb": [
+   "uz",
+   "kg",
+   "af",
+   "cn"
+  ]
+ },
+ {
+  "id": "th",
+  "name": "Tailândia",
+  "countries": [
+   "th"
+  ],
+  "src": [
+   "asia/thailand"
+  ],
+  "nb": [
+   "mm",
+   "la",
+   "kh",
+   "my"
+  ]
+ },
+ {
+  "id": "tm",
+  "name": "Turcomenistão",
+  "countries": [
+   "tm"
+  ],
+  "src": [
+   "asia/turkmenistan"
+  ],
+  "nb": [
+   "kz",
+   "uz",
+   "ir",
+   "af"
+  ]
+ },
+ {
+  "id": "uz",
+  "name": "Uzbequistão",
+  "countries": [
+   "uz"
+  ],
+  "src": [
+   "asia/uzbekistan"
+  ],
+  "nb": [
+   "kz",
+   "kg",
+   "tj",
+   "tm",
+   "af"
+  ]
+ },
+ {
+  "id": "vn",
+  "name": "Vietnã",
+  "countries": [
+   "vn"
+  ],
+  "src": [
+   "asia/vietnam"
+  ],
+  "nb": [
+   "cn",
+   "la",
+   "kh"
+  ]
+ },
+ {
+  "id": "ye",
+  "name": "Iêmen",
+  "countries": [
+   "ye"
+  ],
+  "src": [
+   "asia/yemen"
+  ],
+  "nb": [
+   "gcc"
+  ]
+ },
+ {
+  "id": "ru-ce",
+  "name": "Rússia – Centro",
+  "countries": [
+   "ru"
+  ],
+  "src": [
+   "russia/central-fed-district"
+  ],
+  "nb": [
+   "ru-no",
+   "ru-vo",
+   "ru-su",
+   "ua",
+   "by"
+  ]
+ },
+ {
+  "id": "ru-no",
+  "name": "Rússia – Noroeste",
+  "countries": [
+   "ru"
+  ],
+  "src": [
+   "russia/northwestern-fed-district"
+  ],
+  "nb": [
+   "ru-ce",
+   "ru-vo",
+   "ru-ur",
+   "fi",
+   "ee",
+   "lv",
+   "by",
+   "no"
+  ]
+ },
+ {
+  "id": "ru-su",
+  "name": "Rússia – Sul",
+  "countries": [
+   "ru"
+  ],
+  "src": [
+   "russia/south-fed-district"
+  ],
+  "nb": [
+   "ru-ce",
+   "ru-vo",
+   "ru-ca",
+   "ua",
+   "kz",
+   "ge"
+  ]
+ },
+ {
+  "id": "ru-ca",
+  "name": "Rússia – Cáucaso do Norte",
+  "countries": [
+   "ru"
+  ],
+  "src": [
+   "russia/north-caucasus-fed-district"
+  ],
+  "nb": [
+   "ru-su",
+   "ge",
+   "az"
+  ]
+ },
+ {
+  "id": "ru-vo",
+  "name": "Rússia – Volga",
+  "countries": [
+   "ru"
+  ],
+  "src": [
+   "russia/volga-fed-district"
+  ],
+  "nb": [
+   "ru-ce",
+   "ru-no",
+   "ru-su",
+   "ru-ur",
+   "kz"
+  ]
+ },
+ {
+  "id": "ru-ur",
+  "name": "Rússia – Urais",
+  "countries": [
+   "ru"
+  ],
+  "src": [
+   "russia/ural-fed-district"
+  ],
+  "nb": [
+   "ru-vo",
+   "ru-no",
+   "ru-si",
+   "kz"
+  ]
+ },
+ {
+  "id": "ru-si",
+  "name": "Rússia – Sibéria",
+  "countries": [
+   "ru"
+  ],
+  "src": [
+   "russia/siberian-fed-district"
+  ],
+  "nb": [
+   "ru-ur",
+   "ru-eo",
+   "kz",
+   "mn",
+   "cn"
+  ]
+ },
+ {
+  "id": "ru-eo",
+  "name": "Rússia – Extremo Oriente",
+  "countries": [
+   "ru"
+  ],
+  "src": [
+   "russia/far-eastern-fed-district"
+  ],
+  "nb": [
+   "ru-si",
+   "cn",
+   "mn",
+   "kp"
+  ]
+ },
+ {
+  "id": "ru-kg",
+  "name": "Rússia – Kaliningrado",
+  "countries": [
+   "ru"
+  ],
+  "src": [
+   "russia/kaliningrad"
+  ],
+  "nb": [
+   "pl",
+   "lt"
+  ]
+ },
+ {
+  "id": "ao",
+  "name": "Angola",
+  "countries": [
+   "ao"
+  ],
+  "src": [
+   "africa/angola"
+  ],
+  "nb": [
+   "cd",
+   "cg",
+   "zm",
+   "na"
+  ]
+ },
+ {
+  "id": "bj",
+  "name": "Benim",
+  "countries": [
+   "bj"
+  ],
+  "src": [
+   "africa/benin"
+  ],
+  "nb": [
+   "tg",
+   "bf",
+   "ne",
+   "ng"
+  ]
+ },
+ {
+  "id": "bw",
+  "name": "Botsuana",
+  "countries": [
+   "bw"
+  ],
+  "src": [
+   "africa/botswana"
+  ],
+  "nb": [
+   "za",
+   "na",
+   "zw",
+   "zm"
+  ]
+ },
+ {
+  "id": "bf",
+  "name": "Burkina Faso",
+  "countries": [
+   "bf"
+  ],
+  "src": [
+   "africa/burkina-faso"
+  ],
+  "nb": [
+   "ml",
+   "ne",
+   "bj",
+   "tg",
+   "gh",
+   "ci"
+  ]
+ },
+ {
+  "id": "bi",
+  "name": "Burundi",
+  "countries": [
+   "bi"
+  ],
+  "src": [
+   "africa/burundi"
+  ],
+  "nb": [
+   "rw",
+   "tz",
+   "cd"
+  ]
+ },
+ {
+  "id": "cm",
+  "name": "Camarões",
+  "countries": [
+   "cm"
+  ],
+  "src": [
+   "africa/cameroon"
+  ],
+  "nb": [
+   "ng",
+   "td",
+   "cf",
+   "cg",
+   "ga"
+  ]
+ },
+ {
+  "id": "cv",
+  "name": "Cabo Verde",
+  "countries": [
+   "cv"
+  ],
+  "src": [
+   "africa/cape-verde"
+  ],
+  "nb": []
+ },
+ {
+  "id": "cf",
+  "name": "República Centro-Africana",
+  "countries": [
+   "cf"
+  ],
+  "src": [
+   "africa/central-african-republic"
+  ],
+  "nb": [
+   "cm",
+   "td",
+   "sd",
+   "ss",
+   "cd",
+   "cg"
+  ]
+ },
+ {
+  "id": "td",
+  "name": "Chade",
+  "countries": [
+   "td"
+  ],
+  "src": [
+   "africa/chad"
+  ],
+  "nb": [
+   "ly",
+   "sd",
+   "cf",
+   "cm",
+   "ng",
+   "ne"
+  ]
+ },
+ {
+  "id": "cd",
+  "name": "República Democrática do Congo",
+  "countries": [
+   "cd"
+  ],
+  "src": [
+   "africa/congo-democratic-republic"
+  ],
+  "nb": [
+   "cg",
+   "cf",
+   "ss",
+   "ug",
+   "rw",
+   "bi",
+   "tz",
+   "zm",
+   "ao"
+  ]
+ },
+ {
+  "id": "cg",
+  "name": "Congo",
+  "countries": [
+   "cg"
+  ],
+  "src": [
+   "africa/congo-brazzaville"
+  ],
+  "nb": [
+   "ga",
+   "cm",
+   "cf",
+   "cd",
+   "ao"
+  ]
+ },
+ {
+  "id": "dj",
+  "name": "Djibuti e Eritreia",
+  "countries": [
+   "dj",
+   "er"
+  ],
+  "src": [
+   "africa/djibouti",
+   "africa/eritrea"
+  ],
+  "nb": [
+   "et",
+   "so",
+   "sd"
+  ]
+ },
+ {
+  "id": "eg",
+  "name": "Egito",
+  "countries": [
+   "eg"
+  ],
+  "src": [
+   "africa/egypt"
+  ],
+  "nb": [
+   "ly",
+   "sd",
+   "il"
+  ]
+ },
+ {
+  "id": "et",
+  "name": "Etiópia",
+  "countries": [
+   "et"
+  ],
+  "src": [
+   "africa/ethiopia"
+  ],
+  "nb": [
+   "dj",
+   "so",
+   "ke",
+   "ss",
+   "sd"
+  ]
+ },
+ {
+  "id": "ga",
+  "name": "Gabão, Guiné Equatorial e São Tomé",
+  "countries": [
+   "ga",
+   "gq",
+   "st"
+  ],
+  "src": [
+   "africa/gabon",
+   "africa/equatorial-guinea",
+   "africa/sao-tome-and-principe"
+  ],
+  "nb": [
+   "cm",
+   "cg"
+  ]
+ },
+ {
+  "id": "gh",
+  "name": "Gana",
+  "countries": [
+   "gh"
+  ],
+  "src": [
+   "africa/ghana"
+  ],
+  "nb": [
+   "ci",
+   "bf",
+   "tg"
+  ]
+ },
+ {
+  "id": "gn",
+  "name": "Guiné",
+  "countries": [
+   "gn"
+  ],
+  "src": [
+   "africa/guinea"
+  ],
+  "nb": [
+   "gw",
+   "sn",
+   "ml",
+   "ci",
+   "lr",
+   "sl"
+  ]
+ },
+ {
+  "id": "gw",
+  "name": "Guiné-Bissau",
+  "countries": [
+   "gw"
+  ],
+  "src": [
+   "africa/guinea-bissau"
+  ],
+  "nb": [
+   "sn",
+   "gn"
+  ]
+ },
+ {
+  "id": "ci",
+  "name": "Costa do Marfim",
+  "countries": [
+   "ci"
+  ],
+  "src": [
+   "africa/ivory-coast"
+  ],
+  "nb": [
+   "lr",
+   "gn",
+   "ml",
+   "bf",
+   "gh"
+  ]
+ },
+ {
+  "id": "ke",
+  "name": "Quênia",
+  "countries": [
+   "ke"
+  ],
+  "src": [
+   "africa/kenya"
+  ],
+  "nb": [
+   "tz",
+   "ug",
+   "ss",
+   "et",
+   "so"
+  ]
+ },
+ {
+  "id": "lr",
+  "name": "Libéria",
+  "countries": [
+   "lr"
+  ],
+  "src": [
+   "africa/liberia"
+  ],
+  "nb": [
+   "sl",
+   "gn",
+   "ci"
+  ]
+ },
+ {
+  "id": "ly",
+  "name": "Líbia",
+  "countries": [
+   "ly"
+  ],
+  "src": [
+   "africa/libya"
+  ],
+  "nb": [
+   "tn",
+   "dz",
+   "ne",
+   "td",
+   "sd",
+   "eg"
+  ]
+ },
+ {
+  "id": "mg",
+  "name": "Madagascar",
+  "countries": [
+   "mg"
+  ],
+  "src": [
+   "africa/madagascar"
+  ],
+  "nb": []
+ },
+ {
+  "id": "mw",
+  "name": "Malaui",
+  "countries": [
+   "mw"
+  ],
+  "src": [
+   "africa/malawi"
+  ],
+  "nb": [
+   "tz",
+   "zm",
+   "mz"
+  ]
+ },
+ {
+  "id": "ml",
+  "name": "Mali",
+  "countries": [
+   "ml"
+  ],
+  "src": [
+   "africa/mali"
+  ],
+  "nb": [
+   "dz",
+   "ne",
+   "bf",
+   "ci",
+   "gn",
+   "sn",
+   "mr"
+  ]
+ },
+ {
+  "id": "mr",
+  "name": "Mauritânia",
+  "countries": [
+   "mr"
+  ],
+  "src": [
+   "africa/mauritania"
+  ],
+  "nb": [
+   "ma",
+   "dz",
+   "ml",
+   "sn"
+  ]
+ },
+ {
+  "id": "mz",
+  "name": "Moçambique",
+  "countries": [
+   "mz"
+  ],
+  "src": [
+   "africa/mozambique"
+  ],
+  "nb": [
+   "tz",
+   "mw",
+   "zm",
+   "zw",
+   "za"
+  ]
+ },
+ {
+  "id": "na",
+  "name": "Namíbia",
+  "countries": [
+   "na"
+  ],
+  "src": [
+   "africa/namibia"
+  ],
+  "nb": [
+   "ao",
+   "zm",
+   "bw",
+   "za"
+  ]
+ },
+ {
+  "id": "ne",
+  "name": "Níger",
+  "countries": [
+   "ne"
+  ],
+  "src": [
+   "africa/niger"
+  ],
+  "nb": [
+   "dz",
+   "ly",
+   "td",
+   "ng",
+   "bj",
+   "bf",
+   "ml"
+  ]
+ },
+ {
+  "id": "ng",
+  "name": "Nigéria",
+  "countries": [
+   "ng"
+  ],
+  "src": [
+   "africa/nigeria"
+  ],
+  "nb": [
+   "bj",
+   "ne",
+   "td",
+   "cm"
+  ]
+ },
+ {
+  "id": "rw",
+  "name": "Ruanda",
+  "countries": [
+   "rw"
+  ],
+  "src": [
+   "africa/rwanda"
+  ],
+  "nb": [
+   "ug",
+   "tz",
+   "bi",
+   "cd"
+  ]
+ },
+ {
+  "id": "sn",
+  "name": "Senegal e Gâmbia",
+  "countries": [
+   "sn",
+   "gm"
+  ],
+  "src": [
+   "africa/senegal-and-gambia"
+  ],
+  "nb": [
+   "mr",
+   "ml",
+   "gn",
+   "gw"
+  ]
+ },
+ {
+  "id": "sl",
+  "name": "Serra Leoa",
+  "countries": [
+   "sl"
+  ],
+  "src": [
+   "africa/sierra-leone"
+  ],
+  "nb": [
+   "gn",
+   "lr"
+  ]
+ },
+ {
+  "id": "so",
+  "name": "Somália",
+  "countries": [
+   "so"
+  ],
+  "src": [
+   "africa/somalia"
+  ],
+  "nb": [
+   "dj",
+   "et",
+   "ke"
+  ]
+ },
+ {
+  "id": "za",
+  "name": "África do Sul, Lesoto e Essuatíni",
+  "countries": [
+   "za",
+   "ls",
+   "sz"
+  ],
+  "src": [
+   "africa/south-africa",
+   "africa/lesotho",
+   "africa/swaziland"
+  ],
+  "nb": [
+   "na",
+   "bw",
+   "zw",
+   "mz"
+  ]
+ },
+ {
+  "id": "ss",
+  "name": "Sudão do Sul",
+  "countries": [
+   "ss"
+  ],
+  "src": [
+   "africa/south-sudan"
+  ],
+  "nb": [
+   "sd",
+   "et",
+   "ke",
+   "ug",
+   "cd",
+   "cf"
+  ]
+ },
+ {
+  "id": "sd",
+  "name": "Sudão",
+  "countries": [
+   "sd"
+  ],
+  "src": [
+   "africa/sudan"
+  ],
+  "nb": [
+   "eg",
+   "ly",
+   "td",
+   "cf",
+   "ss",
+   "et",
+   "dj"
+  ]
+ },
+ {
+  "id": "tz",
+  "name": "Tanzânia",
+  "countries": [
+   "tz"
+  ],
+  "src": [
+   "africa/tanzania"
+  ],
+  "nb": [
+   "ke",
+   "ug",
+   "rw",
+   "bi",
+   "cd",
+   "zm",
+   "mw",
+   "mz"
+  ]
+ },
+ {
+  "id": "tg",
+  "name": "Togo",
+  "countries": [
+   "tg"
+  ],
+  "src": [
+   "africa/togo"
+  ],
+  "nb": [
+   "gh",
+   "bf",
+   "bj"
+  ]
+ },
+ {
+  "id": "ug",
+  "name": "Uganda",
+  "countries": [
+   "ug"
+  ],
+  "src": [
+   "africa/uganda"
+  ],
+  "nb": [
+   "ke",
+   "ss",
+   "cd",
+   "rw",
+   "tz"
+  ]
+ },
+ {
+  "id": "zm",
+  "name": "Zâmbia",
+  "countries": [
+   "zm"
+  ],
+  "src": [
+   "africa/zambia"
+  ],
+  "nb": [
+   "cd",
+   "tz",
+   "mw",
+   "mz",
+   "zw",
+   "bw",
+   "na",
+   "ao"
+  ]
+ },
+ {
+  "id": "zw",
+  "name": "Zimbábue",
+  "countries": [
+   "zw"
+  ],
+  "src": [
+   "africa/zimbabwe"
+  ],
+  "nb": [
+   "zm",
+   "mz",
+   "za",
+   "bw"
+  ]
+ },
+ {
+  "id": "oi",
+  "name": "Ilhas do Índico",
+  "countries": [
+   "mu",
+   "re",
+   "yt",
+   "km",
+   "sc"
+  ],
+  "src": [
+   "africa/mauritius",
+   "europe/france/reunion",
+   "europe/france/mayotte",
+   "africa/comores",
+   "africa/seychelles"
+  ],
+  "nb": []
+ },
+ {
+  "id": "gt",
+  "name": "Guatemala",
+  "countries": [
+   "gt"
+  ],
+  "src": [
+   "central-america/guatemala"
+  ],
+  "nb": [
+   "mx",
+   "bz",
+   "sv",
+   "hn"
+  ]
+ },
+ {
+  "id": "bz",
+  "name": "Belize",
+  "countries": [
+   "bz"
+  ],
+  "src": [
+   "central-america/belize"
+  ],
+  "nb": [
+   "mx",
+   "gt"
+  ]
+ },
+ {
+  "id": "sv",
+  "name": "El Salvador",
+  "countries": [
+   "sv"
+  ],
+  "src": [
+   "central-america/el-salvador"
+  ],
+  "nb": [
+   "gt",
+   "hn"
+  ]
+ },
+ {
+  "id": "hn",
+  "name": "Honduras",
+  "countries": [
+   "hn"
+  ],
+  "src": [
+   "central-america/honduras"
+  ],
+  "nb": [
+   "gt",
+   "sv",
+   "ni"
+  ]
+ },
+ {
+  "id": "ni",
+  "name": "Nicarágua",
+  "countries": [
+   "ni"
+  ],
+  "src": [
+   "central-america/nicaragua"
+  ],
+  "nb": [
+   "hn",
+   "cr"
+  ]
+ },
+ {
+  "id": "cr",
+  "name": "Costa Rica",
+  "countries": [
+   "cr"
+  ],
+  "src": [
+   "central-america/costa-rica"
+  ],
+  "nb": [
+   "ni",
+   "pa"
+  ]
+ },
+ {
+  "id": "pa",
+  "name": "Panamá",
+  "countries": [
+   "pa"
+  ],
+  "src": [
+   "central-america/panama"
+  ],
+  "nb": [
+   "cr",
+   "co"
+  ]
+ },
+ {
+  "id": "cu",
+  "name": "Cuba",
+  "countries": [
+   "cu"
+  ],
+  "src": [
+   "central-america/cuba"
+  ],
+  "nb": []
+ },
+ {
+  "id": "do",
+  "name": "República Dominicana e Haiti",
+  "countries": [
+   "do",
+   "ht"
+  ],
+  "src": [
+   "central-america/haiti-and-domrep"
+  ],
+  "nb": []
+ },
+ {
+  "id": "jm",
+  "name": "Jamaica",
+  "countries": [
+   "jm"
+  ],
+  "src": [
+   "central-america/jamaica"
+  ],
+  "nb": []
+ },
+ {
+  "id": "bs",
+  "name": "Bahamas",
+  "countries": [
+   "bs"
+  ],
+  "src": [
+   "central-america/bahamas"
+  ],
+  "nb": []
+ },
+ {
+  "id": "pr",
+  "name": "Porto Rico e Ilhas Virgens Americanas",
+  "countries": [
+   "pr",
+   "vi"
+  ],
+  "src": [
+   "north-america/us/puerto-rico",
+   "north-america/us/us-virgin-islands"
+  ],
+  "nb": []
+ },
+ {
+  "id": "gp",
+  "name": "Guadalupe e Martinica",
+  "countries": [
+   "gp",
+   "mq"
+  ],
+  "src": [
+   "europe/france/guadeloupe",
+   "europe/france/martinique"
+  ],
+  "nb": []
+ },
+ {
+  "id": "gf",
+  "name": "Guianas e Suriname",
+  "countries": [
+   "gf",
+   "gy",
+   "sr"
+  ],
+  "src": [
+   "europe/france/guyane",
+   "south-america/guyana",
+   "south-america/suriname"
+  ],
+  "nb": [
+   "br-n",
+   "ve"
+  ]
+ },
+ {
+  "id": "gl",
+  "name": "Groenlândia",
+  "countries": [
+   "gl"
+  ],
+  "src": [
+   "north-america/greenland"
+  ],
+  "nb": []
+ },
+ {
+  "id": "fo",
+  "name": "Ilhas Faroé",
+  "countries": [
+   "fo"
+  ],
+  "src": [
+   "europe/faroe-islands"
+  ],
+  "nb": []
+ },
+ {
+  "id": "gg",
+  "name": "Ilhas do Canal e Ilha de Man",
+  "countries": [
+   "gg",
+   "je",
+   "im"
+  ],
+  "src": [
+   "europe/guernsey-jersey",
+   "europe/isle-of-man"
+  ],
+  "nb": []
+ },
+ {
+  "id": "es-ic",
+  "name": "Espanha – Canárias",
+  "countries": [
+   "es"
+  ],
+  "src": [
+   "africa/canary-islands"
+  ],
+  "nb": []
+ },
+ {
+  "id": "pg",
+  "name": "Papua-Nova Guiné",
+  "countries": [
+   "pg"
+  ],
+  "src": [
+   "australia-oceania/papua-new-guinea"
+  ],
+  "nb": [
+   "id"
+  ]
+ },
+ {
+  "id": "fj",
+  "name": "Fiji",
+  "countries": [
+   "fj"
+  ],
+  "src": [
+   "australia-oceania/fiji"
+  ],
+  "nb": []
+ },
+ {
+  "id": "nc",
+  "name": "Nova Caledônia",
+  "countries": [
+   "nc"
+  ],
+  "src": [
+   "australia-oceania/new-caledonia"
+  ],
+  "nb": []
+ },
+ {
+  "id": "pf",
+  "name": "Polinésia Francesa",
+  "countries": [
+   "pf"
+  ],
+  "src": [
+   "australia-oceania/polynesie-francaise"
+  ],
+  "nb": []
+ },
+ {
+  "id": "oc",
+  "name": "Ilhas Salomão e Vanuatu",
+  "countries": [
+   "sb",
+   "vu"
+  ],
+  "src": [
+   "australia-oceania/solomon-islands",
+   "australia-oceania/vanuatu"
+  ],
+  "nb": []
+ },
+ {
+  "id": "oc-n",
+  "name": "Micronésia e ilhas vizinhas",
+  "countries": [
+   "fm",
+   "gu",
+   "mp",
+   "mh",
+   "pw",
+   "nr",
+   "ki",
+   "as"
+  ],
+  "src": [
+   "australia-oceania/micronesia",
+   "australia-oceania/american-oceania",
+   "australia-oceania/marshall-islands",
+   "australia-oceania/palau",
+   "australia-oceania/nauru",
+   "australia-oceania/kiribati"
+  ],
+  "nb": []
+ },
+ {
+  "id": "oc-s",
+  "name": "Samoa, Tonga e ilhas vizinhas",
+  "countries": [
+   "ws",
+   "to",
+   "ck",
+   "nu",
+   "tv",
+   "wf",
+   "tk"
+  ],
+  "src": [
+   "australia-oceania/samoa",
+   "australia-oceania/tonga",
+   "australia-oceania/cook-islands",
+   "australia-oceania/niue",
+   "australia-oceania/tuvalu",
+   "australia-oceania/wallis-et-futuna",
+   "australia-oceania/tokelau"
+  ],
+  "nb": []
+ }
+]

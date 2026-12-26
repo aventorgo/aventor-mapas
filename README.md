@@ -16,6 +16,10 @@ Um pacote **por país** (pacotes.json: pt, es, fr, it, de, be, nl, lu, ch, at, g
 Passos: `dados` (baixa os países da Geofabrik e corta 20 km dos vizinhos, `scripts/preparar.py`) → `pais` (rota e mapa de cada país em paralelo) → `lista`.
 O workflow é gerado por `scripts/gerar_workflow.py` a partir de `pacotes.json`.
 
+**Países de fora da Europa ocidental e das Américas grandes** (Ásia, África, Rússia, América Central, ilhas): `pacotes-mundo.json`, workflow **Mapas offline mundo** (dia 3 de cada mês), release `mapas-mundo`.
+São dois grupos porque o GitHub aceita 256 combinações por trabalho e 1000 ficheiros por release. O `manifest.json` do app é um só e junta os dois. Não correr os dois workflows ao mesmo tempo: um ficheiro a ser trocado naquele instante sairia da lista.
+Depois de mexer num dos `pacotes*.json`: `python3 scripts/gerar_workflow.py`.
+
 Correr: **Actions → Mapas offline → Run workflow** (também corre no dia 1 de cada mês).
 Os ficheiros ficam na release `mapas`. O app lê `https://github.com/<dono>/aventor-mapas/releases/download/mapas/manifest.json` (config.js `MAPS_URL`).
 

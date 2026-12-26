@@ -11,7 +11,21 @@ import osmium
 SRC, OUT, CCS = sys.argv[1], sys.argv[2], sys.argv[3].split(',')
 COUNTRY = {'pt': 'Portugal', 'es': 'Espanha', 'fr': 'França', 'de': 'Alemanha', 'it': 'Itália', 'be': 'Bélgica', 'nl': 'Países Baixos',
            'lu': 'Luxemburgo', 'ch': 'Suíça', 'at': 'Áustria', 'gb': 'Reino Unido', 'ie': 'Irlanda', 'dk': 'Dinamarca', 'pl': 'Polónia',
-           'cz': 'Chéquia', 'ad': 'Andorra', 'gi': 'Gibraltar'}
+           'cz': 'Chéquia', 'ad': 'Andorra', 'gi': 'Gibraltar',
+           'mc': 'Mônaco', 'sm': 'San Marino', 'va': 'Vaticano', 'li': 'Liechtenstein', 'eh': 'Saara Ocidental', 'us': 'Estados Unidos', 'ca': 'Canadá',
+           'br': 'Brasil', 'ru': 'Rússia', 'sa': 'Arábia Saudita', 'ae': 'Emirados Árabes Unidos', 'qa': 'Catar', 'kw': 'Kuwait', 'bh': 'Bahrein',
+           'om': 'Omã', 'hk': 'Hong Kong', 'mo': 'Macau', 'il': 'Israel', 'ps': 'Palestina', 'my': 'Malásia', 'sg': 'Singapura', 'bn': 'Brunei',
+           'dj': 'Djibuti', 'er': 'Eritreia', 'ga': 'Gabão', 'gq': 'Guiné Equatorial', 'st': 'São Tomé e Príncipe', 'sn': 'Senegal', 'gm': 'Gâmbia',
+           'za': 'África do Sul', 'ls': 'Lesoto', 'sz': 'Essuatíni', 'mu': 'Maurício', 're': 'Reunião', 'yt': 'Mayotte', 'km': 'Comores', 'sc': 'Seicheles',
+           'do': 'República Dominicana', 'ht': 'Haiti', 'pr': 'Porto Rico', 'vi': 'Ilhas Virgens Americanas', 'gp': 'Guadalupe', 'mq': 'Martinica',
+           'gf': 'Guiana Francesa', 'gy': 'Guiana', 'sr': 'Suriname', 'gg': 'Guernsey', 'je': 'Jersey', 'im': 'Ilha de Man', 'sb': 'Ilhas Salomão', 'vu': 'Vanuatu',
+           'fm': 'Micronésia', 'gu': 'Guam', 'mp': 'Marianas do Norte', 'mh': 'Ilhas Marshall', 'pw': 'Palau', 'nr': 'Nauru', 'ki': 'Kiribati', 'as': 'Samoa Americana',
+           'ws': 'Samoa', 'to': 'Tonga', 'ck': 'Ilhas Cook', 'nu': 'Niue', 'tv': 'Tuvalu', 'wf': 'Wallis e Futuna', 'tk': 'Tokelau'}
+# países com pacote só deles: o nome do pacote
+try:
+    for p in json.load(open('pacotes.json')):
+        if len(p.get('countries', [])) == 1: COUNTRY.setdefault(p['countries'][0], p['name'])
+except FileNotFoundError: pass
 
 def fold(t):
     t = unicodedata.normalize('NFD', t or '')
@@ -135,7 +149,18 @@ def near_town(lon, lat):
     return best
 
 # país de cada ponto: pela caixa de cada país do pacote (aproximação; fronteiras exatas viriam do admin do Valhalla)
-BOX = {'pt': (-31.5, 29.8, -6.18, 42.2), 'es': (-18.4, 27.4, 4.4, 43.9), 'ad': (1.40, 42.42, 1.79, 42.66), 'gi': (-5.37, 36.10, -5.33, 36.16)}
+BOX = {'pt': (-31.5, 29.8, -6.18, 42.2), 'es': (-18.4, 27.4, 4.4, 43.9), 'ad': (1.40, 42.42, 1.79, 42.66), 'gi': (-5.37, 36.10, -5.33, 36.16),
+       # pacotes com vários países: caixa dos que não são o primeiro da lista (o primeiro fica com o resto)
+       'hk': (113.83, 22.15, 114.42, 22.56), 'mo': (113.52, 22.10, 113.60, 22.22), 'ps': (34.20, 31.21, 34.57, 31.60),
+       'sg': (103.59, 1.15, 104.10, 1.475), 'bn': (114.07, 4.00, 115.37, 5.06), 'er': (36.40, 12.72, 43.20, 18.10),
+       'gq': (8.40, 1.05, 11.33, 3.90), 'st': (6.40, -0.10, 7.60, 1.80), 'gm': (-16.85, 13.10, -13.79, 13.60),
+       'ls': (27.01, -30.68, 29.46, -28.57), 'sz': (30.79, -27.32, 32.14, -25.72), 're': (55.1, -21.5, 55.9, -20.8), 'yt': (44.9, -13.1, 45.4, -12.5),
+       'km': (43.1, -12.5, 44.6, -11.3), 'sc': (46.0, -10.5, 56.5, -3.5), 'ht': (-74.6, 17.9, -71.75, 20.2), 'vi': (-65.10, 17.60, -64.50, 18.45),
+       'mq': (-61.3, 14.3, -60.7, 15.0), 'gy': (-61.5, 1.1, -57.05, 8.7), 'sr': (-57.05, 1.8, -54.0, 6.2), 'je': (-2.30, 49.10, -1.90, 49.30),
+       'im': (-5.0, 53.9, -4.1, 54.5), 'vu': (166.0, -20.6, 170.6, -12.9), 'gu': (144.5, 13.1, 145.0, 13.75), 'mp': (144.8, 13.9, 146.2, 20.7),
+       'mh': (160.5, 4.4, 172.3, 14.8), 'pw': (130.9, 2.7, 134.9, 8.3), 'nr': (166.8, -0.6, 167.0, -0.4), 'as': (-171.2, -14.8, -168.0, -10.9),
+       'to': (-176.4, -22.6, -173.6, -15.4), 'ck': (-166.0, -22.2, -157.1, -8.8), 'nu': (-170.1, -19.3, -169.6, -18.8), 'tv': (176.0, -10.9, 179.99, -5.5),
+       'wf': (-178.3, -14.5, -176.0, -13.1), 'tk': (-172.7, -9.6, -171.1, -8.4)}
 def cc_of(lon, lat):
     if 'pt' in CCS and lon < -6.18 and lat > 36.9 and not (lat < 41.9 and lon > -7.6 and lat > 38.2 and lon > -6.9): return 'pt'
     for c in CCS:

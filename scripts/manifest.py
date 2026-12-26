@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """manifest.json que o app lê (config.js MAPS_URL): um pacote por país.
-Uso: manifest.py <pacotes.json> <assets.json (gh api …/releases/tags/mapas)> <pasta com <id>-info.json> <saida.json>
+Uso: manifest.py <pacotes.json> <assets.json[,assets2.json] (gh api …/releases/tags/<release>)> <pasta com <id>-info.json> <saida.json>
 Ficheiros de um pacote: <id>-rota.tar, <id>-mapa.pmtiles, <id>-busca.sqlite (ou partes .part0, .part1…)."""
 import json, os, re, sys, datetime
 packs, assets, infos, out = sys.argv[1:5]
-A = {a['name']: a for a in json.load(open(assets))['assets']}
+A = {a['name']: a for f in assets.split(',') for a in json.load(open(f))['assets']}
 res = {'version': 2, 'date': datetime.date.today().isoformat(), 'packs': []}
 def rnd(o):
     if isinstance(o, float): return round(o, 4)
