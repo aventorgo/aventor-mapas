@@ -39,14 +39,14 @@ if [ "$PAISES" = mundo ]; then
     MUNDO_URL=$AWS/$K; echo "planeta: $K"
   fi
   # ~97 GB: se a ligação cair continua de onde parou
-  for i in $(seq 20); do curl -fsSL -C - -o tudo.osm.pbf "$MUNDO_URL" && break; [ $i -lt 20 ] || exit 1; sleep 30; done
+  for i in $(seq 20); do curl -fsSL --connect-timeout 30 --speed-limit 50000 --speed-time 60 -C - -o tudo.osm.pbf "$MUNDO_URL" && break; [ $i -lt 20 ] || exit 1; sleep 30; done
   case "$MUNDO_URL" in "$AWS"/*) echo "$(curl -fsS --retry 5 "$MUNDO_URL.md5" | cut -c1-32)  tudo.osm.pbf" | md5sum -c - ;; esac
 else
 # extratos Geofabrik dos países do pacotes.json
 # PAISES=lu,pt (teste) = só esses pacotes. Lista fixa: o pacotes.json já tem mais de 120 (EUA, Brasil…) e todos juntos não cabem na máquina
 for S in $(jq -r --arg p "$PAISES" '.[] | select(.id as $i | $p | split(",") | index($i)) | .src[]?' $R/pacotes.json); do
   f="fontes/$(echo $S | tr / _).osm.pbf"
-  curl -fsSL --retry 5 --retry-delay 30 -o "$f" "https://download.geofabrik.de/$S-latest.osm.pbf"
+  curl -fsSL --connect-timeout 30 --speed-limit 50000 --speed-time 60 --retry 5 --retry-delay 30 -o "$f" "https://download.geofabrik.de/$S-latest.osm.pbf"
 done
 ls -la fontes
 # 2. tudo num ficheiro + correções de peso/ADR
