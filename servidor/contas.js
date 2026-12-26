@@ -50,7 +50,7 @@ export async function tabelasContas(env) {
 const dias = env => { const d = parseInt(env.TESTE_DIAS || '30', 10); return d > 0 && d < 3650 ? d : 30; };
 // Acesso vitalício: SHA-256(VIT_SAL + e-mail em minúsculas). O repositório é público: nunca escrever aqui o e-mail.
 const VIT_SAL = 'f1a9ecb830f907998fe49fb2b8fed025';
-const VITALICIOS = new Set(['259da1353d63e9c5c9d3f2d8efc70ad65b7d524b107a17e4df86a0a974f074b6', '82db1de3a2039e41db6380cfb8173b5008335077dcb5211b55b3014a726a0220']);
+const VITALICIOS = new Set(['259da1353d63e9c5c9d3f2d8efc70ad65b7d524b107a17e4df86a0a974f074b6', '82db1de3a2039e41db6380cfb8173b5008335077dcb5211b55b3014a726a0220', 'a4f8815c6d2ede6b2f7c64894e329133e30cda60c4a78564ea8b9195f8e9127e']);
 // Acesso grátis até uma data: o mesmo hash -> fim em ms. Nunca encurta o que a conta já tem (ex.: dias ganhos por convite).
 const GRATIS_ATE = new Map([['19f2a765e6304a475950e63e19bd41ec5857905edfa7bec0117611b98ccd670d', Date.UTC(2027, 11, 23, 23, 59, 59)]]);
 const fimDe = async (email, ate) => { const k = await sha(VIT_SAL + email); return VITALICIOS.has(k) ? 0 : Math.max(ate, GRATIS_ATE.get(k) || 0); };
