@@ -1,0 +1,21 @@
+# Prova o servidor de rotas que já está no ar (rotas em todos os continentes e quantas aguenta ao mesmo tempo). Só corre à mão.
+name: Provar servidor de rotas
+on:
+  workflow_dispatch:
+    inputs:
+      servidor:
+        description: 'Endereço https do servidor'
+        required: true
+permissions:
+  contents: read
+jobs:
+  provar:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rotas
+        run: |
+          export SERVIDOR=$(jq -r .inputs.servidor "$GITHUB_EVENT_PATH")
+          echo "::add-mask::$SERVIDOR"
+          python3 servidor-rotas/provar.py
