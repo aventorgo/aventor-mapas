@@ -37,7 +37,8 @@ export async function tabelasContas(env) {
     env.DB.prepare('CREATE TABLE IF NOT EXISTS sessao (tok TEXT PRIMARY KEY, email TEXT, dev TEXT, t INTEGER)'),
     env.DB.prepare('CREATE INDEX IF NOT EXISTS sessao_email ON sessao(email)'),
     env.DB.prepare('CREATE TABLE IF NOT EXISTS vaga (email TEXT, tipo TEXT, dev TEXT, t INTEGER, PRIMARY KEY(email,tipo))'),
-    env.DB.prepare('CREATE TABLE IF NOT EXISTS fora (tok TEXT PRIMARY KEY, tipo TEXT, t INTEGER)')]);
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS fora (tok TEXT PRIMARY KEY, tipo TEXT, t INTEGER)'),
+    env.DB.prepare('CREATE TABLE IF NOT EXISTS aceite (email TEXT, v TEXT, t INTEGER, PRIMARY KEY(email,v))')]);
   pronto = true;
 }
 
@@ -83,6 +84,16 @@ function ler(b) {
   return [{ email, h, dev, tipo: s(b.tipo, 10) }, null];
 }
 
+/* v52 (28/12): prova do aceite dos Termos: e-mail, versão (data) e hora. Só acrescenta; sai com a conta. */
+const VERSAO = /^20\d\d-\d\d-\d\d$/;
+async function aceitou(env, email, v) { if (VERSAO.test(v || '')) await env.DB.prepare('INSERT OR IGNORE INTO aceite(email,v,t) VALUES(?1,?2,?3)').bind(email, v, Date.now()).run(); }
+async function aceiteDe(env, email) { const r = await env.DB.prepare('SELECT v FROM aceite WHERE email=?1 ORDER BY v DESC LIMIT 1').bind(email).first(); return r ? r.v : ''; }
+async function aceite(env, b) {
+  const q = await quem(env, s(b.tok, 64)); if (!q) return [{ erro: 'Sessão terminada. Entre de novo.' }, 401];
+  if (!VERSAO.test(b.v || '')) return [{ erro: 'versão inválida' }, 400];
+  await aceitou(env, q.email, b.v); return [{ ok: true }];
+}
+
 async function registar(env, b) {
   const [d, e] = ler(b); if (e) return [{ erro: e }, 400];
   const ja = await env.DB.prepare('SELECT email FROM conta WHERE email=?1').bind(d.email).first();
@@ -91,7 +102,8 @@ async function registar(env, b) {
   const conv = b.conv ? await usarConvite(env, b.conv, d.dev) : null;
   const sal = aleat(16);
   await env.DB.prepare('INSERT INTO conta(email,nome,sal,hash,dev,criado,ate,ult) VALUES(?1,?2,?3,?4,?5,?6,?7,?6)').bind(d.email, s(b.nome, 80), sal, await sha(sal + d.h), d.dev, agora, 0).run();
-  return [{ tok: (await sessao(env, d.email, d.dev, d.tipo)).tok, ...LIVRE, agora, email: d.email, conv, ...(await listasDe(d.email)) }];
+  await aceitou(env, d.email, b.aceite);
+  return [{ tok: (await sessao(env, d.email, d.dev, d.tipo)).tok, ...LIVRE, agora, email: d.email, conv, aceite: await aceiteDe(env, d.email), ...(await listasDe(d.email)) }];
 }
 
 async function entrar(env, b) {
@@ -105,7 +117,7 @@ async function entrar(env, b) {
     return [{ erro: 'E-mail ou palavra-passe errados' }, 401];
   }
   await env.DB.prepare('UPDATE conta SET falhas=0, bloq=0, ult=?2 WHERE email=?1').bind(d.email, agora).run();
-  return [{ ...(await sessao(env, d.email, d.dev, d.tipo)), ...LIVRE, agora, email: d.email, ...(await listasDe(d.email)) }];
+  return [{ ...(await sessao(env, d.email, d.dev, d.tipo)), ...LIVRE, agora, email: d.email, aceite: await aceiteDe(env, d.email), ...(await listasDe(d.email)) }];
 }
 
 async function estado(env, b) {
@@ -113,7 +125,7 @@ async function estado(env, b) {
   if ((await ocupar(env, q.email, q.dev, s(b.tipo, 10), q.t)) === 'saiu') return acabou(env, tok);
   const agora = Date.now();
   await env.DB.prepare('UPDATE conta SET ult=?2 WHERE email=?1').bind(q.email, agora).run();
-  return [{ ...LIVRE, agora, email: q.email, ...(await listasDe(q.email)) }];
+  return [{ ...LIVRE, agora, email: q.email, aceite: await aceiteDe(env, q.email), ...(await listasDe(q.email)) }];
 }
 
 async function listas(env, b) {
@@ -128,7 +140,7 @@ async function apagar(env, b) {
   const c = await env.DB.prepare('SELECT sal, hash FROM conta WHERE email=?1').bind(q.email).first();
   if (!c || !igual(await sha(c.sal + s(b.h, 64)), c.hash)) return [{ erro: 'Palavra-passe errada' }, 401];
   await tabelasConvites(env);   // o convite guarda nome e e-mail: sai com a conta
-  await env.DB.batch([env.DB.prepare('DELETE FROM sessao WHERE email=?1').bind(q.email), env.DB.prepare('DELETE FROM vaga WHERE email=?1').bind(q.email), env.DB.prepare('DELETE FROM conta WHERE email=?1').bind(q.email), env.DB.prepare('DELETE FROM convite WHERE email=?1').bind(q.email)]);
+  await env.DB.batch([env.DB.prepare('DELETE FROM sessao WHERE email=?1').bind(q.email), env.DB.prepare('DELETE FROM vaga WHERE email=?1').bind(q.email), env.DB.prepare('DELETE FROM conta WHERE email=?1').bind(q.email), env.DB.prepare('DELETE FROM convite WHERE email=?1').bind(q.email), env.DB.prepare('DELETE FROM aceite WHERE email=?1').bind(q.email)]);
   return [{ ok: true }];
 }
 
@@ -137,11 +149,11 @@ async function admin(env, b) {
   if (!igual(await sha(s(b.segredo, 200)), await sha(env.ADMIN))) return [{ erro: 'proibido' }, 403];
   const email = s(b.email, 254).toLowerCase(), c = await env.DB.prepare('SELECT email, nome, criado, ult FROM conta WHERE email=?1').bind(email).first();
   if (!c) return [{ erro: 'sem conta' }, 404];
-  if (b.acao === 'apagar') { await tabelasConvites(env); await env.DB.batch([env.DB.prepare('DELETE FROM sessao WHERE email=?1').bind(email), env.DB.prepare('DELETE FROM vaga WHERE email=?1').bind(email), env.DB.prepare('DELETE FROM conta WHERE email=?1').bind(email), env.DB.prepare('DELETE FROM convite WHERE email=?1').bind(email)]); return [{ ok: true }]; }
+  if (b.acao === 'apagar') { await tabelasConvites(env); await env.DB.batch([env.DB.prepare('DELETE FROM sessao WHERE email=?1').bind(email), env.DB.prepare('DELETE FROM vaga WHERE email=?1').bind(email), env.DB.prepare('DELETE FROM conta WHERE email=?1').bind(email), env.DB.prepare('DELETE FROM convite WHERE email=?1').bind(email), env.DB.prepare('DELETE FROM aceite WHERE email=?1').bind(email)]); return [{ ok: true }]; }
   return [c];
 }
 
-const ROTAS = { '/v1/conta/registar': registar, '/v1/conta/entrar': entrar, '/v1/conta/estado': estado, '/v1/conta/listas': listas, '/v1/conta/sair': sair, '/v1/conta/apagar': apagar, '/v1/conta/admin': admin };
+const ROTAS = { '/v1/conta/registar': registar, '/v1/conta/entrar': entrar, '/v1/conta/estado': estado, '/v1/conta/listas': listas, '/v1/conta/sair': sair, '/v1/conta/aceite': aceite, '/v1/conta/apagar': apagar, '/v1/conta/admin': admin };
 export const rotaContas = p => ROTAS[p];
 export async function tratarContas(fn, req, env) {
   if (req.method !== 'POST') return [{ erro: 'método não suportado' }, 405];
