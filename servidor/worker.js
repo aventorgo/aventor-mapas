@@ -46,8 +46,8 @@ import { abrirChamadas, fechouApp, limparChamadas } from './chamadas.js';
 export { Toque } from './chamadas.js';
 import { contaPedido, fecharUso, verUso } from './uso.js';
 import { rotaCopia, tratarCopia, limparCopia } from './copia.js';
-const KEYS = new Set(['toilets', 'shower', 'parking', 'gate', 'rest', 'cafe', 'shop', 'laundry']);   // laundry: lavandaria (28/12)
-const VALS = new Set(['free', 'paid', 'tag', 'no', 'yes']);
+const KEYS = new Set(['toilets', 'shower', 'parking', 'gate', 'rest', 'cafe', 'shop', 'laundry', 'water', 'wifi', 'wash']);   // laundry: lavandaria; water: água para o galão; wifi; wash: lavagem de veículos (28/12)
+const VALS = new Set(['free', 'paid', 'tag', 'no', 'yes', 'car', 'truck']);   // car|truck: para quem serve a lavagem
 const MAX_MARCAS = 500, MAX_BODY = 200000;
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type', 'Access-Control-Max-Age': '86400' };
 const json = (o, s = 200, extra = {}) => new Response(JSON.stringify(o), { status: s, headers: { 'Content-Type': 'application/json; charset=utf-8', ...CORS, ...extra } });
@@ -198,7 +198,7 @@ export default {
       if (url.pathname.startsWith('/a/')) return paginaConvite(url.pathname, req);   // link de convite de amigo (21/12)
       if (url.pathname.startsWith('/c/') && env.DB) return await paginaConviteApp(url.pathname, req, env);   // v26: convite de cada perfil
       if (url.pathname.startsWith('/p/')) return paginaPonto(url, req);   // v45: ponto partilhado, sem base de dados
-      if (url.pathname === '/v1/saude') { if (env.DB) await tabelas(env); return json({ ok: true, servico: 'aventor-marcas', versao: 50, base: !!env.DB }); }
+      if (url.pathname === '/v1/saude') { if (env.DB) await tabelas(env); return json({ ok: true, servico: 'aventor-marcas', versao: 51, base: !!env.DB }); }
       // v8: configuração que o app lê sozinho (zero configuração): endereço do servidor de rotas próprio (wrangler.toml ROTAS_URL; vazio = desligado)
       if (url.pathname === '/v1/config') return json({ rotas: String(env.ROTAS_URL || '') }, 200, { 'Cache-Control': 'public, max-age=600' });
       // v50 (28/12): totais de uso, sem dados pessoais, para avisar antes dos limites grátis, ver uso.js
