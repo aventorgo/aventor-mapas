@@ -1,0 +1,76 @@
+{
+ "mapas_de": "2026-12-28",
+ "valhalla": "3.9.3",
+ "ficheiros": [
+  {
+   "nome": "rota.tar",
+   "bytes": 1505280,
+   "sha256": "0760336db95e4c51ea0237a1856a5ab959cb2b6d121607ff37d30c899e160754",
+   "partes": [
+    {
+     "nome": "rota.tar.000",
+     "inicio": 0,
+     "bytes": 400000,
+     "sha256": "b27c337659162dfcd1eebd53c4c50ba57e6060544d3ff9ab54ac1c9702d0040d"
+    },
+    {
+     "nome": "rota.tar.001",
+     "inicio": 400000,
+     "bytes": 400000,
+     "sha256": "594912125fe45846ad6e732303c12aba3c7b9c90f512ed5ae548f167e6e9b1ce"
+    },
+    {
+     "nome": "rota.tar.002",
+     "inicio": 800000,
+     "bytes": 400000,
+     "sha256": "1a32164aeb00c58cd42bfd74679649d6bfa7717ca4745a298a95fa1ffd0b154b"
+    },
+    {
+     "nome": "rota.tar.003",
+     "inicio": 1200000,
+     "bytes": 305280,
+     "sha256": "b09bba31aca91d87b6115b82426419ea1763eddd139f40a9533ad9ac1bdfc507"
+    }
+   ]
+  },
+  {
+   "nome": "admin.sqlite",
+   "bytes": 2,
+   "sha256": "87428fc522803d31065e7bce3cf03fe475096631e5e07bbd7a0fde60c4cf25c7",
+   "partes": [
+    {
+     "nome": "admin.sqlite.000",
+     "inicio": 0,
+     "bytes": 2,
+     "sha256": "87428fc522803d31065e7bce3cf03fe475096631e5e07bbd7a0fde60c4cf25c7"
+    }
+   ]
+  },
+  {
+   "nome": "tz.sqlite",
+   "bytes": 2,
+   "sha256": "0263829989b6fd954f72baaf2fc64bc2e2f01d692d4de72986ea808f6e99813f",
+   "partes": [
+    {
+     "nome": "tz.sqlite.000",
+     "inicio": 0,
+     "bytes": 2,
+     "sha256": "0263829989b6fd954f72baaf2fc64bc2e2f01d692d4de72986ea808f6e99813f"
+    }
+   ]
+  },
+  {
+   "nome": "valhalla.json",
+   "bytes": 3,
+   "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+   "partes": [
+    {
+     "nome": "valhalla.json.000",
+     "inicio": 0,
+     "bytes": 3,
+     "sha256": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356"
+    }
+   ]
+  }
+ ]
+}
