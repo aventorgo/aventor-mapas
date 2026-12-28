@@ -44,6 +44,7 @@ import { postAlertas, getAlertas, limparAlertas } from './alertas.js';
 import { postFechados, getFechados, limparFechados } from './fechados.js';
 import { abrirChamadas, fechouApp, limparChamadas } from './chamadas.js';
 export { Toque } from './chamadas.js';
+import { contaPedido, fecharUso, verUso } from './uso.js';
 import { rotaCopia, tratarCopia, limparCopia } from './copia.js';
 const KEYS = new Set(['toilets', 'shower', 'parking', 'gate', 'rest', 'cafe', 'shop', 'laundry']);   // laundry: lavandaria (28/12)
 const VALS = new Set(['free', 'paid', 'tag', 'no', 'yes']);
@@ -180,7 +181,8 @@ async function limpar(env) {
 }
 
 export default {
-  async fetch(req, env) {
+  async fetch(req, env, ctx) {
+    contaPedido(env, ctx);
     const url = new URL(req.url);
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
     try {
@@ -196,9 +198,11 @@ export default {
       if (url.pathname.startsWith('/a/')) return paginaConvite(url.pathname, req);   // link de convite de amigo (21/12)
       if (url.pathname.startsWith('/c/') && env.DB) return await paginaConviteApp(url.pathname, req, env);   // v26: convite de cada perfil
       if (url.pathname.startsWith('/p/')) return paginaPonto(url, req);   // v45: ponto partilhado, sem base de dados
-      if (url.pathname === '/v1/saude') { if (env.DB) await tabelas(env); return json({ ok: true, servico: 'aventor-marcas', versao: 49, base: !!env.DB }); }
+      if (url.pathname === '/v1/saude') { if (env.DB) await tabelas(env); return json({ ok: true, servico: 'aventor-marcas', versao: 50, base: !!env.DB }); }
       // v8: configuração que o app lê sozinho (zero configuração): endereço do servidor de rotas próprio (wrangler.toml ROTAS_URL; vazio = desligado)
       if (url.pathname === '/v1/config') return json({ rotas: String(env.ROTAS_URL || '') }, 200, { 'Cache-Control': 'public, max-age=600' });
+      // v50 (28/12): totais de uso, sem dados pessoais, para avisar antes dos limites grátis, ver uso.js
+      if (url.pathname === '/v1/uso' && req.method === 'GET') return env.DB ? json(await verUso(env), 200, { 'Cache-Control': 'public, max-age=900' }) : json({ erro: 'base de dados DB não ligada' }, 500);
       if (url.pathname === '/v1/poi-marcas') {
         if (!env.DB) return json({ erro: 'base de dados DB não ligada' }, 500);
         await tabelas(env);
@@ -273,5 +277,5 @@ export default {
       return json({ erro: 'não encontrado' }, 404);
     } catch (e) { return json({ erro: 'erro interno' }, 500); }
   },
-  async scheduled(ev, env, ctx) { if (env.DB) ctx.waitUntil(Promise.all([limpar(env), limparAmigos(env), limparPortoes(env), limparContas(env), limparPlacas(env), limparBloq(env), limparOpinioes(env), limparFronteiras(env), limparCopia(env), limparSinais(env), limparAlertas(env), limparChamadas(env), limparFechados(env)])); },
+  async scheduled(ev, env, ctx) { if (env.DB) ctx.waitUntil(Promise.all([tabelas(env).then(() => fecharUso(env)).catch(() => { }), limpar(env), limparAmigos(env), limparPortoes(env), limparContas(env), limparPlacas(env), limparBloq(env), limparOpinioes(env), limparFronteiras(env), limparCopia(env), limparSinais(env), limparAlertas(env), limparChamadas(env), limparFechados(env)])); },
 };
