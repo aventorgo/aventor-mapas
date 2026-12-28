@@ -15,7 +15,7 @@
    --- v3 Amigos, chat e mural de riscos: ver amigos.js ---
    --- v19 (22/12) Chamadas de voz e vídeo entre amigos: ver chamadas.js ---
    --- v4 Portão de camiões do cliente: ver portoes.js ---
-   --- v5 Contas da versão de teste (e-mail + palavra-passe, 30 dias): ver contas.js ---
+   --- v5 Contas (e-mail + palavra-passe, sem prazo desde a v49): ver contas.js ---
    --- v38 (24/12) Listas de lugares só para uma conta (/v1/conta/listas): ver listas.js ---
    --- v6 Placas de velocidade lidas pela câmara (confirmadas por 2+ camiões): ver placas.js ---
    --- v12 Placas fixas marcadas pelos motoristas (proibido ultrapassar, limite de camiões): ver sinais.js ---
@@ -23,10 +23,10 @@
    --- v8 (20/12) GET /v1/config -> { rotas } (servidor de rotas próprio, ver servidor-rotas/); cota diária das velocidades (D1 grátis) ---
    --- v10 (21/12) Cópia de segurança cifrada dos dados do motorista: ver copia.js ---
    --- v11 (21/12) Áudio e fotos no chat dos Amigos: ver amigos.js ---
-   --- v26 (22/12) Convide seu amigo: link /c/<código> de cada perfil, 30 dias para quem entra por convite: ver convites.js ---
+   --- v26 (22/12) Convide seu amigo: link /c/<código> de cada perfil: ver convites.js ---
    --- v32 (22/12) GET /convite: convite de pré-lançamento, link único, só marca AVENTOR: ver prelancamento.js ---
    --- v45 (26/12) GET /p/<lat>,<lng>?n=<nome>: página de um ponto partilhado, não grava nada: ver pontos.js ---
-   --- v41 (25/12) Mais uma conta vitalícia: ver VITALICIOS em contas.js ---
+   --- v49 (28/12) App 100% gratuito: contas sem prazo, convite sem dias nem prémios: ver contas.js ---
    --- v40 (25/12) Parking e área fechados ou abertos (/v1/fechados): ver fechados.js ---
    Precisa de uma base D1 ligada com o nome DB (ver LEIA-ME.md). As tabelas criam-se sozinhas no 1.º pedido. */
 import { rotaAmigos, tratarAmigos, limparAmigos, paginaConvite } from './amigos.js';
@@ -196,7 +196,7 @@ export default {
       if (url.pathname.startsWith('/a/')) return paginaConvite(url.pathname, req);   // link de convite de amigo (21/12)
       if (url.pathname.startsWith('/c/') && env.DB) return await paginaConviteApp(url.pathname, req, env);   // v26: convite de cada perfil
       if (url.pathname.startsWith('/p/')) return paginaPonto(url, req);   // v45: ponto partilhado, sem base de dados
-      if (url.pathname === '/v1/saude') { if (env.DB) await tabelas(env); return json({ ok: true, servico: 'aventor-marcas', versao: 48, base: !!env.DB }); }
+      if (url.pathname === '/v1/saude') { if (env.DB) await tabelas(env); return json({ ok: true, servico: 'aventor-marcas', versao: 49, base: !!env.DB }); }
       // v8: configuração que o app lê sozinho (zero configuração): endereço do servidor de rotas próprio (wrangler.toml ROTAS_URL; vazio = desligado)
       if (url.pathname === '/v1/config') return json({ rotas: String(env.ROTAS_URL || '') }, 200, { 'Cache-Control': 'public, max-age=600' });
       if (url.pathname === '/v1/poi-marcas') {
