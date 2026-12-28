@@ -1,0 +1,89 @@
+# Guarda no GitHub (release rotas-mundo) as rotas prontas do servidor, depois de correr nele o servidor-rotas/copiar.sh. Só corre à mão.
+# Correr outra vez só copia o que falta. No fim volta a baixar tudo e confere cada parte, o ficheiro inteiro e o conteúdo.
+name: Copiar rotas do servidor
+on:
+  workflow_dispatch:
+    inputs:
+      servidor:
+        description: 'Endereço https do servidor'
+        required: true
+      release:
+        description: 'Release onde fica a cópia'
+        default: rotas-mundo
+permissions:
+  contents: write
+concurrency:
+  group: copiar-rotas
+env:
+  GH_TOKEN: ${{ github.token }}
+  GH_REPO: ${{ github.repository }}
+  REL: ${{ inputs.release }}
+jobs:
+  lista:
+    runs-on: ubuntu-latest
+    outputs:
+      faltam: ${{ steps.l.outputs.faltam }}
+    steps:
+      - id: l
+        run: |
+          set -euo pipefail
+          S=$(jq -r .inputs.servidor "$GITHUB_EVENT_PATH"); echo "::add-mask::$S"; echo "::add-mask::${S#https://}"
+          curl -fsS --retry 5 -o lista.json "$S/copia/lista.json"
+          gh release view "$REL" >/dev/null 2>&1 || gh release create "$REL" --latest=false --title "Rotas prontas do mundo (servidor)" \
+            --notes "Cópia em andamento. Dados © colaboradores do OpenStreetMap (ODbL)."
+          # copia começada com outros mapas: não mistura
+          if gh release download "$REL" -p lista.json -O antiga.json 2>/dev/null; then
+            cmp lista.json antiga.json || { echo "a release já tem a cópia de outros mapas"; exit 1; }
+          else gh release upload "$REL" lista.json; fi
+          ID=$(gh api "repos/$GH_REPO/releases/tags/$REL" --jq .id)
+          for p in 1 2 3; do gh api "repos/$GH_REPO/releases/$ID/assets?per_page=100&page=$p" --jq '.[] | select(.state=="uploaded") | {nome:.name, bytes:.size, sha256:((.digest // "") | ltrimstr("sha256:"))}'; done | jq -s . > ha.json
+          jq -c --slurpfile h ha.json '[.ficheiros[] | .nome as $f | .partes[] | {f:$f, nome, inicio, bytes, sha256} | . as $p | select(any($h[0][]; .nome==$p.nome and .bytes==$p.bytes and .sha256==$p.sha256) | not)]' lista.json > faltam.json
+          echo "partes: $(jq '[.ficheiros[].partes[]] | length' lista.json), faltam $(jq length faltam.json)"
+          echo "faltam=$(cat faltam.json)" >> "$GITHUB_OUTPUT"
+  parte:
+    needs: lista
+    if: needs.lista.outputs.faltam != '[]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      max-parallel: 6
+      matrix:
+        p: ${{ fromJSON(needs.lista.outputs.faltam) }}
+    name: ${{ matrix.p.nome }}
+    env:
+      P: ${{ toJSON(matrix.p) }}
+    steps:
+      - run: |
+          set -euo pipefail
+          S=$(jq -r .inputs.servidor "$GITHUB_EVENT_PATH"); echo "::add-mask::$S"; echo "::add-mask::${S#https://}"
+          read -r F N I B H < <(jq -r '[.f,.nome,.inicio,.bytes,.sha256] | @tsv' <<<"$P")
+          for i in 1 2 3 4 5; do
+            curl -fsS --connect-timeout 30 --speed-limit 50000 --speed-time 60 -r "$I-$(( I + B - 1 ))" -o "$N" "$S/copia/$F" && echo "$H  $N" | sha256sum -c - && break
+            [ $i -lt 5 ] || exit 1; sleep 30
+          done
+          for i in 1 2 3; do gh release upload "$REL" "$N" --clobber && break; [ $i -lt 3 ] || exit 1; sleep 30; done
+  conferir:
+    needs: [lista, parte]
+    if: ${{ !cancelled() && needs.lista.result == 'success' && (needs.parte.result == 'success' || needs.parte.result == 'skipped') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    steps:
+      # baixa tudo outra vez do GitHub, como faria uma máquina nova; não cabe inteiro no disco, por isso passa parte a parte
+      - run: |
+          set -euo pipefail
+          U="https://github.com/$GH_REPO/releases/download/$REL"
+          curl -fsSL --retry 5 -o lista.json "$U/lista.json"
+          junta() { jq -r --arg f "$1" '.ficheiros[] | select(.nome==$f) | .partes[] | [.nome,.sha256] | @tsv' lista.json | while read -r N H; do
+              for i in 1 2 3 4 5; do curl -fsSL --retry 5 -o parte "$U/$N" </dev/null && echo "$H  parte" | sha256sum -c --quiet - >&2 && break; [ $i -lt 5 ] || exit 1; sleep 20; done
+              cat parte; echo "$N ok" >&2; done; }
+          for F in $(jq -r '.ficheiros[].nome' lista.json); do
+            H=$(jq -r --arg f "$F" '.ficheiros[] | select(.nome==$f) | .sha256' lista.json)
+            if [ "$F" = rota.tar ]; then junta "$F" | tee >(tar -tf - > dentro.txt; cat > /dev/null) | sha256sum | cut -c1-64 > soma; else junta "$F" | sha256sum | cut -c1-64 > soma; fi
+            [ "$(cat soma)" = "$H" ] || { echo "$F: a soma do ficheiro inteiro não bate"; exit 1; }
+            echo "$F inteiro ok"
+          done
+          sleep 5; G=$(grep -c '\.gph$' dentro.txt); echo "ficheiros de rota dentro do rota.tar: $G"; [ "$G" -gt 0 ]
+          T=$(jq '[.ficheiros[].bytes] | add' lista.json)
+          gh release edit "$REL" --notes "Rotas prontas do mundo (Valhalla $(jq -r .valhalla lista.json), mapas de $(jq -r .mapas_de lista.json)): $(( T / 1000000000 )) GB em $(jq '[.ficheiros[].partes[]] | length' lista.json) partes. Conferida em $(date -u +%F): todas as partes, os ficheiros inteiros e $G ficheiros de rota. Para usar: servidor-rotas/restaurar.sh. Dados © colaboradores do OpenStreetMap (ODbL)."
+          echo "CONFERIDA"

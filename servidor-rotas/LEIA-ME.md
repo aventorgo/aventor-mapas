@@ -39,6 +39,13 @@ Cobra por hora até **apagar** a máquina e o IPv4 (desligar não para a cobran�
 (confere a máquina, instala por trás e diz quando se pode fechar o computador; correr outra vez mostra em que ponto está).
 Usa o planeta oficial do OpenStreetMap (~97 GB). Precisa de 800 GB livres. O contrato renova-se até ser cancelado, com 1 mês de aviso.
 
+## Cópia das rotas prontas no GitHub (release `rotas-mundo`)
+1. Na máquina, por SSH como root: `curl -fsSL https://raw.githubusercontent.com/aventorgo/aventor-mapas/main/servidor-rotas/copiar.sh | bash`
+   (sem isso, o cron do dia 4 faz o mesmo). Está pronto quando `https://<ip com hífenes>.sslip.io/copia/lista.json` abre.
+2. Actions → **Copiar rotas do servidor**: copia em partes de 1,9 GB, volta a baixar tudo e confere. Se falhar a meio, correr outra vez: só copia o que falta.
+   A release só está completa quando a descrição dela diz "Conferida em".
+3. Para usar noutra máquina, sem montar o mundo outra vez: `instalar.sh` com `PAISES=lu` e depois `restaurar.sh` (~110 GB livres).
+
 ## Ligar ao app
 Pôr o endereço em `servidor/wrangler.toml` → `ROTAS_URL` e enviar para main (a Cloudflare publica sozinha).
 O app lê `GET /v1/config` a cada 6 h; sem servidor (vazio, fora do ar, erro) usa o público como antes.

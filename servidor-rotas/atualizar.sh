@@ -9,6 +9,8 @@ exec 9>$A/.lock; flock -n 9 || { echo "já está a atualizar"; exit 0; }
 # PAISES=mundo = o planeta inteiro (netcup VPS 8000: 16 vCPU, 64 GB, 1 TB). A escolha fica em $A/paises para o cron repetir a mesma.
 [ -n "${PAISES:-}" ] && echo "$PAISES" > $A/paises
 PAISES=${PAISES:-$(cat $A/paises 2>/dev/null || true)}; PAISES=${PAISES:-pt,es,fr,it,de,be,nl,lu,ch,at,gb,ie,dk,pl,cz}
+# mundo pronto e ainda sem lista da cópia: prepara-a (copiar.sh), para o GitHub poder guardar as rotas; se falhar, segue na mesma
+if [ "$PAISES" = mundo ] && [ -s $A/ativo/rota.tar ] && [ ! -s $A/copia/lista.json ]; then bash $R/servidor-rotas/copiar.sh || true; fi
 # o mundo leva muitas horas: não se refaz se os mapas têm menos de 25 dias (FORCAR=1 refaz)
 if [ "$PAISES" = mundo ] && [ -z "${FORCAR:-}" ] && [ -n "$(find -L $A/ativo/rota.tar -mtime -25 2>/dev/null)" ]; then echo "== $(date -u) mundo ainda recente"; exit 0; fi
 # sem espaço não começa: o servidor continua com os mapas que tem (MINIMO_GB só conta com vários países)
