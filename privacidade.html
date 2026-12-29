@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="pt">
+<html lang="pt-BR">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -10,7 +10,7 @@
 *{box-sizing:border-box}html{overflow-x:hidden}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif}
 header{display:flex;align-items:center;gap:14px;padding:18px 20px;border-bottom:1px solid var(--line);background:var(--bg2)}
-header img{height:38px}header b{font-size:18px;letter-spacing:.04em}
+header img{height:28px;max-width:46vw;object-fit:contain}header b{font-size:18px;letter-spacing:.04em}
 nav{margin-left:auto;display:flex;gap:8px}nav a{color:var(--bg);background:var(--cy);padding:6px 12px;border-radius:20px;text-decoration:none;font-weight:600;font-size:14px}
 main{max-width:820px;margin:0 auto;padding:24px 20px 60px}
 h1{font-size:28px;margin:.4em 0}h2{font-size:20px;color:var(--cy);margin:1.8em 0 .4em}
@@ -25,160 +25,173 @@ th,td{border:1px solid var(--line);padding:8px;text-align:left;vertical-align:to
 <body>
 <header><img src="img/logo.png" alt="AVENTOR"><b>GPS</b><nav><a href="#pt">PT</a><a href="#en">EN</a></nav></header>
 <main>
-
 <section id="pt">
-<h1>Política de Privacidade</h1>
-<p class="mut">App AVENTOR GPS (Android) · Última atualização: 28 de dezembro de 2026</p>
-
-<div class="box"><p>Resumo: o AVENTOR usa os seus dados <b>no seu telemóvel</b> e guarda no servidor uma cópia de segurança cifrada, que não conseguimos ler. Os dados do tacógrafo e do cartão de motorista só saem do aparelho dentro dessa cópia cifrada. Para a conta, os Amigos e as funções em que os motoristas se ajudam, alguns dados vão para o servidor da AVENTOR, alojado na Cloudflare. Não vendemos dados, não mostramos publicidade e não usamos rastreio publicitário.</p></div>
-
+<h1>Política de privacidade</h1>
+<p class="mut">App AVENTOR GPS (Android, iPhone e iPad) · Última atualização: 28 de dezembro de 2026</p>
+<div class="box"><p>Resumo: seus dados ficam <b>no seu celular</b>, com uma cópia cifrada no servidor que nós não conseguimos ler. Para a conta, os Amigos e os avisos entre motoristas, alguns dados vão para o servidor da AVENTOR, na Cloudflare. Não vendemos dados, não mostramos publicidade, não usamos rastreio publicitário e não usamos os seus dados para treinar inteligência artificial.</p></div>
 <h2>1. Quem é o responsável</h2>
-<p>Responsável pelo tratamento: <b>Júlio Oliveira</b>, programador do AVENTOR GPS. Contacto para privacidade: <b><a href="mailto:aventorgo@gmail.com">aventorgo@gmail.com</a></b>.</p>
-
-<h2>2. Que dados ficam no seu telemóvel e na cópia cifrada</h2>
+<p>Responsável pelo tratamento (controlador): <b>Júlio Oliveira</b>, programador do AVENTOR GPS. Contato para privacidade e para os pedidos da LGPD e do RGPD: <b><a href="mailto:aventorgo@gmail.com">aventorgo@gmail.com</a></b>.</p>
+<h2>2. O que fica no seu celular e na cópia cifrada</h2>
 <ul>
-<li>Dados do tacógrafo (ligação ITS Bluetooth) e do cartão de motorista (leitor USB): tempos de condução, atividades, veículos, ficheiros .ddd.</li>
-<li>Perfil do motorista (a foto é a exceção: ver Amigos, no ponto 3), documentos e datas de validade, contactos de emergência, ficha médica, despesas e ganhos, favoritos, rotas habituais, histórico de viagens.</li>
-<li>Imagens da câmara usadas para ler sinais de velocidade: são analisadas no próprio aparelho e não são gravadas nem enviadas.</li>
+<li>Dados do tacógrafo (Bluetooth) e do cartão de motorista: tempos de direção, atividades, veículos, arquivos .ddd.</li>
+<li>Perfil do motorista, documentos e datas de validade, contatos de emergência, ficha médica, despesas e ganhos, favoritos, rotas habituais, histórico de viagens.</li>
+<li>Imagens da câmera usadas para ler placas de velocidade: são analisadas no próprio aparelho, não são gravadas nem enviadas.</li>
 </ul>
-<p><b>Cópia de segurança.</b> Para não perder os dados ao mudar de telemóvel, o app guarda sozinho uma cópia no servidor da AVENTOR. A cópia inclui o texto do perfil, ficha médica, documentos, veículos, empresas, despesas, ganhos, favoritos, moradas recentes, dados do tacógrafo e do cartão, configurações e a identificação em Amigos. Não inclui fotos, imagens de documentos, ficheiros .ddd nem mapas.</p>
-<p>A cópia é cifrada no telemóvel antes de ser enviada, com uma chave tirada do seu código de recuperação. O código não é enviado para o servidor da AVENTOR, por isso não conseguimos ler a cópia. O código pode ficar na cópia de segurança do Android (Google), para os dados voltarem sozinhos num telemóvel novo.</p>
-<p>Desinstalar o app ou limpar os dados do app apaga o que está no telemóvel, mas não a cópia no servidor. Para apagar as duas coisas, use <b>Apagar todos os dados</b> no app antes de desinstalar. Uma cópia sem uso é apagada ao fim de 400 dias.</p>
-
-<h2>3. Que dados vão para o servidor da AVENTOR</h2>
-<table>
-<tr><th>Função</th><th>Dados</th><th>Durante quanto tempo</th></tr>
-<tr><td>Conta</td><td>E-mail, nome, palavra-passe (só uma impressão protegida, nunca a palavra-passe), identificador do aparelho, data do cadastro</td><td>Até apagar a conta. Sessões: 180 dias. Depois de apagar fica só um código do aparelho, sem nome nem e-mail, com a data do primeiro cadastro ou do convite, para cada convite contar uma vez só.</td></tr>
-<tr><td>Cópia de segurança</td><td>Um bloco cifrado com os dados do ponto 2, que o servidor não consegue ler</td><td>Até a apagar, ou 400 dias sem uso.</td></tr>
-<tr><td>Amigos e chat (opcional)</td><td>@apelido, nome, cor, lista de amigos, mensagens, se tem o app aberto, posição e velocidade aproximadas (só se escolher ficar visível)</td><td>Mensagens: 30 dias depois de entregues (no máximo 60 dias). Riscos no Mural: 8 dias. Perfil: até o apagar.</td></tr>
-<tr><td>Foto de perfil em Amigos (se puser uma foto)</td><td>Uma cópia pequena da foto do seu perfil (160 × 160 píxeis). Só a recebem os amigos que aceitou, mesmo que esteja "Invisível" ou offline.</td><td>Até trocar ou remover a foto, ou apagar o perfil de Amigos.</td></tr>
-<tr><td>Áudios, fotos e PDF no chat</td><td>O ficheiro que decidir enviar. Só o recebe o amigo a quem o enviou.</td><td>No servidor: 1 dia depois de aberto, ou 14 dias se nunca for aberto (a limpeza é feita uma vez por dia). A cópia recebida fica no telemóvel do seu amigo.</td></tr>
-<tr><td>Chamadas de voz e vídeo entre amigos</td><td>O servidor só avisa o outro telemóvel. O som e a imagem vão diretamente entre os dois telemóveis e não são gravados. Para isso, cada telemóvel fica a conhecer o endereço IP do outro. Quando as redes não permitem a ligação direta, passam cifrados por um servidor de passagem do ExpressTURN, que não os consegue ouvir nem ver.</td><td>Uma chamada perdida fica no chat como mensagem.</td></tr>
-<tr><td>Marcar na via, bloqueios, portões, parques</td><td>Tipo de aviso, local, hora, identificador do aparelho (para contar votos e evitar abusos)</td><td>De 8 dias a 2 anos, conforme o tipo (por exemplo, portões 2 anos, parques 180 dias)</td></tr>
-<tr><td>"AVENTOR que aprende" (só com o seu consentimento)</td><td>Velocidades reais por troço de estrada, estradas evitadas, uso de parques, identificador do aparelho</td><td>Velocidades guardadas como médias por quadrícula, sem nome. Estradas evitadas: 120 dias. Parques: 180 dias.</td></tr>
-<tr><td>Sinais lidos pela câmara</td><td>Limite lido e local (não envia imagem)</td><td>1 ano</td></tr>
-</table>
-<p>O "identificador do aparelho" é um código gerado a partir do Android ID. Não usamos o ID de publicidade.</p>
-
-<h2>4. Serviços de terceiros usados pelo app</h2>
-<p>Para mostrar mapas, procurar moradas, calcular rotas e mostrar o tempo, o app pede dados diretamente a estes serviços. Eles recebem o seu endereço IP e, conforme o caso, a posição ou o destino pesquisado:</p>
+<p><b>Cópia de segurança.</b> Para você não perder nada ao trocar de celular, o app guarda sozinho uma cópia no servidor da AVENTOR. Ela inclui o texto do perfil, documentos, veículos, empresas, despesas, ganhos, favoritos, endereços recentes, dados do tacógrafo e do cartão, configurações e a identificação em Amigos. Não inclui fotos, imagens de documentos, arquivos .ddd nem mapas.</p>
+<p>A cópia é cifrada no celular antes de sair, com uma chave que o servidor não recebe. Por isso não conseguimos ler. O código de recuperação pode ficar na cópia de segurança do Android (Google), para os dados voltarem sozinhos num celular novo.</p>
+<p><b>Dados de saúde.</b> Tipo sanguíneo, alergias, remédios e doenças são opcionais e servem para quem ajudar você numa emergência. A partir da versão 0.108, eles só entram na cópia cifrada se você ligar essa opção. Em versões anteriores, eles entram na cópia cifrada quando você preenche a ficha.</p>
+<p>Desinstalar o app apaga o que está no celular, mas não a cópia no servidor. Para apagar as duas coisas, use <b>Apagar todos os dados</b> no app antes de desinstalar. Uma cópia sem uso é apagada depois de 400 dias.</p>
+<h2>3. O que vai para o servidor da AVENTOR</h2>
+<div style="overflow-x:auto"><table>
+<tr><th>Função</th><th>Dados</th><th>Por quanto tempo</th></tr>
+<tr><td>Conta</td><td>E-mail, nome, senha (só uma impressão protegida, nunca a senha), identificador do aparelho, data do cadastro e a data em que aceitou os Termos</td><td>Até apagar a conta. Sessões: 180 dias. Depois de apagar fica só um código do aparelho, sem nome nem e-mail, com a data do primeiro cadastro ou do convite, para cada convite contar uma vez só.</td></tr>
+<tr><td>Convite</td><td>Seu nome, para mostrar a quem convidou, e quantos entraram</td><td>Até apagar a conta.</td></tr>
+<tr><td>Cópia de segurança</td><td>Um bloco cifrado com os dados do ponto 2, que o servidor não consegue ler</td><td>Até apagar, ou 400 dias sem uso.</td></tr>
+<tr><td>Amigos e chat (opcional)</td><td>@apelido, nome, cor, lista de amigos, mensagens, se o app está aberto, posição e velocidade aproximadas (só se você escolher ficar visível)</td><td>Mensagens: 30 dias depois de entregues (no máximo 60 dias). Posição: some depois de 2 dias sem sinal. Riscos no Mural: 8 dias. Perfil: até você apagar.</td></tr>
+<tr><td>Foto de perfil em Amigos</td><td>Uma cópia pequena da foto (160 × 160 pixels). Só os amigos que você aceitou recebem, mesmo que você esteja "Invisível".</td><td>Até trocar ou remover a foto, ou apagar o perfil de Amigos.</td></tr>
+<tr><td>Áudios, fotos e PDF no chat</td><td>O arquivo que você decidir enviar. Só o amigo escolhido recebe.</td><td>No servidor: 1 dia depois de aberto, ou 14 dias se nunca for aberto. A cópia recebida fica no celular do seu amigo.</td></tr>
+<tr><td>Chamadas de voz e vídeo</td><td>O servidor só avisa o outro celular. Som e imagem vão direto entre os dois celulares e não são gravados. Para isso, cada celular conhece o endereço IP do outro. Se a ligação direta não for possível, passam cifrados pelo ExpressTURN, que não consegue ouvir nem ver.</td><td>Dados técnicos da chamada: até 40 dias. Uma chamada perdida fica no chat como mensagem.</td></tr>
+<tr><td><b>Comentários e fotos nos lugares (públicos)</b></td><td>O texto, a foto, o lugar e a hora. <b>Todos os motoristas podem ver</b>, sem o seu nome nem o seu e-mail. O servidor guarda o identificador do aparelho para você poder editar e apagar.</td><td>2 anos, ou até você apagar. Com 2 denúncias deixa de aparecer. Ao apagar a conta pelo app (versão 0.108 ou mais nova), saem também.</td></tr>
+<tr><td>Avisos na estrada, vias bloqueadas, portões, parkings fechados, serviços e placas marcadas</td><td>Tipo de aviso, local, hora e identificador do aparelho (para contar votos e evitar abusos). Os outros motoristas veem o aviso, sem o seu nome.</td><td>Avisos e bloqueios: poucos dias depois de terminarem. Parking fechado: até 30 dias. Portões: 2 anos. Placas fixas e serviços de um lugar: enquanto forem úteis e nenhum motorista disser que já não existem.</td></tr>
+<tr><td>Espera nas fronteiras</td><td>Fronteira, tempo de espera e hora</td><td>120 dias</td></tr>
+<tr><td>"AVENTOR que aprende" (só com o seu consentimento)</td><td>Velocidades reais por trecho, estradas evitadas, uso de parkings, identificador do aparelho</td><td>Velocidades: médias por área, sem nome. Estradas evitadas: 120 dias. Parkings: 180 dias.</td></tr>
+<tr><td>Placas lidas pela câmera</td><td>Limite lido e local (a imagem não é enviada)</td><td>1 ano</td></tr>
+<tr><td>Totais de uso</td><td>Quantos aparelhos usaram o app por dia, em faixas, sem dados pessoais</td><td>90 dias</td></tr>
+</table></div>
+<p>O "identificador do aparelho" é um código gerado a partir do Android ID, ou criado pelo próprio app. Não usamos o ID de publicidade.</p>
+<h2>4. Serviços de terceiros</h2>
+<p>Para mostrar mapas, procurar endereços, calcular rotas e mostrar o tempo, o app pede dados direto a estes serviços. Eles recebem o seu endereço IP e, conforme o caso, a posição, a área do mapa ou o destino. O AVENTOR não envia a eles o seu nome nem o seu e-mail.</p>
 <ul>
-<li>OpenFreeMap (mapas), Esri/ArcGIS (imagem de satélite)</li>
-<li>Valhalla FOSSGIS (rotas de camião), Photon/Komoot e Nominatim OpenStreetMap (procura de moradas), Overpass API (pontos OpenStreetMap)</li>
-<li>Open-Meteo (meteorologia)</li>
-<li>GitHub (download dos mapas offline e dados semanais)</li>
-<li>Cloudflare (alojamento do servidor da AVENTOR)</li>
-<li>Cloudflare e Google (servidores STUN, só durante as chamadas, para os dois telemóveis se encontrarem)</li>
-<li>ExpressTURN (servidor de passagem das chamadas, só durante as chamadas: recebe o endereço IP e o som e a imagem cifrados)</li>
+<li>Mapas: OpenFreeMap, Esri/ArcGIS (satélite), IGN França e IGN Espanha.</li>
+<li>Rotas e endereços: Valhalla/FOSSGIS, Photon/Komoot, Nominatim e Overpass (OpenStreetMap). As versões do app até a 0.107 também podem usar como reserva um servidor Overpass na Rússia (maps.mail.ru); ele foi retirado para as versões seguintes.</li>
+<li>Tempo: Open-Meteo, MET Norway e aviationweather.gov.</li>
+<li>Trânsito e obras: serviços públicos dos países, como DGT (Espanha), Autobahn (Alemanha) e data.gouv.fr (França).</li>
+<li>GitHub: download dos mapas offline e dados semanais.</li>
+<li>Cloudflare: servidor da AVENTOR.</li>
+<li>Só durante chamadas: servidores STUN da Cloudflare e do Google, e o ExpressTURN.</li>
+<li>Google/Android: reconhecimento de voz, só quando você toca no microfone, e um teste simples de internet.</li>
+<li>Só se você conectar: Spotify (música).</li>
 </ul>
-<p>Cada serviço tem a sua política de privacidade. O AVENTOR não lhes envia o seu nome nem o seu e-mail.</p>
-
-<h2>5. Base legal (RGPD)</h2>
+<p><b>Fora do seu país.</b> Alguns destes serviços ficam nos Estados Unidos ou em outros países. Usamos só o necessário para a função funcionar. Quando a lei exige, a transferência se apoia nas garantias oferecidas pelo fornecedor (como cláusulas contratuais padrão) ou em ser necessária para o serviço que você pediu.</p>
+<h2>5. Por que podemos usar os dados (base legal)</h2>
+<div style="overflow-x:auto"><table>
+<tr><th>Uso</th><th>RGPD (Europa)</th><th>LGPD (Brasil)</th></tr>
+<tr><td>Conta, navegação, cópia de segurança, Amigos, chat, chamadas e o que você publica</td><td>Contrato, art. 6.º, 1, b</td><td>Contrato, art. 7º, V</td></tr>
+<tr><td>"AVENTOR que aprende" e posição para os Amigos</td><td>Consentimento, art. 6.º, 1, a</td><td>Consentimento, art. 7º, I</td></tr>
+<tr><td>Dados de saúde na cópia cifrada</td><td>Consentimento explícito, art. 9.º, 2, a</td><td>Consentimento específico, art. 11, I</td></tr>
+<tr><td>Segurança, votos nos avisos e contra abusos</td><td>Interesse legítimo, art. 6.º, 1, f</td><td>Legítimo interesse, art. 7º, IX</td></tr>
+<tr><td>Prova do aceite dos Termos e respostas às autoridades</td><td>Interesse legítimo ou obrigação legal</td><td>Exercício de direitos ou obrigação legal, art. 7º, II e VI</td></tr>
+</table></div>
+<p>Você pode retirar o consentimento quando quiser, no próprio app. Nenhuma decisão com efeito jurídico é tomada só por computador.</p>
+<h2>6. Permissões do celular</h2>
 <ul>
-<li>Execução do serviço que pediu (art. 6.º 1 b): conta, navegação, cópia de segurança, Amigos (incluindo foto de perfil, chat e chamadas).</li>
-<li>Consentimento (art. 6.º 1 a): "AVENTOR que aprende" e partilha de posição com Amigos. Pode retirar o consentimento quando quiser, em Configurações.</li>
-<li>Interesse legítimo (art. 6.º 1 f): segurança, prevenção de abusos e votos nos avisos.</li>
+<li><b>Localização</b>: navegação e avisos. Com a navegação ativa, continua com a tela desligada, com uma notificação visível.</li>
+<li><b>Bluetooth e aparelhos próximos</b>: tacógrafo e leitor do veículo.</li>
+<li><b>Câmera</b>: placas de velocidade, fotos que você tirar e chamadas de vídeo, só quando você usa.</li>
+<li><b>Microfone</b>: mensagens de voz, comandos de voz e chamadas, só quando você usa.</li>
+<li><b>Notificações</b>: navegação, mensagens e downloads de mapas.</li>
 </ul>
-
-<h2>6. Permissões do Android</h2>
+<h2>7. Seus direitos</h2>
+<p>Você pode ver, corrigir, apagar e receber uma cópia dos seus dados, se opor a um uso e retirar o consentimento. É grátis.</p>
 <ul>
-<li><b>Localização</b>: navegação e avisos. Com a navegação ativa, continua a funcionar com o ecrã desligado (serviço em primeiro plano com notificação visível).</li>
-<li><b>Bluetooth e dispositivos próximos</b>: ligação ao tacógrafo (ITS).</li>
-<li><b>Câmara</b>: leitura de sinais de velocidade, fotos que decidir tirar e chamadas de vídeo, só quando a usa.</li>
-<li><b>Microfone</b>: mensagens de voz no chat e chamadas, só quando as usa.</li>
-<li><b>Notificações</b>: estado da navegação e dos downloads de mapas.</li>
-<li><b>Voz</b>: os comandos de voz usam o reconhecimento de voz do próprio Android (Google), só quando toca no microfone. O AVENTOR não grava esses comandos.</li>
+<li><b>Receber uma cópia</b>: a partir da versão 0.108, em <b>Termos e privacidade → Baixar os meus dados</b>. Antes disso, por e-mail.</li>
+<li><b>Apagar a conta</b>: no app, em <b>Configurações → A minha conta</b>, ou por <a href="apagar-conta.html">esta página</a>.</li>
+<li><b>Qualquer outro pedido</b>: <b><a href="mailto:aventorgo@gmail.com">aventorgo@gmail.com</a></b>. Respondemos em até 15 dias. Podemos pedir uma confirmação de que a conta é sua.</li>
 </ul>
-
-<h2>7. Os seus direitos</h2>
-<p>Pode pedir acesso, retificação, apagamento, portabilidade ou oposição. Para apagar a conta, use <b>Configurações → A minha conta → Apagar conta</b> no app, ou siga as instruções em <a href="apagar-conta.html">apagar-conta.html</a>. Para apagar só a foto, use <b>Perfil → Remover foto</b>. Para apagar o perfil de Amigos com a foto, as amizades, as mensagens e os ficheiros do chat no servidor, use <b>Amigos → O meu apelido → Apagar a minha conta na rede</b>. Pode também apresentar queixa à autoridade de proteção de dados do seu país (em Portugal, a CNPD).</p>
-
-<h2>8. Segurança</h2>
-<p>Todas as ligações usam HTTPS. As palavras-passe nunca são guardadas em texto: o app cria uma impressão PBKDF2 e o servidor guarda outra impressão SHA-256 com sal. Após 5 tentativas erradas, a conta fica bloqueada durante 15 minutos.</p>
-
-<h2>9. Crianças</h2>
-<p>O AVENTOR é feito para motoristas profissionais e não se destina a menores de 18 anos.</p>
-
-<h2>10. Alterações</h2>
-<p>Se esta política mudar, a data no topo muda, e as alterações importantes são avisadas no app.</p>
+<p>Você também pode reclamar à autoridade do seu país: a ANPD no Brasil, a CNPD em Portugal, a AEPD na Espanha, a CNIL na França.</p>
+<h2>8. Segurança e vazamentos</h2>
+<p>As ligações usam HTTPS. A senha nunca é guardada em texto: guardamos só uma impressão protegida. Depois de 5 tentativas erradas, a conta fica bloqueada por 15 minutos. Se acontecer um incidente com risco para você, avisamos você e a autoridade dentro do prazo da lei (72 horas para a autoridade na Europa; no Brasil, o prazo da ANPD).</p>
+<h2>9. Menores de idade</h2>
+<p>O AVENTOR é para motoristas com 18 anos ou mais. Se soubermos que uma conta é de um menor, apagamos. Se você é responsável e encontrou uma, escreva para nós.</p>
+<h2>10. Este site</h2>
+<p>As páginas do AVENTOR não usam cookies, publicidade nem estatísticas de visita. Quem hospeda as páginas recebe o seu endereço IP para poder mostrá-las e tem regras próprias.</p>
+<h2>11. Mudanças</h2>
+<p>Se esta política mudar, a data no topo muda, e as mudanças importantes são avisadas no app.</p>
 </section>
-
 <section id="en" class="lang" lang="en">
 <h1>Privacy Policy</h1>
-<p class="mut">AVENTOR GPS app (Android) · Last updated: 28 December 2026</p>
-
-<div class="box"><p>Summary: AVENTOR uses your data <b>on your phone</b> and keeps an encrypted backup on the server, which we cannot read. Tachograph and driver card data only leave the device inside that encrypted backup. For your account, Friends and the features where drivers help each other, some data goes to the AVENTOR server (Cloudflare). We do not sell data, show ads or use advertising tracking.</p></div>
-
+<p class="mut">AVENTOR GPS app (Android, iPhone and iPad) · Last updated: 28 December 2026</p>
+<div class="box"><p>Summary: your data stays <b>on your phone</b>, with an encrypted copy on the server that we cannot read. For your account, Friends and reports between drivers, some data goes to the AVENTOR server at Cloudflare. We do not sell data, show ads, use advertising tracking or use your data to train artificial intelligence.</p></div>
 <h2>1. Controller</h2>
-<p>Data controller: <b>Júlio Oliveira</b>, developer of AVENTOR GPS. Privacy contact: <b><a href="mailto:aventorgo@gmail.com">aventorgo@gmail.com</a></b>.</p>
-
-<h2>2. Data kept on your phone and in the encrypted backup</h2>
+<p>Data controller: <b>Júlio Oliveira</b>, developer of AVENTOR GPS. Privacy contact, including GDPR and LGPD requests: <b><a href="mailto:aventorgo@gmail.com">aventorgo@gmail.com</a></b>.</p>
+<h2>2. What stays on your phone and in the encrypted backup</h2>
 <ul>
-<li>Tachograph data (ITS Bluetooth) and driver card data (USB reader): driving times, activities, vehicles, .ddd files.</li>
-<li>Driver profile (except the photo: see Friends in section 3), documents and expiry dates, emergency contacts, medical record, expenses and earnings, favourites, habitual routes, trip history.</li>
-<li>Camera images used to read speed signs are analysed on the device and are never stored or uploaded.</li>
+<li>Tachograph (Bluetooth) and driver card data: driving times, activities, vehicles, .ddd files.</li>
+<li>Driver profile, documents and expiry dates, emergency contacts, medical record, expenses and earnings, favourites, usual routes, trip history.</li>
+<li>Camera images used to read speed signs are analysed on the device and are never stored or sent.</li>
 </ul>
-<p><b>Backup.</b> So that you do not lose your data when you change phones, the app automatically keeps a backup on the AVENTOR server. It includes the text of your profile, medical record, documents, vehicles, companies, expenses, earnings, favourites, recent addresses, tachograph and card data, settings and your Friends identification. It does not include photos, document images, .ddd files or maps.</p>
-<p>The backup is encrypted on the phone before it is sent, with a key derived from your recovery code. The code is not sent to the AVENTOR server, so we cannot read the backup. The code may be kept in Android's own backup (Google), so that your data returns by itself on a new phone.</p>
-<p>Uninstalling the app or clearing its data deletes what is on the phone, but not the backup on the server. To delete both, use <b>Delete all data</b> in the app before uninstalling. An unused backup is deleted after 400 days.</p>
-
-<h2>3. Data sent to the AVENTOR server</h2>
-<table>
+<p><b>Backup.</b> So that you lose nothing when you change phones, the app automatically keeps a copy on the AVENTOR server. It includes the text of your profile, documents, vehicles, companies, expenses, earnings, favourites, recent addresses, tachograph and card data, settings and your Friends identification. It does not include photos, document images, .ddd files or maps.</p>
+<p>The backup is encrypted on the phone before it leaves, with a key the server never receives, so we cannot read it. The recovery code may be kept in Android's own backup (Google), so that your data returns by itself on a new phone.</p>
+<p><b>Health data.</b> Blood type, allergies, medication and conditions are optional and are there for whoever helps you in an emergency. From version 0.108 they only enter the encrypted backup if you turn that option on. In earlier versions they enter the encrypted backup when you fill in the record.</p>
+<p>Uninstalling the app deletes what is on the phone, but not the backup on the server. To delete both, use <b>Delete all data</b> in the app before uninstalling. An unused backup is deleted after 400 days.</p>
+<h2>3. What goes to the AVENTOR server</h2>
+<div style="overflow-x:auto"><table>
 <tr><th>Feature</th><th>Data</th><th>Retention</th></tr>
-<tr><td>Account</td><td>E-mail, name, password (only a protected hash, never the password itself), device identifier, sign-up date</td><td>Until you delete the account. Sessions: 180 days. After deletion only a device code remains, with no name or e-mail, plus the date of the first sign-up or of the invitation, so each invitation counts only once.</td></tr>
+<tr><td>Account</td><td>E-mail, name, password (only a protected hash, never the password), device identifier, sign-up date and the date you accepted the Terms</td><td>Until you delete the account. Sessions: 180 days. After deletion only a device code remains, with no name or e-mail, plus the date of the first sign-up or invitation, so each invitation counts once.</td></tr>
+<tr><td>Invitation</td><td>Your name, shown to the person you invited, and how many joined</td><td>Until you delete the account.</td></tr>
 <tr><td>Backup</td><td>An encrypted block with the data in section 2, which the server cannot read</td><td>Until you delete it, or 400 days without use.</td></tr>
-<tr><td>Friends and chat (optional)</td><td>@nickname, name, colour, friend list, messages, whether you have the app open, approximate position and speed (only if you choose to be visible)</td><td>Messages: 30 days after delivery (60 days at most). Hazard wall posts: 8 days. Profile: until you delete it.</td></tr>
-<tr><td>Profile photo in Friends (if you add one)</td><td>A small copy of your profile photo (160 × 160 pixels). Only friends you accepted receive it, even if you are "Invisible" or offline.</td><td>Until you change or remove the photo, or delete your Friends profile.</td></tr>
-<tr><td>Voice messages, photos and PDFs in chat</td><td>The file you choose to send. Only the friend you sent it to receives it.</td><td>On the server: 1 day after it is opened, or 14 days if never opened (clean-up runs once a day). The copy received stays on your friend's phone.</td></tr>
-<tr><td>Voice and video calls between friends</td><td>The server only alerts the other phone. Sound and video go directly between the two phones and are not recorded. For this, each phone learns the other's IP address. When the networks do not allow a direct connection, they pass encrypted through an ExpressTURN relay server, which cannot hear or see them.</td><td>A missed call stays in the chat as a message.</td></tr>
-<tr><td>Road reports, closures, gates, parking</td><td>Report type, place, time, device identifier (to count votes and prevent abuse)</td><td>8 days to 2 years depending on type (e.g. gates 2 years, parking 180 days)</td></tr>
-<tr><td>"AVENTOR learns" (only with your consent)</td><td>Real speeds per road segment, avoided roads, parking use, device identifier</td><td>Speeds stored as averages per grid cell, without names. Avoided roads: 120 days. Parking: 180 days.</td></tr>
-<tr><td>Signs read by the camera</td><td>Speed limit read and place (no image)</td><td>1 year</td></tr>
-</table>
-<p>The "device identifier" is a code derived from the Android ID. We do not use the advertising ID.</p>
-
+<tr><td>Friends and chat (optional)</td><td>@nickname, name, colour, friend list, messages, whether the app is open, approximate position and speed (only if you choose to be visible)</td><td>Messages: 30 days after delivery (60 days at most). Position: removed after 2 days without signal. Hazard wall: 8 days. Profile: until you delete it.</td></tr>
+<tr><td>Profile photo in Friends</td><td>A small copy of the photo (160 × 160 pixels). Only friends you accepted receive it, even if you are "Invisible".</td><td>Until you change or remove it, or delete your Friends profile.</td></tr>
+<tr><td>Voice messages, photos and PDFs in chat</td><td>The file you choose to send. Only the chosen friend receives it.</td><td>On the server: 1 day after it is opened, or 14 days if never opened. The copy received stays on your friend's phone.</td></tr>
+<tr><td>Voice and video calls</td><td>The server only alerts the other phone. Sound and image go directly between the two phones and are not recorded. For this, each phone learns the other's IP address. If a direct link is not possible, they pass encrypted through ExpressTURN, which cannot hear or see them.</td><td>Technical call data: up to 40 days. A missed call stays in the chat as a message.</td></tr>
+<tr><td><b>Comments and photos on places (public)</b></td><td>The text, photo, place and time. <b>All drivers can see them</b>, without your name or e-mail. The server keeps the device identifier so that you can edit and delete.</td><td>2 years, or until you delete them. Hidden after 2 reports. They are also removed when you delete the account in the app (version 0.108 or later).</td></tr>
+<tr><td>Road reports, closed roads, gates, closed parking, services and marked signs</td><td>Type of report, place, time and device identifier (to count votes and prevent abuse). Other drivers see the report, without your name.</td><td>Reports and closures: a few days after they end. Closed parking: up to 30 days. Gates: 2 years. Fixed signs and services of a place: while useful and until drivers say they are gone.</td></tr>
+<tr><td>Border waiting times</td><td>Border, waiting time and hour</td><td>120 days</td></tr>
+<tr><td>"AVENTOR that learns" (only with your consent)</td><td>Real speeds per road section, avoided roads, use of parking areas, device identifier</td><td>Speeds: averages per area, without a name. Avoided roads: 120 days. Parking: 180 days.</td></tr>
+<tr><td>Signs read by the camera</td><td>Limit read and place (no image is sent)</td><td>1 year</td></tr>
+<tr><td>Usage totals</td><td>How many devices used the app per day, in ranges, without personal data</td><td>90 days</td></tr>
+</table></div>
+<p>The "device identifier" is a code generated from the Android ID, or created by the app itself. We do not use the advertising ID.</p>
 <h2>4. Third-party services</h2>
-<p>To show maps, search addresses, calculate routes and show the weather, the app requests data directly from these services. They receive your IP address and, depending on the request, your position or the searched destination:</p>
+<p>To show maps, find addresses, calculate routes and show the weather, the app requests data directly from these services. They receive your IP address and, as needed, the position, map area or destination. AVENTOR does not send them your name or e-mail.</p>
 <ul>
-<li>OpenFreeMap (maps), Esri/ArcGIS (satellite imagery)</li>
-<li>Valhalla FOSSGIS (truck routing), Photon/Komoot and Nominatim OpenStreetMap (address search), Overpass API (OpenStreetMap points)</li>
-<li>Open-Meteo (weather)</li>
-<li>GitHub (offline map and weekly data downloads)</li>
-<li>Cloudflare (hosting of the AVENTOR server)</li>
-<li>Cloudflare and Google (STUN servers, only during calls, so the two phones can find each other)</li>
-<li>ExpressTURN (call relay server, only during calls: receives the IP address and the encrypted sound and video)</li>
+<li>Maps: OpenFreeMap, Esri/ArcGIS (satellite), IGN France and IGN Spain.</li>
+<li>Routes and addresses: Valhalla/FOSSGIS, Photon/Komoot, Nominatim and Overpass (OpenStreetMap). App versions up to 0.107 may also use an Overpass server in Russia (maps.mail.ru) as a fallback; it has been removed for later versions.</li>
+<li>Weather: Open-Meteo, MET Norway and aviationweather.gov.</li>
+<li>Traffic and roadworks: public national services such as DGT (Spain), Autobahn (Germany) and data.gouv.fr (France).</li>
+<li>GitHub: offline map downloads and weekly data.</li>
+<li>Cloudflare: the AVENTOR server.</li>
+<li>Only during calls: Cloudflare and Google STUN servers, and ExpressTURN.</li>
+<li>Google/Android: speech recognition, only when you tap the microphone, and a simple internet check.</li>
+<li>Only if you connect it: Spotify (music).</li>
 </ul>
-<p>Each service has its own privacy policy. AVENTOR never sends them your name or e-mail.</p>
-
-<h2>5. Legal basis (GDPR)</h2>
+<p><b>Outside your country.</b> Some of these services are in the United States or other countries. We use only what the feature needs. Where the law requires it, the transfer relies on the safeguards offered by the provider (such as standard contractual clauses) or on being necessary for the service you asked for.</p>
+<h2>5. Why we may use the data (legal basis)</h2>
+<div style="overflow-x:auto"><table>
+<tr><th>Use</th><th>GDPR (Europe)</th><th>LGPD (Brazil)</th></tr>
+<tr><td>Account, navigation, backup, Friends, chat, calls and what you post</td><td>Contract, art. 6(1)(b)</td><td>Contract, art. 7, V</td></tr>
+<tr><td>"AVENTOR that learns" and position for Friends</td><td>Consent, art. 6(1)(a)</td><td>Consent, art. 7, I</td></tr>
+<tr><td>Health data in the encrypted backup</td><td>Explicit consent, art. 9(2)(a)</td><td>Specific consent, art. 11, I</td></tr>
+<tr><td>Security, votes on reports and abuse prevention</td><td>Legitimate interest, art. 6(1)(f)</td><td>Legitimate interest, art. 7, IX</td></tr>
+<tr><td>Proof of acceptance of the Terms and replies to authorities</td><td>Legitimate interest or legal obligation</td><td>Exercise of rights or legal obligation, art. 7, II and VI</td></tr>
+</table></div>
+<p>You can withdraw consent at any time in the app. No decision with legal effect is made by computer alone.</p>
+<h2>6. Phone permissions</h2>
 <ul>
-<li>Performance of the service you asked for (Art. 6(1)(b)): account, navigation, backup, Friends (including profile photo, chat and calls).</li>
-<li>Consent (Art. 6(1)(a)): "AVENTOR learns" and sharing your position with Friends. You can withdraw consent at any time in Settings.</li>
-<li>Legitimate interest (Art. 6(1)(f)): security, abuse prevention and report voting.</li>
+<li><b>Location</b>: navigation and alerts. With navigation active it continues with the screen off, with a visible notification.</li>
+<li><b>Bluetooth and nearby devices</b>: tachograph and vehicle reader.</li>
+<li><b>Camera</b>: speed signs, photos you take and video calls, only when you use it.</li>
+<li><b>Microphone</b>: voice messages, voice commands and calls, only when you use it.</li>
+<li><b>Notifications</b>: navigation, messages and map downloads.</li>
 </ul>
-
-<h2>6. Android permissions</h2>
-<ul>
-<li><b>Location</b>: navigation and alerts. While navigating it keeps working with the screen off (foreground service with a visible notification).</li>
-<li><b>Bluetooth / nearby devices</b>: connection to the tachograph (ITS).</li>
-<li><b>Camera</b>: speed sign reading, photos you choose to take and video calls, only when you use it.</li>
-<li><b>Microphone</b>: voice messages in chat and calls, only when you use them.</li>
-<li><b>Notifications</b>: navigation and map download status.</li>
-<li><b>Voice</b>: voice commands use Android's own speech recognition (Google), only when you tap the microphone. AVENTOR does not record these commands.</li>
-</ul>
-
 <h2>7. Your rights</h2>
-<p>You can request access, correction, deletion, portability or object to processing. To delete your account use <b>Settings → My account → Delete account</b> in the app, or follow <a href="apagar-conta.html#en">apagar-conta.html</a>. To delete only the photo, use <b>Profile → Remove photo</b>. To delete your Friends profile with the photo, friendships, messages and chat files on the server, open <b>Friends → My nickname</b> and choose to delete your network account. You may also complain to your national data protection authority.</p>
-
-<h2>8. Security</h2>
-<p>All connections use HTTPS. Passwords are never stored in plain text: the app creates a PBKDF2 hash and the server stores a salted SHA-256 of it. After 5 wrong attempts the account is locked for 15 minutes.</p>
-
-<h2>9. Children</h2>
-<p>AVENTOR is made for professional drivers and is not intended for anyone under 18.</p>
-
-<h2>10. Changes</h2>
-<p>If this policy changes, the date at the top changes, and important changes are announced in the app.</p>
+<p>You can see, correct, delete and receive a copy of your data, object to a use and withdraw consent. It is free.</p>
+<ul>
+<li><b>Get a copy</b>: from version 0.108, in <b>Terms and privacy → Download my data</b>. Before that, by e-mail.</li>
+<li><b>Delete the account</b>: in the app, under <b>Settings → My account</b>, or through <a href="apagar-conta.html#en">this page</a>.</li>
+<li><b>Any other request</b>: <b><a href="mailto:aventorgo@gmail.com">aventorgo@gmail.com</a></b>. We reply within 15 days. We may ask you to confirm that the account is yours.</li>
+</ul>
+<p>You can also complain to the authority of your country, for example ANPD in Brazil, CNPD in Portugal, AEPD in Spain or CNIL in France.</p>
+<h2>8. Security and breaches</h2>
+<p>Connections use HTTPS. Passwords are never stored in plain text, only as a protected hash. After 5 wrong attempts the account is locked for 15 minutes. If an incident puts you at risk, we inform you and the authority within the legal deadline (72 hours for the authority in Europe; in Brazil, the ANPD deadline).</p>
+<h2>9. Minors</h2>
+<p>AVENTOR is for drivers aged 18 or over. If we learn that an account belongs to a minor, we delete it. If you are a parent or guardian and found one, write to us.</p>
+<h2>10. This website</h2>
+<p>AVENTOR pages use no cookies, advertising or visit statistics. The page host receives your IP address in order to show them and has its own rules.</p>
+<h2>11. Changes</h2>
+<p>If this policy changes, the date at the top changes and important changes are announced in the app.</p>
 </section>
+<p class="mut" style="margin-top:40px"><a href="termos.html">Termos / Terms</a> · <a href="privacidade.html">Privacidade / Privacy</a> · <a href="apagar-conta.html">Apagar conta / Delete account</a></p>
 </main>
 </body>
 </html>
