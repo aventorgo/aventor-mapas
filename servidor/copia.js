@@ -8,7 +8,7 @@
    POST /v1/copia/ler     { id, auth, desde? }       -> { v, t, dados } | { vazio:true } | { v, igual:true } (desde == v)
    POST /v1/copia/apagar  { id, auth }               -> { ok }   (RGPD: apaga a cópia)
    id = 32 hex, auth = 64 hex (ambos derivados do código). 10 auth errados seguidos → 15 min bloqueado.
-   Limpeza diária: cópias sem uso há mais de 400 dias.
+   Limpeza diária: cópias sem uso há mais de 2 anos (730 dias; 29/12/2026, antes 400).
    Espaço: ~20-60 KB por motorista (só texto, comprimido) → os 5 GB grátis da D1 dão para dezenas de milhares. */
 
 const MAX_DADOS = 700000;          // base64 (~512 KB cifrados); D1 aceita até 2 MB por valor
@@ -71,5 +71,5 @@ export async function tratarCopia(req, env, path, json) {
 
 export async function limparCopia(env) {
   await tabelas(env);
-  await env.DB.prepare('DELETE FROM copia WHERE t < ?1').bind(Date.now() - 400 * DIA).run();
+  await env.DB.prepare('DELETE FROM copia WHERE t < ?1').bind(Date.now() - 730 * DIA).run();
 }
