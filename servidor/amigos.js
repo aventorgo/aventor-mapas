@@ -2,8 +2,9 @@
    Sem palavra-passe: cada telemóvel cria sozinho { dev, chave } (chave aleatória, 32+ caracteres) e guarda-a.
    O servidor só guarda o SHA-256 da chave. Todos os pedidos são POST com JSON que inclui dev e chave.
 
-   POST /v1/amigos/perfil   { dev, chave, nick, nome, cor, vis }        -> { ok, nick }   (1.º pedido regista o telemóvel; 409 se o @apelido já existe)
+   POST /v1/amigos/perfil   { dev, chave, nick, nome, cor, vis, aniv? } -> { ok, nick, aniv }   (1.º pedido regista o telemóvel; 409 se o @apelido já existe)
         vis = 'invisivel' | 'amigos' | 'todos'
+        aniv (v53, 29/12) = 'MM-DD' do aniversário, sem ano; '' apaga; sem o campo fica como estava. Só os amigos aceites o recebem (sync)
    POST /v1/amigos/sync     { dev, chave, ll?, mov?, vel?, off?, desde?, msgs?:[{para,t}] }
         -> { amigos:[{nick,nome,cor,ll|null,mov,vel,at}], pedidos:[{nick,nome,out}], msgs:[{id,de,t,at}], agora }
         Partilha mútua: só recebe a posição de um amigo se ele não estiver invisível E você também não.
@@ -56,6 +57,7 @@ export async function tabelasAmigos(env) {
     env.DB.prepare('CREATE TABLE IF NOT EXISTS rvoto (id INTEGER, dev TEXT, k TEXT, PRIMARY KEY (id, dev, k))')]);
   // v33: c = código da mensagem posto pelo app (não duplica quando a resposta se perde; serve para dizer "entregue")
   try { await env.DB.prepare('ALTER TABLE msg ADD COLUMN c TEXT').run(); } catch (e) { }
+  try { await env.DB.prepare('ALTER TABLE us ADD COLUMN aniv TEXT').run(); } catch (e) { }   // v53: 'MM-DD'
   await env.DB.prepare('CREATE INDEX IF NOT EXISTS msg_c ON msg(de, c) WHERE c IS NOT NULL').run();
   pronto = true;
 }
@@ -86,11 +88,12 @@ const achar = async (env, x) => { const f = formas(x); for (const n of f) { cons
 async function perfil(env, b, u) {
   const nick = normNick(b.nick); if (!nickOk(nick)) return [{ erro: '@apelido: 3-24 letras minúsculas, números, ponto ou _' }, 400];
   const vis = VIS.has(b.vis) ? b.vis : (u.vis || 'invisivel');
+  const aniv = b.aniv === '' ? null : /^(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/.test(b.aniv) ? b.aniv : u.aniv || null;
   const outro = await porNick(env, nick); if (outro && outro.dev !== u.dev) return [{ erro: '@apelido já existe', nick, meu: u.nick || undefined }, 409];   // meu = o que este telemóvel já tem
-  try { await env.DB.prepare('UPDATE us SET nick=?2, nome=?3, cor=?4, vis=?5, t=?6 WHERE dev=?1').bind(u.dev, nick, s(b.nome, 40) || nick, /^#[0-9a-fA-F]{6}$/.test(b.cor) ? b.cor : '#2f8fe8', vis, Date.now()).run(); }
+  try { await env.DB.prepare('UPDATE us SET nick=?2, nome=?3, cor=?4, vis=?5, t=?6, aniv=?7 WHERE dev=?1').bind(u.dev, nick, s(b.nome, 40) || nick, /^#[0-9a-fA-F]{6}$/.test(b.cor) ? b.cor : '#2f8fe8', vis, Date.now(), aniv).run(); }
   catch (e) { if (/UNIQUE/i.test(String(e && e.message))) return [{ erro: '@apelido já existe', nick, meu: u.nick || undefined }, 409]; throw e; }   // dois telemóveis a pedir o mesmo nome no mesmo instante
   if (vis === 'invisivel') await env.DB.prepare('UPDATE us SET la=NULL, lo=NULL WHERE dev=?1').bind(u.dev).run();
-  return [{ ok: true, nick, vis }];
+  return [{ ok: true, nick, vis, aniv: aniv || '' }];
 }
 
 async function sync(env, b, u) {
@@ -98,7 +101,7 @@ async function sync(env, b, u) {
   if (b.off) { if (u.pt != null || u.la != null) st.push(env.DB.prepare('UPDATE us SET la=NULL, lo=NULL, mov=0, vel=0, pt=NULL WHERE dev=?1').bind(u.dev)); }   // v24: escolheu ficar off-line: apaga a última posição e a hora
   else if (u.vis !== 'invisivel' && okLL(b.ll)) st.push(env.DB.prepare('UPDATE us SET la=?2, lo=?3, mov=?4, vel=?5, pt=?6 WHERE dev=?1').bind(u.dev, +(+b.ll[1]).toFixed(5), +(+b.ll[0]).toFixed(5), b.mov ? 1 : 0, Math.max(0, Math.min(200, Math.round(+b.vel || 0))), agora));
   // amigos (os dois lados 'amigos')
-  const am = (await env.DB.prepare('SELECT u.dev,u.nick,u.nome,u.cor,u.vis,u.la,u.lo,u.mov,u.vel,u.pt,f.v AS foto FROM am JOIN us u ON u.dev=am.b LEFT JOIN fotos f ON f.dev=u.dev WHERE am.a=?1 AND am.estado=\'amigos\'').bind(u.dev).all()).results || [];
+  const am = (await env.DB.prepare('SELECT u.dev,u.nick,u.nome,u.cor,u.vis,u.la,u.lo,u.mov,u.vel,u.pt,u.aniv,f.v AS foto FROM am JOIN us u ON u.dev=am.b LEFT JOIN fotos f ON f.dev=u.dev WHERE am.a=?1 AND am.estado=\'amigos\'').bind(u.dev).all()).results || [];
   const devs = new Map(am.map(f => [f.nick, f.dev]));
   // mensagens a enviar
   const msgs = Array.isArray(b.msgs) ? b.msgs.slice(0, 20) : [], nao = [];   // nao = mensagens recusadas: já não são amigos
@@ -107,7 +110,7 @@ async function sync(env, b, u) {
   // v33: qualquer mensagem (antes só o SOS, v31) acorda já o app do amigo se estiver ligado, em vez de esperar pela sincronização dele
   await acorda(env, msgs.filter(m => s(m && m.t, 500)).map(m => devs.get(normNick(m.para))));
   const euVisivel = u.vis !== 'invisivel';
-  const amigos = am.map(f => ({ nick: f.nick, nome: f.nome, cor: f.cor, ll: (euVisivel && f.vis !== 'invisivel' && f.la != null && agora - f.pt < DIA) ? [f.lo, f.la] : null, mov: !!f.mov && agora - f.pt < VIVO, vel: agora - f.pt < VIVO ? f.vel || 0 : 0, at: f.pt || 0, foto: f.foto || 0 }));
+  const amigos = am.map(f => ({ nick: f.nick, nome: f.nome, cor: f.cor, ll: (euVisivel && f.vis !== 'invisivel' && f.la != null && agora - f.pt < DIA) ? [f.lo, f.la] : null, mov: !!f.mov && agora - f.pt < VIVO, vel: agora - f.pt < VIVO ? f.vel || 0 : 0, at: f.pt || 0, foto: f.foto || 0, aniv: f.aniv || '' }));
   const pr = (await env.DB.prepare('SELECT am.a AS x, am.b AS y, u1.nick AS n1, u1.nome AS m1, u2.nick AS n2, u2.nome AS m2 FROM am JOIN us u1 ON u1.dev=am.a JOIN us u2 ON u2.dev=am.b WHERE am.estado=\'pedido\' AND (am.a=?1 OR am.b=?1)').bind(u.dev).all()).results || [];
   const pedidos = pr.map(p => p.x === u.dev ? { nick: p.n2, nome: p.m2, out: true } : { nick: p.n1, nome: p.m1, out: false });
   const desde = Math.max(0, Math.floor(+b.desde || 0));
