@@ -4,7 +4,7 @@
 
    POST /v1/amigos/perfil   { dev, chave, nick, nome, cor, vis, aniv? } -> { ok, nick, aniv }   (1.º pedido regista o telemóvel; 409 se o @apelido já existe)
         vis = 'invisivel' | 'amigos' | 'todos'
-        aniv (v53, 29/12) = 'MM-DD' do aniversário, sem ano; '' apaga; sem o campo fica como estava. Só os amigos aceites o recebem (sync)
+        aniv (v53, 29/12) = 'MM-DD' do aniversário, sem ano; '' apaga; sem o campo fica como estava. v54: os amigos aceites recebem só `faltam` (0 a 30 dias), nunca a data; o sync leva hoje:'AAAA-MM-DD' (dia do telemóvel)
    POST /v1/amigos/sync     { dev, chave, ll?, mov?, vel?, off?, desde?, msgs?:[{para,t}] }
         -> { amigos:[{nick,nome,cor,ll|null,mov,vel,at}], pedidos:[{nick,nome,out}], msgs:[{id,de,t,at}], agora }
         Partilha mútua: só recebe a posição de um amigo se ele não estiver invisível E você também não.
@@ -96,6 +96,14 @@ async function perfil(env, b, u) {
   return [{ ok: true, nick, vis, aniv: aniv || '' }];
 }
 
+// v54: aniversário dos amigos. O dia é o do telemóvel que pergunta (fuso), aceite só se estiver a 1 dia do nosso
+function diaLocal(x, agora) { const h = Math.floor(agora / 864e5) * 864e5, t = /^\d{4}-\d\d-\d\d$/.test(x || '') ? Date.parse(x + 'T00:00:00Z') : NaN; return Math.abs(t - h) <= 864e5 ? t : h; }
+export function diasPara(aniv, h) {   // 0 a 30, ou undefined (não vai na resposta)
+  if (!aniv) return undefined; const [m, d] = aniv.split('-').map(Number), a = new Date(h).getUTCFullYear();
+  const no = y => Date.UTC(y, m - 1, m === 2 && d === 29 && new Date(Date.UTC(y, 1, 29)).getUTCMonth() !== 1 ? 28 : d);
+  const n = Math.round(((no(a) < h ? no(a + 1) : no(a)) - h) / 864e5); return n <= 30 ? n : undefined;
+}
+
 async function sync(env, b, u) {
   const agora = Date.now(), st = [];
   if (b.off) { if (u.pt != null || u.la != null) st.push(env.DB.prepare('UPDATE us SET la=NULL, lo=NULL, mov=0, vel=0, pt=NULL WHERE dev=?1').bind(u.dev)); }   // v24: escolheu ficar off-line: apaga a última posição e a hora
@@ -109,8 +117,8 @@ async function sync(env, b, u) {
   if (st.length) await env.DB.batch(st);
   // v33: qualquer mensagem (antes só o SOS, v31) acorda já o app do amigo se estiver ligado, em vez de esperar pela sincronização dele
   await acorda(env, msgs.filter(m => s(m && m.t, 500)).map(m => devs.get(normNick(m.para))));
-  const euVisivel = u.vis !== 'invisivel';
-  const amigos = am.map(f => ({ nick: f.nick, nome: f.nome, cor: f.cor, ll: (euVisivel && f.vis !== 'invisivel' && f.la != null && agora - f.pt < DIA) ? [f.lo, f.la] : null, mov: !!f.mov && agora - f.pt < VIVO, vel: agora - f.pt < VIVO ? f.vel || 0 : 0, at: f.pt || 0, foto: f.foto || 0, aniv: f.aniv || '' }));
+  const euVisivel = u.vis !== 'invisivel', hoje = diaLocal(b.hoje, agora);
+  const amigos = am.map(f => ({ nick: f.nick, nome: f.nome, cor: f.cor, ll: (euVisivel && f.vis !== 'invisivel' && f.la != null && agora - f.pt < DIA) ? [f.lo, f.la] : null, mov: !!f.mov && agora - f.pt < VIVO, vel: agora - f.pt < VIVO ? f.vel || 0 : 0, at: f.pt || 0, foto: f.foto || 0, faltam: diasPara(f.aniv, hoje) }));   // v54: nunca a data; só a contagem, nos 30 dias antes
   const pr = (await env.DB.prepare('SELECT am.a AS x, am.b AS y, u1.nick AS n1, u1.nome AS m1, u2.nick AS n2, u2.nome AS m2 FROM am JOIN us u1 ON u1.dev=am.a JOIN us u2 ON u2.dev=am.b WHERE am.estado=\'pedido\' AND (am.a=?1 OR am.b=?1)').bind(u.dev).all()).results || [];
   const pedidos = pr.map(p => p.x === u.dev ? { nick: p.n2, nome: p.m2, out: true } : { nick: p.n1, nome: p.m1, out: false });
   const desde = Math.max(0, Math.floor(+b.desde || 0));
