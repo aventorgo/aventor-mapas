@@ -182,19 +182,25 @@ async function limpar(env) {
     env.DB.prepare('DELETE FROM cota WHERE dia < ?1').bind(new Date(agora - 7 * 86400000).toISOString().slice(0, 10))]);
 }
 
+// nome do APK baixado (30/12): Aventor-v0.114.apk desde a 0.114; antes era AVENTOR.teste.v0.113.apk, e esses ficheiros continuam no ramo
+function nomeApk(v) {
+  const [a, b = 0] = v.split('.').map(Number);
+  return (a > 0 || b >= 114 ? 'Aventor-v' : 'AVENTOR.teste.v') + v + '.apk';
+}
+
 export default {
   async fetch(req, env, ctx) {
     contaPedido(env, ctx);
     const url = new URL(req.url);
     if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
     try {
-      // link curto do APK de teste (utilizador 21/12): /teste = versão mais recente (versao.json do ramo apk-teste), /teste/v0.67 = essa versão (ficheiro AVENTOR.teste.v0.67.apk)
+      // link curto do APK de teste (utilizador 21/12): /teste = versão mais recente (versao.json do ramo apk-teste), /teste/v0.67 = essa versão (nome do ficheiro em nomeApk)
       if (url.pathname === '/teste' || url.pathname.startsWith('/teste/')) {
         const RAW = 'https://raw.githubusercontent.com/aventorgo/aventor-mapas/apk-teste/';
         let v = url.pathname.replace(/^\/teste\/?/, '').replace(/\/$/, '').replace(/^v/i, '');
         if (!v) { const r = await fetch(RAW + 'versao.json', { cf: { cacheTtl: 300 } }); const j = r.ok ? await r.json().catch(() => null) : null; v = j && j.version; }
         if (!/^\d+(\.\d+)*$/.test(v || '')) return new Response('Versão não encontrada', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
-        return new Response(null, { status: 302, headers: { Location: RAW + 'AVENTOR.teste.v' + v + '.apk', 'Cache-Control': 'no-store' } });
+        return new Response(null, { status: 302, headers: { Location: RAW + nomeApk(v), 'Cache-Control': 'no-store' } });
       }
       if (/^\/convite\/?$/.test(url.pathname)) return paginaPreLancamento(req);   // convite de pré-lançamento, só marca AVENTOR (22/12)
       if (url.pathname.startsWith('/a/')) return paginaConvite(url.pathname, req);   // link de convite de amigo (21/12)
