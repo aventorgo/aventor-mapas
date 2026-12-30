@@ -107,7 +107,7 @@ nav ul a:hover{color:var(--ink)}
 @keyframes bob{0%,100%{transform:translateY(0) rotate(-4deg)}50%{transform:translateY(-18px) rotate(5deg)}}
 .par{transition:translate .25s ease-out}
 .hero .fl{animation-delay:calc(var(--d) * .25 - .4s)}
-@media(max-width:860px){.hero{padding-top:44px}.hero .w{grid-template-columns:1fr}.stage{order:-1;height:112vw;min-height:0}.fl{--s:58px!important}}
+@media(max-width:860px){.hero{padding-top:44px}.hero .w{grid-template-columns:1fr}.stage{order:-1;height:112vw;min-height:0}.fl{--s:58px!important}.fl.dvt{--s:86px!important;--y:-4%!important}}
 
 /* live map */
 .live{display:block;width:100%;aspect-ratio:1320/2868;border-radius:30px;overflow:hidden;background:#06101c}
@@ -682,7 +682,7 @@ html:not([lang=pt-BR]) :is(h1,h2,h3,figcaption,small,b,span){overflow-wrap:break
       <div class="fl par" data-k="-26" style="--x:-4%;--y:44%;--d:2.25s;--s:118px;--z:4;--t:5.2s"><img src="img/m/acidente.webp?v=7dda9d90" alt=""></div>
       <div class="fl par" data-k="16" style="--x:3%;--y:89%;--d:2.4s;--s:100px;--t:6.4s"><img src="img/m/correntes.webp?v=241935ea" alt=""></div>
       <div class="fl par" data-k="-20" style="--x:78%;--y:88%;--d:2.55s;--s:110px;--z:4;--t:5s"><img src="img/i/radar.webp?v=8295abbd" alt=""></div>
-      <div class="fl par" data-k="12" style="--x:41%;--y:-7%;--d:2.7s;--s:92px;--z:5;--t:4.2s"><img src="img/i/phone.webp?v=d7783efe" alt=""></div>
+      <div class="fl par dvt" data-k="12" style="--x:calc(50% - var(--s)/2);--y:-7%;--d:1.6s;--s:126px;--z:5;--t:4.2s"><img src="img/drive-topo.webp?v=59c972d8" alt=""></div>
     </div>
   </div>
 </header>
