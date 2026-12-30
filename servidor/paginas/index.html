@@ -221,8 +221,8 @@ nav ul a:hover{color:var(--ink)}
 .rp #nv{opacity:0;transition:opacity 1.2s .3s}
 .rp.p4 #ov{opacity:0;transform:scale(2)}
 .rp.p4 #nv{opacity:1}
-.rp .full{fill:none;stroke:#45dcf5;stroke-width:22;stroke-linecap:round;opacity:0}
-.rp.p3 .full{opacity:1;transition:opacity 1s ease-in-out}
+.rp .full{opacity:0;transition:opacity .8s ease-in-out}
+.rp.p3 .full{opacity:1}
 .rp .sb{position:absolute;left:5%;right:5%;top:4%;padding:9px 12px;border-radius:14px;background:rgba(8,22,38,.92);border:1.5px solid rgba(140,215,245,.55);font-size:13px;display:flex;gap:8px;align-items:center;transition:opacity .5s}
 .rp .sb img{width:18px}
 .rp .sb span{color:var(--mut)}.rp .sb span.t{color:#fff}
@@ -234,13 +234,30 @@ nav ul a:hover{color:var(--ink)}
 .rp .res div:first-child.hit{background:rgba(63,216,240,.18)}
 .rp .res img{width:20px}
 .rp .res small{display:block;color:var(--mut);font-size:10.5px}
-.rp .opt{position:absolute;left:0;right:0;bottom:0;padding:12px 4% 14px;border-radius:20px 20px 0 0;background:rgba(8,22,38,.96);border-top:1px solid rgba(140,215,245,.4);transform:translateY(105%);transition:transform .6s cubic-bezier(.2,1.1,.4,1)}
+.rp .scr{container-type:inline-size}
+.rp .rts,.rp .opt{font-size:11px;font-size:3.64cqw}
+.rp .rts{opacity:0;transition:opacity .4s}.rp.p3 .rts{opacity:1;transition:opacity .6s .5s}
+.rp .rt{position:absolute;white-space:nowrap;padding:.25em .5em .3em;border-radius:.6em;border:.13em solid var(--c);background:#fff;color:#14233c;font-size:.78em;font-weight:600;line-height:1.2;box-shadow:0 2px 7px rgba(0,0,0,.55)}
+.rp .rt b{display:block;font-size:1.25em;font-weight:800}.rp .rt small{font-size:1em;color:#8a4b00}.rp .rt small.s{color:#0b7a43}
+.rp .rt.on{background:var(--c);border-color:#fff;color:#06182a}.rp .rt.on small{color:#6b3300}
+.rp .rt::before{content:"";position:absolute;top:50%;left:-.68em;margin-top:-.45em;border:.45em solid transparent;border-left:0;border-right:.6em solid var(--c)}
+.rp .rt.d::before{left:auto;right:-.68em;border:.45em solid transparent;border-right:0;border-left:.6em solid var(--c)}
+.rp .opt{position:absolute;left:0;right:0;bottom:0;padding:.7em 1em 1.1em;border-radius:1.6em 1.6em 0 0;background:#081423;border-top:1px solid rgba(140,215,245,.4);transform:translateY(105%);transition:transform .6s cubic-bezier(.2,1.1,.4,1)}
 .rp.p3 .opt{transform:none}
-.rp .opt b{display:block;font:600 13px Inter,sans-serif;margin:0 0 8px 4px}
-.rp .o{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:12px;border:1px solid var(--line);margin-bottom:6px;font-size:12px}
-.rp .o.on{border-color:var(--cy);background:rgba(63,216,240,.12)}
-.rp .o em{font-style:normal;color:var(--mut);font-size:11px}
-.rp .go{display:block;text-align:center;margin-top:8px;padding:10px;border-radius:999px;background:var(--cy);color:#03202a;font-weight:700;font-size:14px;transition:transform .2s}
+.rp .opt h4{margin:0 0 .75em .2em;font:700 1.15em/1.3 Inter,sans-serif;color:#fff}
+.rp .rg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5em}
+.rp .rk{position:relative;isolation:isolate;padding:.6em .3em .55em .85em;border:1.5px solid rgba(180,198,234,.35);border-radius:.9em;color:#e6eef6;line-height:1.25}
+.rp .rk::before{content:"";position:absolute;left:-1.5px;top:-1.5px;bottom:-1.5px;width:.45em;background:var(--c);border-radius:.9em 0 0 .9em}
+.rp .rk.on{border-color:var(--c)}.rp .rk.on::after{content:"";position:absolute;inset:0;z-index:-1;background:var(--c);opacity:.3;border-radius:.8em}
+.rp .rk b{display:block;font:700 .78em/1.2 Inter,sans-serif;color:#c3d0e6;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rp .rk strong{display:block;font-size:1.04em;font-weight:800;color:#b4c6ea;white-space:nowrap}
+.rp .rk.on b,.rp .rk.on strong{color:#fff}
+.rp .rk span{display:block;font-size:.82em;font-weight:600}
+.rp .rk small{display:block;font-size:.76em;color:#ffc04d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.rp .rk small.s{color:#7fe3a6}
+.rp .rk em{position:absolute;top:-.95em;right:.7em;max-width:calc(100% - 1.4em);padding:.1em .6em;border-radius:.6em;background:#1a8fe0;color:#fff;font:700 .64em/1.4 Inter,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rp .bts{display:flex;gap:.7em;margin-top:.95em}
+.rp .bts span{flex:0 0 32%;display:grid;place-items:center;text-align:center;padding:.8em .3em;border-radius:999px;border:1px solid rgba(180,198,234,.35);background:rgba(120,160,210,.12);color:#fff;font-weight:700;font-size:.92em;line-height:1.15}
+.rp .bts .go{flex:1;border:0;background:linear-gradient(#8bf0ff,#35c3f5 45%,#5a7bff);color:#03132a;transition:transform .2s}
 .rp.tap .go{transform:scale(.94);box-shadow:0 0 0 6px rgba(63,216,240,.35)}
 .esteps{list-style:none;margin:28px 0 0;padding:0;display:grid;gap:12px}
 .esteps li{display:flex;gap:14px;align-items:center;padding:14px 16px;border-radius:16px;border:1px solid var(--line);transition:.35s;color:var(--mut)}
@@ -255,26 +272,30 @@ nav ul a:hover{color:var(--ink)}
 .menu .head .lead{margin:16px auto 0}
 .menu .w2{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:50px;align-items:center}
 .mp{position:relative;border-radius:38px;padding:8px;background:linear-gradient(160deg,#41566c,#0c1622 40%,#2a3e53);box-shadow:0 0 80px rgba(63,216,240,.18)}
-.mp .scr{position:relative;overflow:hidden;border-radius:30px;aspect-ratio:1320/2868;background:#08131f}
-.mp .top{position:absolute;left:0;right:0;top:0;z-index:2;padding:16px 16px 10px;background:linear-gradient(#08131f 75%,transparent);display:flex;align-items:center;gap:10px;font:700 15px Sora,sans-serif}
-.mp .top span{color:var(--cy);font-size:20px}
-.mp .lst{padding:56px 10px 0;animation:scrl 30s ease-in-out infinite alternate}
-@keyframes scrl{0%,8%{transform:translateY(0)}92%,100%{transform:translateY(-38%)}}
-.mh{font:600 11px Inter,sans-serif;color:var(--mut);margin:12px 6px 6px}
-.mr{display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:14px;background:rgba(20,50,80,.35);border:1px solid var(--line);margin-bottom:6px}
-.mr img{width:44px;height:44px;object-fit:contain;flex:none}
-.mr b{display:block;font:600 13px Inter,sans-serif}
-.mr small{display:block;color:var(--mut);font-size:10.5px;line-height:1.25}
-.mr i{margin-left:auto;font-style:normal;color:var(--mut)}
+.mp .scr{position:relative;overflow:hidden;border-radius:30px;aspect-ratio:1320/2868;background:linear-gradient(165deg,#222b4d,#12162c 30%,#0e0f24 65%,#1e1038);container-type:size}
+.mp .lst{padding:14px 11px 18px;animation:scrl 34s ease-in-out infinite alternate}
+@keyframes scrl{0%,8%{transform:translateY(0)}92%,100%{transform:translateY(-52%);transform:translateY(calc(-100% + 100cqh))}}
+.mt{position:relative;display:grid;place-items:center;height:34px}.mt span{position:absolute;left:8px;top:-2px;font-size:28px;line-height:34px;color:#fff}.mt img{width:46%}
+.md{display:flex;align-items:center;gap:10px;margin:12px 4px 4px}
+.md i{flex:none;width:44px;height:44px;border-radius:50%;border:2px solid #fff;display:grid;place-items:center;background:linear-gradient(150deg,#2f8ae8,#0f55b5);font:700 17px Inter,sans-serif;color:#fff}
+.md b{display:block;font:700 15px Inter,sans-serif;color:#fff}.md small{color:#a9b6cc;font-size:11px}
+.md figure{margin:0 0 0 auto;text-align:center;font:600 10px Inter,sans-serif;color:#fff;max-width:74px}.md figure img{width:48px;margin:0 auto}
+.mh{font:700 10.5px Inter,sans-serif;letter-spacing:.13em;text-transform:uppercase;color:#8adcf8;margin:14px 6px 7px}
+.mr{display:flex;align-items:center;gap:10px;padding:7px 10px 7px 6px;border-radius:16px;background:linear-gradient(120deg,rgba(60,72,125,.34),rgba(30,28,66,.4));border:1px solid rgba(150,165,215,.3);margin-bottom:6px}
+.mr img{width:42px;height:42px;object-fit:contain;flex:none}
+.mr div{min-width:0}
+.mr b{display:block;font:700 13.5px/1.25 Inter,sans-serif;color:#fff}
+.mr small{display:block;color:#a9b6cc;font-size:11px;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mr i{margin-left:auto;font-style:normal;font-size:19px;line-height:1;color:rgba(255,255,255,.6)}
 .bento{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}
 .bx{padding:20px;border-radius:22px;background:linear-gradient(165deg,rgba(20,50,80,.6),rgba(7,22,40,.9));border:1px solid var(--line);transition:border-color .3s,transform .3s}
 .bx:hover{border-color:rgba(63,216,240,.5);transform:translateY(-4px)}
-.bx h3{font-size:16px;color:var(--cy);margin-bottom:12px}
-.bi{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
-.bi figure{margin:0;text-align:center}
+.bx h3{font-size:16px;color:var(--cy);margin-bottom:24px}
+.bi{display:flex;flex-wrap:wrap;justify-content:center;gap:28px 8px}
+.bi figure{margin:0;text-align:center;flex:0 0 calc((100% - 16px)/3)}.bi.n4 figure{flex-basis:calc((100% - 8px)/2)}
 .bi img{width:72px;height:72px;margin:0 auto;object-fit:contain;animation:bob 5s ease-in-out infinite;animation-delay:var(--bd);filter:drop-shadow(0 10px 12px rgba(0,0,0,.5))}
 .bi figcaption{font-size:12.5px;line-height:1.25;color:var(--ink);margin-top:4px}
-@media(max-width:1000px){.menu .w2{grid-template-columns:1fr}.mp{max-width:300px;margin:0 auto}}
+@media(max-width:1000px){.menu .w2{grid-template-columns:1fr}.mp{width:100%;max-width:300px;margin:0 auto}}
 @media(max-width:700px){.bento{grid-template-columns:1fr}.bi figcaption{font-size:11.5px;overflow-wrap:anywhere}}
 
 /* reveal */
@@ -432,7 +453,7 @@ nav ul a:hover{color:var(--ink)}
 a.store{text-decoration:none;border-color:#3ddc84;transition:background-color .2s}a.store:hover{background:#0d2a1b}a.store:focus-visible{outline:3px solid #3fd8f0;outline-offset:3px}.end .stores{align-items:center;margin:26px 0;position:relative;text-align:left}.store b{display:block;font:600 20px Inter,sans-serif;line-height:1.1}
 .devs{position:relative;padding:0 40px 170px 0}
 .tab{border-radius:28px;padding:12px;background:linear-gradient(160deg,#41566c,#0c1622 40%,#2a3e53);box-shadow:0 30px 80px rgba(0,0,0,.55),0 0 80px rgba(63,216,240,.15);animation:bob 7s ease-in-out infinite}
-.tab img{display:block;width:100%;border-radius:18px}
+.tab{position:relative}.tab img{display:block;width:100%;height:auto;border-radius:18px}.tab svg{position:absolute;left:12px;top:12px;width:calc(100% - 24px);height:calc(100% - 24px)}
 .devs .ph{position:absolute;right:0;bottom:0;width:30%;animation:bob 6s ease-in-out infinite;animation-delay:-2s}
 .soc{display:flex;flex-wrap:wrap;justify-content:center;gap:14px;margin-top:8px}
 .soc a{display:flex;text-decoration:none;align-items:center;justify-content:center;width:60px;height:60px;border-radius:50%;color:#fff;font-weight:600;background:linear-gradient(45deg,#f09433,#dc2743 50%,#bc1888);box-shadow:0 10px 30px rgba(220,39,67,.35);transition:transform .3s}
@@ -565,7 +586,7 @@ footer .sp{margin-left:auto;display:flex;gap:20px}
 @media(min-width:861px){nav ul{flex-wrap:wrap;height:26px;overflow:hidden;justify-content:flex-end}nav ul a{white-space:nowrap}.logo{flex:none}}
 @media(max-width:860px){html:not([lang=pt-BR]) .fb button{padding-inline:4px;font-size:1em}html:not([lang=pt-BR]) .fb button b{max-width:100%;hyphens:auto}}
 html:not([lang=pt-BR]) :is(h1,h2,h3,figcaption,small,b,span){overflow-wrap:break-word}
-[dir=rtl] :is(.facts b,.big b,.opt em,#dt){direction:ltr;unicode-bidi:isolate}
+[dir=rtl] :is(.facts b,.big b,.rk strong,.rk span,.rt,#dt){direction:ltr;unicode-bidi:isolate}
 [dir=rtl] :is(.stage,.fph,.rp,.vph,.demo,.mq,.road,.orbit,.dial,.flip,.devs,.mp,.halo){direction:ltr}
 [dir=rtl] :is(.sc .al,.chat,.sheet,.toast,.opt,.res,.acard,.mp .scr,.dial + *){direction:rtl}
 /* botão claro/escuro */
@@ -608,6 +629,7 @@ html:not([lang=pt-BR]) :is(h1,h2,h3,figcaption,small,b,span){overflow-wrap:break
 .claro .vt .v-mh{border-color:rgba(8,120,164,.45);box-shadow:0 10px 40px rgba(8,120,164,.12)}
 .claro .vi{border-bottom-color:rgba(8,120,164,.3)}
 .claro .halo img{filter:none}
+.halo img{-webkit-mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent),linear-gradient(#000 84%,transparent 97%);-webkit-mask-composite:source-in;mask:linear-gradient(90deg,transparent,#000 9%,#000 91%,transparent),linear-gradient(#000 84%,transparent 97%);mask-composite:intersect}
 .claro .lgp{background:#fff;box-shadow:0 24px 60px rgba(16,50,90,.25)}.claro .lgp button[aria-current]{background:rgba(8,120,164,.1)}
 .claro .bd{box-shadow:0 0 0 1px rgba(16,60,100,.22)}
 </style>
@@ -656,11 +678,11 @@ html:not([lang=pt-BR]) :is(h1,h2,h3,figcaption,small,b,span){overflow-wrap:break
       </div>
       <div class="fl par" data-k="22" style="--x:2%;--y:6%;--d:1.8s;--s:112px;--t:5.5s"><img src="img/m/cone.webp" alt=""></div>
       <div class="fl par" data-k="-18" style="--x:76%;--y:2%;--d:1.95s;--s:104px;--t:6s"><img src="img/i/tacho.webp" alt=""></div>
-      <div class="fl par" data-k="28" style="--x:80%;--y:40%;--d:2.1s;--s:120px;--z:4;--t:4.6s"><img src="img/m/combustivel.webp" alt=""></div>
-      <div class="fl par" data-k="-26" style="--x:0%;--y:44%;--d:2.25s;--s:118px;--z:4;--t:5.2s"><img src="img/m/acidente.webp" alt=""></div>
-      <div class="fl par" data-k="16" style="--x:6%;--y:78%;--d:2.4s;--s:100px;--t:6.4s"><img src="img/m/correntes.webp" alt=""></div>
-      <div class="fl par" data-k="-20" style="--x:74%;--y:76%;--d:2.55s;--s:110px;--z:4;--t:5s"><img src="img/i/radar.webp" alt=""></div>
-      <div class="fl par" data-k="12" style="--x:41%;--y:1.5%;--d:2.7s;--s:80px;--z:5;--t:4.2s"><img src="img/sos.webp" alt=""></div>
+      <div class="fl par" data-k="28" style="--x:83%;--y:40%;--d:2.1s;--s:120px;--z:4;--t:4.6s"><img src="img/m/combustivel.webp" alt=""></div>
+      <div class="fl par" data-k="-26" style="--x:-4%;--y:44%;--d:2.25s;--s:118px;--z:4;--t:5.2s"><img src="img/m/acidente.webp" alt=""></div>
+      <div class="fl par" data-k="16" style="--x:3%;--y:89%;--d:2.4s;--s:100px;--t:6.4s"><img src="img/m/correntes.webp" alt=""></div>
+      <div class="fl par" data-k="-20" style="--x:78%;--y:88%;--d:2.55s;--s:110px;--z:4;--t:5s"><img src="img/i/radar.webp" alt=""></div>
+      <div class="fl par" data-k="12" style="--x:41%;--y:-7%;--d:2.7s;--s:92px;--z:5;--t:4.2s"><img src="img/i/phone.webp" alt=""></div>
     </div>
   </div>
 </header>
@@ -668,7 +690,7 @@ html:not([lang=pt-BR]) :is(h1,h2,h3,figcaption,small,b,span){overflow-wrap:break
 <section class="fn" id="funcoes"><div class="w">
   <h2 class="rv">Veja <span class="c">funcionando</span></h2>
   <div class="fg rv">
-    <div class="fb"><button data-k="musica"><img src="img/i/musica.webp" alt=""><b>Música</b></button><button data-k="radar"><img src="img/i/radar.webp" alt=""><b>Radares</b></button><button data-k="parking"><img src="img/i/parking.webp" alt=""><b>Parking</b></button></div>
+    <div class="fb"><button data-k="musica"><img src="img/i/musica.webp" alt=""><b>Música</b></button><button data-k="radar"><img src="img/m/radar-fixo.webp" alt=""><b>Radares</b></button><button data-k="parking"><img src="img/i/parking.webp" alt=""><b>Parking</b></button></div>
     <div class="fph" id="fph" aria-hidden="true"><div class="scr"><div class="live"><svg viewBox="0 0 1320 2868" aria-hidden="true"><g class="mv"><image href="img/mapa-futurista-r.webp" x="-400" y="-400" width="2120" height="3668"/><use href="#rt" class="rb"/><use href="#rt" class="rf"/></g><g class="hn"><image href="img/hud-app.webp" width="1320" height="2868"/></g><g class="hm"><image href="img/hud-app-musica.webp" width="1320" height="2868"/><svg x="44" y="623" width="134" height="134" viewBox="0 0 100 100"><defs><linearGradient id="mc1" x2="0" y2="1"><stop stop-color="#ff7a45"/><stop offset=".55" stop-color="#c2357a"/><stop offset="1" stop-color="#2a1650"/></linearGradient><linearGradient id="mc2" x2="0" y2="1"><stop stop-color="#071a3d"/><stop offset="1" stop-color="#1d6d8f"/></linearGradient><clipPath id="mcc"><rect width="100" height="100" rx="7"/></clipPath></defs><g clip-path="url(#mcc)"><g><rect width="100" height="100" fill="url(#mc1)"/><circle cx="50" cy="48" r="17" fill="#ffd97a"/><path d="M0 58 22 44 40 58 62 42 100 60V100H0z" fill="#1c1038"/></g><g id="mcv2" style="display:none"><rect width="100" height="100" fill="url(#mc2)"/><circle cx="72" cy="24" r="10" fill="#eaf6ff"/><path d="M14 16h2v2h-2zM34 28h2v2h-2zM50 12h2v2h-2zM22 40h2v2h-2z" fill="#fff"/><path d="M0 62 30 50 56 60 100 48V100H0z" fill="#04101f"/></g><path d="M46 58h8l22 42H24z" fill="#3b3350"/><path d="M50 62v6M50 73v9M50 88v12" stroke="#ffd97a" stroke-width="2.4"/></g></svg><g id="mpl" style="display:none"><circle cx="558" cy="857" r="74" fill="#fff"/><path d="M16 9l24 15-24 15z" transform="translate(521 820) scale(1.53)" fill="#06101c"/></g><g font-family="Inter,system-ui,sans-serif" fill="#fff"><text id="mtt" x="197" y="683" font-size="42" font-weight="800">Estrada aberta</text><text x="197" y="730" font-size="32" font-weight="700" fill-opacity=".7">Rádio da estrada</text><rect id="mbar" x="44" y="964" width="246" height="14" rx="7"/><circle id="mkn" cx="290" cy="971" r="17"/><text id="mta" x="44" y="1007" font-size="24" font-weight="600" fill-opacity=".75">0:54</text><text id="mtb" x="1075" y="1007" text-anchor="end" font-size="24" font-weight="600" fill-opacity=".75">3:46</text></g></g><g class="tb" font-family="Inter,system-ui,sans-serif" text-anchor="middle"><text class="tt" x="304" y="129" font-size="56" font-weight="800" fill="#fff">04:46</text><text class="td" x="304" y="179" font-size="40" font-weight="600" fill="#d3e0ea">Sex, 11 Dez 2026</text><text class="tc" x="1015" y="129" font-size="56" font-weight="800" fill="#fff">Lyon</text><text class="tp" x="1015" y="179" font-size="40" font-weight="600" fill="#d3e0ea">França 🇫🇷</text></g></svg></div>
       <span class="mbt">♪</span>
       <div class="sc musica"><i id="mnx"></i><i id="mpp"></i></div>
@@ -679,7 +701,7 @@ html:not([lang=pt-BR]) :is(h1,h2,h3,figcaption,small,b,span){overflow-wrap:break
       <div class="sc fronteira"><img class="pn" src="img/p/aduana.webp" alt="" style="left:44%;top:56%"><div class="al b"><div class="ah"><span class="be"><i></i><i></i><i></i></span><div><b>Bélgica em <span id="fkm">18</span> km</b><small>Fronteira</small></div></div><div class="ln"><img src="img/p/portagem.webp" alt="">Pedágio por km</div><div class="ln"><img src="img/i/phone.webp" alt="">Emergência 112</div></div></div>
       <div class="sc sos"><img class="pn" src="img/p/sos.webp" alt="" style="left:56%;top:47%"><div class="al r"><div class="ah"><img src="img/sos.webp" alt=""><div><b>Ana pediu ajuda</b><small>a 12 km</small></div></div><div class="ab"><span class="go" id="sgo">Ir até Ana</span></div></div></div>
     </div></div>
-    <div class="fb"><button data-k="amigos"><img src="img/i/amigos.webp" alt=""><b>Amigos</b></button><button data-k="fronteira"><img src="img/i/flag.webp" alt=""><b>Fronteiras</b></button><button data-k="sos"><img src="img/sos.webp" alt=""><b>SOS</b></button></div>
+    <div class="fb"><button data-k="amigos"><img src="img/i/amigos.webp" alt=""><b>Amigos</b></button><button data-k="fronteira"><img src="img/i/passport.webp" alt=""><b>Fronteiras</b></button><button data-k="sos"><img src="img/sos.webp" alt=""><b>SOS</b></button></div>
   </div>
 </div></section>
 
@@ -687,25 +709,22 @@ html:not([lang=pt-BR]) :is(h1,h2,h3,figcaption,small,b,span){overflow-wrap:break
   <div class="rv">
     <div class="rp" id="rp" aria-hidden="true"><div class="scr">
       <svg viewBox="0 0 1320 2868">
-        <g id="ov"><g transform="translate(660 1450) scale(.8) translate(-600 -1500)"><image href="img/mapa-futurista-r.webp" x="-400" y="-400" width="2120" height="3668"/><use href="#rt" class="full"/></g></g>
+        <g id="ov"><g transform="translate(660 1450) scale(.8) translate(-600 -1500)"><image href="img/mapa-futurista-r.webp" x="-400" y="-400" width="2120" height="3668"/></g></g>
+        <image class="full" href="img/escolha-app.webp" width="1320" height="2868"/>
         <g id="nv"><g class="mv"><image href="img/mapa-futurista-r.webp" x="-400" y="-400" width="2120" height="3668"/><use href="#rt" class="rb"/><use href="#rt" class="rf"/></g><image href="img/hud-app.webp" width="1320" height="2868"/><g class="tb" font-family="Inter,system-ui,sans-serif" text-anchor="middle"><text class="tt" x="304" y="129" font-size="56" font-weight="800" fill="#fff">04:46</text><text class="td" x="304" y="179" font-size="40" font-weight="600" fill="#d3e0ea">Sex, 11 Dez 2026</text><text class="tc" x="1015" y="129" font-size="56" font-weight="800" fill="#fff">Lyon</text><text class="tp" x="1015" y="179" font-size="40" font-weight="600" fill="#d3e0ea">França 🇫🇷</text></g></g>
       </svg>
       <div class="sb"><img src="img/lupa-b.webp" alt=""><span class="t" id="rq"></span></div>
       <div class="res"><div class="hit"><img src="img/pino-destino.svg" alt=""><div>Paris<small>Île-de-France, França</small></div></div><div><img src="img/pino-destino.svg" alt=""><div>Paris Nord, área de serviço<small>A1, França</small></div></div></div>
-      <div class="opt"><b>Escolha a rota</b>
-        <div class="o on"><span>Mais rápida</span><em>3 h 49 · 388 km</em></div>
-        <div class="o"><span>Econômica</span><em>4 h 05 · 379 km</em></div>
-        <div class="o"><span>Pelas suas estradas</span><em>3 h 58 · 392 km</em></div>
-        <span class="go">Iniciar</span>
-      </div>
+      <div class="rts"><div class="rt on d" style="--c:#67dffa;right:17.6%;top:39.7%"><b>5 h 41 min</b><span>461 km</span> <small>pedágios</small></div><div class="rt" style="--c:#b2e61e;left:16.4%;top:4.1%"><b>6 h 37 min</b><span>453 km</span> <small>pedágios</small></div><div class="rt" style="--c:#12a866;left:41%;top:44.2%"><b>7 h 44 min</b><span>491 km</span> <small class=s>sem pedágios</small></div></div>
+      <div class="opt"><h4>Paris</h4><div class="rg"><div class="rk on" style="--c:#67dffa"><em>Recomendada</em><b>Mais rápida</b><strong>5 h 41 min</strong><span>461 km</span><small>pedágios</small></div><div class="rk" style="--c:#b2e61e"><b>Mais curta</b><strong>6 h 37 min</strong><span>453 km</span><small>pedágios</small></div><div class="rk" style="--c:#12a866"><b>Mais econômica</b><strong>7 h 44 min</strong><span>491 km</span><small class=s>sem pedágios</small></div></div><div class="bts"><span>Cancelar</span><span class="go">Ir pela mais rápida</span></div></div>
     </div></div>
   </div>
   <div class="rv" style="--rd:.15s">
     <h2>Escolha a rota e <span class="c">vá</span></h2>
     <ul class="esteps" id="es">
-      <li data-p="1"><img src="img/i/map.webp" alt=""><div><b>Destino</b></div></li>
-      <li data-p="3"><img src="img/i/route.webp" alt=""><div><b>Rota para o seu caminhão</b></div></li>
-      <li data-p="4"><img src="img/i/truck.webp" alt=""><div><b>Navegação por voz</b></div></li>
+      <li data-p="1"><img src="img/i/local.webp" alt=""><div><b>Destino</b></div></li>
+      <li data-p="3"><img src="img/i/truck.webp" alt=""><div><b>Rota para o seu caminhão</b></div></li>
+      <li data-p="4"><img src="img/i/falar.webp" alt=""><div><b>Navegação por voz</b></div></li>
     </ul>
   </div>
 </div></section>
@@ -759,8 +778,8 @@ html:not([lang=pt-BR]) :is(h1,h2,h3,figcaption,small,b,span){overflow-wrap:break
     <h2>Tudo num <span class="c">só menu</span></h2>
   </div>
   <div class="w2">
-    <div class="mp rv" aria-hidden="true"><div class="scr"><div class="top"><span>‹</span>Menu</div><div class="lst"><div class="mh">Navegação</div><div class="mr"><img src="img/i/search.webp" alt=""><div><b>Para onde?</b><small>Casa, empresa e recentes</small></div><i>›</i></div><div class="mr"><img src="img/i/route.webp" alt=""><div><b>Rota e mapa</b><small>Estilo, preferências e tempo</small></div><i>›</i></div><div class="mr"><img src="img/i/star.webp" alt=""><div><b>Meus pontos</b><small>Diga “salvar aqui”</small></div><i>›</i></div><div class="mr"><img src="img/i/fuel.webp" alt=""><div><b>Postos favoritos</b><small>Cartões de combustível</small></div><i>›</i></div><div class="mh">Condutor e veículo</div><div class="mr"><img src="img/i/user.webp" alt=""><div><b>Perfil do condutor</b><small>Documentos e ficha médica</small></div><i>›</i></div><div class="mr"><img src="img/i/truck.webp" alt=""><div><b>Perfil do veículo</b><small>Altura, peso e placa</small></div><i>›</i></div><div class="mr"><img src="img/i/tacho.webp" alt=""><div><b>Tacógrafo</b><small>Condução e pausas</small></div><i>›</i></div><div class="mh">Trabalho</div><div class="mr"><img src="img/i/box.webp" alt=""><div><b>Carga e empresas</b><small>Fichas e documentos da carga</small></div><i>›</i></div><div class="mr"><img src="img/i/money.webp" alt=""><div><b>Ganhos e gastos</b><small>Diárias, km e recibos</small></div><i>›</i></div><div class="mr"><img src="img/i/doc.webp" alt=""><div><b>Viagem internacional</b><small>Documentos por país</small></div><i>›</i></div><div class="mh">Comunidade</div><div class="mr"><img src="img/i/amigos.webp" alt=""><div><b>Amigos</b><small>No mapa e no chat</small></div><i>›</i></div><div class="mh">Segurança</div><div class="mr"><img src="img/i/phone.webp" alt=""><div><b>SOS e emergência</b><small>Números do país</small></div><i>›</i></div><div class="mr"><img src="img/i/warn.webp" alt=""><div><b>Alertas e radares</b><small>Avisos na rota</small></div><i>›</i></div><div class="mh">App</div><div class="mr"><img src="img/i/gear.webp" alt=""><div><b>Configurações</b><small>Voz, mapa e brilho</small></div><i>›</i></div><div class="mr"><img src="img/i/help.webp" alt=""><div><b>Dúvidas e assistente</b><small>Regras, multas e ferry</small></div><i>›</i></div></div></div></div>
-    <div class="bento"><article class="bx rv" style="--rd:0.00s"><h3>Navegação</h3><div class="bi"><figure style="--bd:0.0s"><img src="img/i/search.webp" alt="" loading="lazy"><figcaption>Para onde?</figcaption></figure><figure style="--bd:-0.6s"><img src="img/i/route.webp" alt="" loading="lazy"><figcaption>Rota e mapa</figcaption></figure><figure style="--bd:-1.2s"><img src="img/i/star.webp" alt="" loading="lazy"><figcaption>Meus pontos</figcaption></figure><figure style="--bd:-1.8s"><img src="img/i/fuel.webp" alt="" loading="lazy"><figcaption>Postos favoritos</figcaption></figure></div></article><article class="bx rv" style="--rd:0.08s"><h3>Condutor e veículo</h3><div class="bi"><figure style="--bd:-2.4s"><img src="img/i/user.webp" alt="" loading="lazy"><figcaption>Perfil do condutor</figcaption></figure><figure style="--bd:-3.0s"><img src="img/i/truck.webp" alt="" loading="lazy"><figcaption>Perfil do veículo</figcaption></figure><figure style="--bd:-3.6s"><img src="img/i/tacho.webp" alt="" loading="lazy"><figcaption>Tacógrafo</figcaption></figure><figure style="--bd:-4.2s"><img src="img/i/doc.webp" alt="" loading="lazy"><figcaption>Viagem internacional</figcaption></figure></div></article><article class="bx rv" style="--rd:0.16s"><h3>Trabalho e comunidade</h3><div class="bi"><figure style="--bd:-4.8s"><img src="img/i/box.webp" alt="" loading="lazy"><figcaption>Carga e empresas</figcaption></figure><figure style="--bd:-5.4s"><img src="img/i/money.webp" alt="" loading="lazy"><figcaption>Ganhos e gastos</figcaption></figure><figure style="--bd:-6.0s"><img src="img/i/amigos.webp" alt="" loading="lazy"><figcaption>Amigos</figcaption></figure></div></article><article class="bx rv" style="--rd:0.24s"><h3>Segurança e ajuda</h3><div class="bi"><figure style="--bd:-6.6s"><img src="img/i/phone.webp" alt="" loading="lazy"><figcaption>SOS e emergência</figcaption></figure><figure style="--bd:-7.2s"><img src="img/i/warn.webp" alt="" loading="lazy"><figcaption>Alertas e radares</figcaption></figure><figure style="--bd:-7.8s"><img src="img/i/gear.webp" alt="" loading="lazy"><figcaption>Configura&shy;ções</figcaption></figure><figure style="--bd:-8.4s"><img src="img/i/help.webp" alt="" loading="lazy"><figcaption>Dúvidas e assistente</figcaption></figure></div></article></div>
+    <div class="mp rv" aria-hidden="true"><div class="scr"><div class="lst"><div class="mt"><span>‹</span><img src="img/logo.png" alt=""></div><div class="md"><i>M</i><div><b>Motorista</b><small>Ver perfil</small></div><figure><img src="img/i/cartao-visita.webp" alt=""><figcaption>Cartão</figcaption></figure></div><div class="mh">Navegação</div><div class="mr"><img src="img/i/search.webp" alt=""><div><b>Para onde?</b><small>Casa, empresa e recentes</small></div><i>›</i></div><div class="mr"><img src="img/i/route.webp" alt=""><div><b>Rota e mapa</b><small>Estilo, preferências e tempo</small></div><i>›</i></div><div class="mr"><img src="img/i/video.webp" alt=""><div><b>Simular rota</b><small>Marque no mapa e veja a viagem</small></div><i>›</i></div><div class="mr"><img src="img/i/star.webp" alt=""><div><b>Meus Favoritos</b><small>Diga “salvar aqui”</small></div><i>›</i></div><div class="mr"><img src="img/i/cartao-comb.webp" alt=""><div><b>Cartões de combustível</b><small>Nada marcado</small></div><i>›</i></div><div class="mh">Motorista e veículo</div><div class="mr"><img src="img/i/user.webp" alt=""><div><b>Perfil do motorista</b><small>Foto, dados, documentos, ficha médica</small></div><i>›</i></div><div class="mr"><img src="img/i/truck.webp" alt=""><div><b>Perfil do veículo</b><small>Altura, peso e placa</small></div><i>›</i></div><div class="mr"><img src="img/i/tacho.webp" alt=""><div><b>Tacógrafo</b><small>Condução e pausas</small></div><i>›</i></div><div class="mr"><img src="img/i/scanner.webp" alt=""><div><b>Scanner do veículo</b><small>Falhas e dados do motor</small></div><i>›</i></div><div class="mh">Trabalho</div><div class="mr"><img src="img/i/box.webp" alt=""><div><b>Carga e empresas</b><small>Fichas e documentos da carga</small></div><i>›</i></div><div class="mr"><img src="img/i/money.webp" alt=""><div><b>Ganhos e gastos</b><small>Diárias, km e recibos</small></div><i>›</i></div><div class="mr"><img src="img/i/doc.webp" alt=""><div><b>Viagem internacional</b><small>Documentos por país</small></div><i>›</i></div><div class="mh">Comunidade</div><div class="mr"><img src="img/i/amigos.webp" alt=""><div><b>Amigos</b><small>No mapa e no chat</small></div><i>›</i></div><div class="mh">Segurança</div><div class="mr"><img src="img/i/phone.webp" alt=""><div><b>SOS e emergência</b><small>Números do país</small></div><i>›</i></div><div class="mr"><img src="img/i/acidente.webp" alt=""><div><b>Acidente: o que fazer</b><small>Sinalizar, ligar, fotos e a ficha</small></div><i>›</i></div><div class="mr"><img src="img/i/warn.webp" alt=""><div><b>Alertas e radares</b><small>Avisos na rota</small></div><i>›</i></div><div class="mh">App</div><div class="mr"><img src="img/i/gear.webp" alt=""><div><b>Configurações</b><small>Voz, mapa e brilho</small></div><i>›</i></div><div class="mr"><img src="img/i/help.webp" alt=""><div><b>Dúvidas e assistente</b><small>Regras, multas e ferry</small></div><i>›</i></div></div></div></div>
+    <div class="bento"><article class="bx rv" style="--rd:0.00s"><h3>Navegação</h3><div class="bi n5"><figure style="--bd:-0.0s"><img src="img/i/search.webp" alt="" loading="lazy"><figcaption>Para onde?</figcaption></figure><figure style="--bd:-0.6s"><img src="img/i/route.webp" alt="" loading="lazy"><figcaption>Rota e mapa</figcaption></figure><figure style="--bd:-1.2s"><img src="img/i/video.webp" alt="" loading="lazy"><figcaption>Simular rota</figcaption></figure><figure style="--bd:-1.8s"><img src="img/i/star.webp" alt="" loading="lazy"><figcaption>Meus Favoritos</figcaption></figure><figure style="--bd:-2.4s"><img src="img/i/cartao-comb.webp" alt="" loading="lazy"><figcaption>Cartões de combustível</figcaption></figure></div></article><article class="bx rv" style="--rd:0.08s"><h3>Motorista e veículo</h3><div class="bi n4"><figure style="--bd:-3.0s"><img src="img/i/user.webp" alt="" loading="lazy"><figcaption>Perfil do motorista</figcaption></figure><figure style="--bd:-3.6s"><img src="img/i/truck.webp" alt="" loading="lazy"><figcaption>Perfil do veículo</figcaption></figure><figure style="--bd:-4.2s"><img src="img/i/tacho.webp" alt="" loading="lazy"><figcaption>Tacógrafo</figcaption></figure><figure style="--bd:-4.8s"><img src="img/i/scanner.webp" alt="" loading="lazy"><figcaption>Scanner do veículo</figcaption></figure></div></article><article class="bx rv" style="--rd:0.16s"><h3>Trabalho e comunidade</h3><div class="bi n4"><figure style="--bd:-5.4s"><img src="img/i/box.webp" alt="" loading="lazy"><figcaption>Carga e empresas</figcaption></figure><figure style="--bd:-6.0s"><img src="img/i/money.webp" alt="" loading="lazy"><figcaption>Ganhos e gastos</figcaption></figure><figure style="--bd:-6.6s"><img src="img/i/doc.webp" alt="" loading="lazy"><figcaption>Viagem internacional</figcaption></figure><figure style="--bd:-7.2s"><img src="img/i/amigos.webp" alt="" loading="lazy"><figcaption>Amigos</figcaption></figure></div></article><article class="bx rv" style="--rd:0.24s"><h3>Segurança e ajuda</h3><div class="bi n5"><figure style="--bd:-7.8s"><img src="img/i/phone.webp" alt="" loading="lazy"><figcaption>SOS e emergência</figcaption></figure><figure style="--bd:-8.4s"><img src="img/i/acidente.webp" alt="" loading="lazy"><figcaption>Acidente: o que fazer</figcaption></figure><figure style="--bd:-9.0s"><img src="img/i/warn.webp" alt="" loading="lazy"><figcaption>Alertas e radares</figcaption></figure><figure style="--bd:-9.6s"><img src="img/i/gear.webp" alt="" loading="lazy"><figcaption>Configura&shy;ções</figcaption></figure><figure style="--bd:-10.2s"><img src="img/i/help.webp" alt="" loading="lazy"><figcaption>Dúvidas e assistente</figcaption></figure></div></article></div>
   </div>
 </div></section>
 
@@ -828,8 +847,8 @@ html:not([lang=pt-BR]) :is(h1,h2,h3,figcaption,small,b,span){overflow-wrap:break
     <h2>Funciona <span class="c">sem internet</span></h2>
     <ul class="list">
       <li><img src="img/i/map.webp" alt=""><div><b>Mapas de mais de 180 países no celular</b></div></li>
-      <li><img src="img/i/route.webp" alt=""><div><b>Rota de caminhão no celular</b></div></li>
-      <li><img src="img/i/weather.webp" alt=""><div><b>Tudo automático</b></div></li>
+      <li><img src="img/i/truck.webp" alt=""><div><b>Rota de caminhão no celular</b></div></li>
+      <li><img src="img/i/gear.webp" alt=""><div><b>Tudo automático</b></div></li>
     </ul>
   </div>
   <div class="stage s2" aria-hidden="true">
@@ -838,7 +857,7 @@ html:not([lang=pt-BR]) :is(h1,h2,h3,figcaption,small,b,span){overflow-wrap:break
     <div class="fl" style="--x:76%;--y:12%;--d:.35s;--s:104px;--t:6s"><img src="img/i/weather.webp" alt=""></div>
     <div class="fl" style="--x:80%;--y:56%;--d:.5s;--s:116px;--z:4;--t:4.8s"><img src="img/i/truck.webp" alt=""></div>
     <div class="fl" style="--x:0%;--y:60%;--d:.65s;--s:112px;--z:4;--t:5.6s"><img src="img/i/route.webp" alt=""></div>
-    <div class="fl" style="--x:40%;--y:84%;--d:.8s;--s:90px;--z:4;--t:4.4s"><img src="img/p/combustivel.webp" alt=""></div>
+    <div class="fl" style="--x:1%;--y:34%;--d:.8s;--s:104px;--t:4.4s"><img src="img/i/fuel.webp" alt=""></div>
   </div>
 </div></section>
 
@@ -851,7 +870,7 @@ html:not([lang=pt-BR]) :is(h1,h2,h3,figcaption,small,b,span){overflow-wrap:break
     </div>
   </div>
   <div class="devs rv" style="--rd:.15s">
-    <div class="tab"><img src="img/tablet-app.webp" alt="AVENTOR no tablet" loading="lazy"></div>
+    <div class="tab"><img src="img/tablet-app.webp" width="1600" height="1000" alt="AVENTOR no tablet" loading="lazy"><svg viewBox="0 0 1280 800" aria-hidden="true"><g class="tb" font-family="Inter,system-ui,sans-serif"><text class="tt" x="994" y="63.4" font-size="29.6" font-weight="800" fill="#fff" text-anchor="end">04:46</text><text class="td" x="751" y="74.6" font-size="12.2" font-weight="600" fill="#d6e6ef">Sex, 11 Dez 2026</text><text class="tc" x="994" y="34.1" font-size="14.8" font-weight="600" fill="#fff" text-anchor="end">Lyon</text><text class="tp" x="994" y="80.1" font-size="12.9" font-weight="600" fill="#d6e6ef" text-anchor="end">França 🇫🇷</text></g></svg></div>
     <div class="ph"><div class="live"><svg viewBox="0 0 1320 2868" aria-hidden="true"><g class="mv"><image href="img/mapa-satelite2.webp" x="-400" y="-400" width="2120" height="3668"/><use href="#rt" class="rb"/><use href="#rt" class="rf"/></g><image href="img/hud-app.webp" width="1320" height="2868"/><g class="tb" font-family="Inter,system-ui,sans-serif" text-anchor="middle"><text class="tt" x="304" y="129" font-size="56" font-weight="800" fill="#fff">04:46</text><text class="td" x="304" y="179" font-size="40" font-weight="600" fill="#d3e0ea">Sex, 11 Dez 2026</text><text class="tc" x="1015" y="129" font-size="56" font-weight="800" fill="#fff">Lyon</text><text class="tp" x="1015" y="179" font-size="40" font-weight="600" fill="#d3e0ea">França 🇫🇷</text></g></svg></div></div>
   </div>
 </div></section>
@@ -873,7 +892,7 @@ html:not([lang=pt-BR]) :is(h1,h2,h3,figcaption,small,b,span){overflow-wrap:break
   <div class="halo"><i></i><i></i><i></i><img src="img/a.png" alt=""></div>
   <div class="fl" style="--x:6%;--y:14%;--d:0s;--s:96px;--t:5s" aria-hidden="true"><img src="img/m/cone.webp" alt=""></div>
   <div class="fl" style="--x:84%;--y:10%;--d:0s;--s:96px;--t:6s" aria-hidden="true"><img src="img/i/tacho.webp" alt=""></div>
-  <div class="fl" style="--x:10%;--y:62%;--d:0s;--s:88px;--t:4.6s" aria-hidden="true"><img src="img/p/estacionamento.webp" alt=""></div>
+  <div class="fl" style="--x:10%;--y:62%;--d:0s;--s:98px;--t:4.6s" aria-hidden="true"><img src="img/i/parking.webp" alt=""></div>
   <div class="fl" style="--x:82%;--y:60%;--d:0s;--s:100px;--t:5.4s" aria-hidden="true"><img src="img/m/obra.webp" alt=""></div>
   <h2>O próximo caminho <span class="c">começa aqui</span></h2>
   <div class="stores"><a class="store" href="https://aventor-marcas.aventorgo.workers.dev/teste" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" aria-hidden="true" style="fill:#3ddc84"><path d="M18.4395 5.5586c-.675 1.1664-1.352 2.3318-2.0274 3.498-.0366-.0155-.0742-.0286-.1113-.043-1.8249-.6957-3.484-.8-4.42-.787-1.8551.0185-3.3544.4643-4.2597.8203-.084-.1494-1.7526-3.021-2.0215-3.4864a1.1451 1.1451 0 0 0-.1406-.1914c-.3312-.364-.9054-.4859-1.379-.203-.475.282-.7136.9361-.3886 1.5019 1.9466 3.3696-.0966-.2158 1.9473 3.3593.0172.031-.4946.2642-1.3926 1.0177C2.8987 12.176.452 14.772 0 18.9902h24c-.119-1.1108-.3686-2.099-.7461-3.0683-.7438-1.9118-1.8435-3.2928-2.7402-4.1836a12.1048 12.1048 0 0 0-2.1309-1.6875c.6594-1.122 1.312-2.2559 1.9649-3.3848.2077-.3615.1886-.7956-.0079-1.1191a1.1001 1.1001 0 0 0-.8515-.5332c-.5225-.0536-.9392.3128-1.0488.5449zm-.0391 8.461c.3944.5926.324 1.3306-.1563 1.6503-.4799.3197-1.188.0985-1.582-.4941-.3944-.5927-.324-1.3307.1563-1.6504.4727-.315 1.1812-.1086 1.582.4941zM7.207 13.5273c.4803.3197.5506 1.0577.1563 1.6504-.394.5926-1.1038.8138-1.584.4941-.48-.3197-.5503-1.0577-.1563-1.6504.4008-.6021 1.1087-.8106 1.584-.4941z"/></svg><div><small>BAIXAR PARA</small><b>Android</b></div></a></div>
@@ -925,7 +944,6 @@ hi=function(h,W,H,f){[].forEach.call(d.querySelectorAll('img[src="img/'+h+'.webp
 im('hud-app-fronteira',function(g){T.push(txt(g,44,787,tr('Fronteira').toLocaleUpperCase(LG),34,'#ffcf7d',250),txt(g,44,840,pais('BE','Belgium'),48,'#fff',250,{w:800}),txt(g,724,400,'Tournai / Bruxelles',49,'#fff',500))});
 im('hud-app-musica',function(g){T.push(txt(g,79,589,tr('Abrir Música'),32,'#6fe3a0',660),txt(g,847,589,tr('Apps de música'),27,'#fff',206))});
 hi('tacho-app',1040,444,function(g){T.push(txt(g,594,220,tr('Pausa em 1:22'),31,'#fff',222,{w:800,g:1}))});
-hi('tablet-app',1280,760,function(g){var k=new Date(2026,11,28);T.push(txt(g,740,70.5,k.toLocaleDateString(LGN,{weekday:'short',day:'numeric',month:'short',year:'numeric'}),10.5,'#d3e0ea',104,{w:600}),txt(g,959.5,76,pais('FR','France'),10.5,'#d3e0ea',95,{w:600,a:'end'}))});
 var aj=function(){T.forEach(function(t){try{t.setAttribute('font-size',t.z);var l=t.getComputedTextLength();if(l>t.mx)t.setAttribute('font-size',t.z*t.mx/l)}catch(e){}})};aj();if(d.fonts&&d.fonts.ready)d.fonts.ready.then(aj)}
 // palavra comprida que não cabe: letra um pouco menor em vez de partir a palavra
 var cabe=function(){[].forEach.call(d.querySelectorAll('.bi figcaption,.allm figcaption,.sheet small,.fb b,#vg li b,.vt b,.x h3,.stats span'),function(e){e.style.fontSize='';e.style.overflowWrap='normal';e.style.hyphens='manual';var z=parseFloat(getComputedStyle(e).fontSize),z0=z,cs=getComputedStyle(e.parentNode),mx=e.parentNode.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),r=d.createRange();r.selectNodeContents(e);
@@ -951,7 +969,7 @@ $('#row1').innerHTML=row(m1);$('#row2').innerHTML=row(m2);
 // exclusive
 const X=[
  ['i/cartao-tacho','Relatório completo do cartão tacógrafo via Bluetooth'],['i/buzina','Buzina ao cruzar com um amigo'],['i/chat','Chat com os amigos'],['i/musica','Tocador de música'],
- ['p/tunel-adr','Rotas ADR'],['i/cartao-visita','Cartão de visita traduzido'],['ferry3d','Ferry e Eurotúnel'],
+ ['p/tunel-adr','Rotas ADR'],['i/cartao-visita','Cartão de visita traduzido'],['i/travessias','Ferry e Eurotúnel'],
  ['i/troca','Troca de caminhão'],['i/route','Rota que aprende'],['i/clock','Chegada no seu ritmo'],['drive-app','Drive na tela do GPS'],
 ];
 $('#grid').innerHTML=X.map((x,i)=>`<article class="x rv${x[3]?' big':''}" style="--rd:${(i%4)*.08}s"><div class="ic"><img src="img/${x[0]}.webp" alt="" loading="lazy" style="--bd:${-i*.7}s"></div><div><h3>${tr(x[1])}</h3></div></article>`).join('');
