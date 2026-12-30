@@ -1,0 +1,52 @@
+/* AVENTOR – página "Criar minha rota" (v56). Origem: o exemplo aprovado em app/criar-minha-rota. */
+@font-face{font-family:Inter;font-weight:500 600;src:url(inter-latin-500-normal.woff2)}
+@font-face{font-family:Inter;font-weight:700;src:url(inter-latin-700-normal.woff2)}
+@font-face{font-family:Inter;font-weight:800;src:url(inter-latin-800-normal.woff2)}
+:root{--fundo:#071726;--painel:#081423;--ciano:#3fe0f5;--linha:rgba(63,224,245,.38);--txt:#eaf6fa;--mut:#a9bccb;--amb:#ffb02e;--verde:#3ddc84}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;height:100dvh;overscroll-behavior:none}
+body{margin:0;color-scheme:dark;background:#030a13;color:var(--txt);font:500 16px/1.4 Inter,system-ui,sans-serif;overflow:hidden;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit}button{border:0;background:none;cursor:pointer;padding:0}
+:focus-visible{outline:3px solid var(--amb);outline-offset:2px}
+[hidden]{display:none!important}
+#tela{position:relative;height:100%;max-width:520px;margin:auto;background:var(--fundo);display:flex;flex-direction:column;overflow:hidden}
+#topo{flex:none;height:calc(60px + env(safe-area-inset-top));padding-top:env(safe-area-inset-top)!important;display:flex;align-items:center;gap:12px;padding:0 16px;background:linear-gradient(90deg,#0c1628,#1c2350)}
+#topo h1{margin:0;font-size:19px;font-weight:800}#topo img{height:26px;margin-left:auto}
+#meio{flex:1;position:relative;overflow:hidden}
+#mapa{position:absolute;inset:0}
+.maplibregl-canvas:focus-visible{outline:none}
+#dica{position:absolute;z-index:3;left:50%;top:26px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 28px);padding:10px 18px;border-radius:22px;background:rgba(5,16,29,.93);border:1px solid var(--linha);font-weight:700;text-align:center;pointer-events:none}
+#lousa{position:absolute;inset:0;z-index:2;touch-action:none;cursor:crosshair}
+#riscar{position:absolute;z-index:3;right:12px;bottom:32px;display:flex;align-items:center;gap:8px;height:48px;padding:0 17px 0 13px;border-radius:24px;background:rgba(5,16,29,.94);border:1px solid var(--linha);font-weight:700}#riscar svg{color:var(--amb)}#riscar.on{background:var(--amb);border-color:#ffd58c;color:#10202c}#riscar.on svg{color:#10202c}
+#cred{position:absolute;z-index:2;right:0;top:0;padding:2px 7px;border-radius:0 0 0 8px;background:rgba(5,16,29,.8);font-size:11px;color:#dfeaf5;text-shadow:0 0 3px #000,0 0 3px #000}#cred a{color:inherit;text-decoration:none}
+#painel{flex:none;min-height:96px;position:relative;z-index:4;padding:14px 14px max(14px,env(safe-area-inset-bottom));margin-top:-20px;background:var(--painel);border-top:1px solid var(--linha);border-radius:22px 22px 0 0;max-height:62%;overflow-y:auto}
+.pt{display:flex;flex-direction:column;gap:8px}
+.pt{max-height:max(174px,26vh);overflow-y:auto}.pt>div{flex:none;display:flex;align-items:center;min-height:50px;border:1px solid var(--linha);border-radius:15px;background:rgba(63,224,245,.07)}
+.pt .ir{flex:1;display:flex;align-items:center;gap:12px;min-height:48px;padding:0 13px;text-align:left}
+.pt .ir b,.pt .ir span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.pt .ir span{color:var(--mut)}
+.pt .x{width:48px;height:48px;color:var(--mut)}
+.bola{flex:none;width:28px;height:28px;border-radius:50%;background:#e9f6ff;color:#04121f;font:800 14px/28px Inter,system-ui;text-align:center}
+.ini{background:var(--verde)}.fim{background:var(--amb)}
+.km{margin:12px 2px 0;font-weight:700;color:var(--ciano)}
+.nome{margin:0;font-size:19px;font-weight:800}.nota{margin:4px 0 0;color:var(--mut);font-size:15px}
+.lin{display:flex;gap:10px;margin-top:12px}
+.btn{flex:1;min-height:52px;padding:6px 14px;border-radius:26px;background:linear-gradient(180deg,#3fe0f5,#1aa7d6);color:#03121c;font-weight:800;display:flex;align-items:center;justify-content:center;gap:8px;line-height:1.2}
+.btn.s{background:rgba(255,255,255,.07);color:var(--txt);border:1px solid var(--linha)}
+.btn:disabled{opacity:.4;cursor:default}
+.red{flex:none;width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:rgba(63,224,245,.12);border:1px solid var(--linha)}.red:disabled{opacity:.35}
+svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.mk{width:44px;height:44px;display:grid;place-items:center;cursor:grab}.mk .bola{border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,.7);line-height:22px}
+#busca{position:absolute;inset:0;z-index:9;background:var(--fundo);display:flex;flex-direction:column}
+#busca header{display:flex;align-items:center;gap:6px;padding:10px 12px 10px 4px;background:#0c1628}
+#busca header button{width:48px;height:48px;display:grid;place-items:center}
+#q{flex:1;height:50px;padding:0 16px;border-radius:25px;border:1px solid var(--linha);background:rgba(63,224,245,.07);font-size:17px}
+#q::placeholder{color:var(--mut)}
+#res{flex:1;overflow-y:auto}#res button{width:100%;min-height:58px;padding:8px 20px;text-align:left;border-bottom:1px solid rgba(255,255,255,.08)}#res small{display:block;color:var(--mut);font-size:14px}#res p{padding:8px 20px;color:var(--mut)}
+#aviso{position:absolute;z-index:6;inset:0;display:grid;place-items:center;padding:22px;background:rgba(3,10,19,.72)}
+.cart{width:100%;max-width:380px;padding:24px 20px 20px;border-radius:24px;background:#0b1c30;border:1px solid var(--linha);text-align:center}
+.cart h2{margin:10px 0 6px;font-size:24px;line-height:1.15;font-weight:800}.cart p{margin:0 0 18px;color:#c5d4e0}.cart .btn{width:100%}.cart .btn+.btn{margin-top:10px}
+.sel{width:64px;height:64px;margin:auto;border-radius:50%;display:grid;place-items:center;background:var(--verde);color:#04121f}.sel svg{width:34px;height:34px;stroke-width:3}
+#carga{position:absolute;inset:0;z-index:8;background:var(--fundo);display:grid;place-content:center;gap:12px;text-align:center;font-weight:700}
+.cart .sel.no{background:rgba(255,255,255,.12);color:var(--txt)}
+.km.calc{color:var(--mut)}
+@media (orientation:landscape) and (max-height:560px){#tela{max-width:none;display:grid;grid-template:auto 1fr/1fr min(46vw,400px)}#topo{grid-column:1/3;height:48px}#painel{margin:0;max-height:none;border-radius:0;border-left:1px solid var(--linha)}.pt{max-height:none}}

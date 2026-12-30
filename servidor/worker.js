@@ -26,6 +26,7 @@
    --- v26 (22/12) Convide seu amigo: link /c/<código> de cada perfil: ver convites.js ---
    --- v32 (22/12) GET /convite: convite de pré-lançamento, link único, só marca AVENTOR: ver prelancamento.js ---
    --- v45 (26/12) GET /p/<lat>,<lng>?n=<nome>: página de um ponto partilhado, não grava nada: ver pontos.js ---
+   --- v56 (30/12) "Criar minha rota": link /r/<código> para outra pessoa marcar a rota: ver pedidorota.js ---
    --- v49 (28/12) App 100% gratuito: contas sem prazo, convite sem dias nem prémios: ver contas.js ---
    --- v40 (25/12) Parking e área fechados ou abertos (/v1/fechados): ver fechados.js ---
    Precisa de uma base D1 ligada com o nome DB (ver LEIA-ME.md). As tabelas criam-se sozinhas no 1.º pedido. */
@@ -35,6 +36,7 @@ import { rotaContas, tratarContas, limparContas } from './contas.js';
 import { rotaConvites, tratarConvites, paginaConviteApp } from './convites.js';
 import { paginaPreLancamento } from './prelancamento.js';
 import { paginaPonto } from './pontos.js';
+import { rotaPedido, tratarPedido, paginaPedido, limparPedidos } from './pedidorota.js';
 import { postPlacas, getPlacas, limparPlacas } from './placas.js';
 import { postBloq, getBloq, limparBloq } from './bloqueios.js';
 import { tratarOpinioes, limparOpinioes } from './opinioes.js';
@@ -198,7 +200,8 @@ export default {
       if (url.pathname.startsWith('/a/')) return paginaConvite(url.pathname, req);   // link de convite de amigo (21/12)
       if (url.pathname.startsWith('/c/') && env.DB) return await paginaConviteApp(url.pathname, req, env);   // v26: convite de cada perfil
       if (url.pathname.startsWith('/p/')) return paginaPonto(url, req);   // v45: ponto partilhado, sem base de dados
-      if (url.pathname === '/v1/saude') { if (env.DB) await tabelas(env); return json({ ok: true, servico: 'aventor-marcas', versao: 55, base: !!env.DB }); }
+      if (url.pathname.startsWith('/r/') && env.DB) return await paginaPedido(url, req, env);   // v56: outra pessoa marca a rota do motorista
+      if (url.pathname === '/v1/saude') { if (env.DB) await tabelas(env); return json({ ok: true, servico: 'aventor-marcas', versao: 56, base: !!env.DB }); }
       // v8: configuração que o app lê sozinho (zero configuração): endereço do servidor de rotas próprio (wrangler.toml ROTAS_URL; vazio = desligado)
       if (url.pathname === '/v1/config') return json({ rotas: String(env.ROTAS_URL || '') }, 200, { 'Cache-Control': 'public, max-age=600' });
       // v50 (28/12): totais de uso, sem dados pessoais, para avisar antes dos limites grátis, ver uso.js
@@ -260,6 +263,8 @@ export default {
       }
       // v10 (21/12): cópia de segurança cifrada dos dados do motorista (mudar de telemóvel), ver copia.js
       if (rotaCopia(url.pathname)) { if (!env.DB) return json({ erro: 'base de dados DB não ligada' }, 500); return tratarCopia(req, env, url.pathname, (o, st, ex) => json(o, st, Object.assign({ 'Cache-Control': 'no-store' }, ex || {}))); }
+      const fr = rotaPedido(url.pathname);   // v56 (30/12), ver pedidorota.js
+      if (fr) { if (!env.DB) return json({ erro: 'base de dados DB não ligada' }, 500); const [o, st] = await tratarPedido(fr, req, env); return json(o, st || 200, { 'Cache-Control': 'no-store' }); }
       const fv = rotaConvites(url.pathname);
       if (fv) { if (!env.DB) return json({ erro: 'base de dados DB não ligada' }, 500); const [o, st] = await tratarConvites(fv, req, env); return json(o, st || 200, { 'Cache-Control': 'no-store' }); }
       const fc = rotaContas(url.pathname);
@@ -277,5 +282,5 @@ export default {
       return json({ erro: 'não encontrado' }, 404);
     } catch (e) { return json({ erro: 'erro interno' }, 500); }
   },
-  async scheduled(ev, env, ctx) { if (env.DB) ctx.waitUntil(Promise.all([tabelas(env).then(() => fecharUso(env)).catch(() => { }), limpar(env), limparAmigos(env), limparPortoes(env), limparContas(env), limparPlacas(env), limparBloq(env), limparOpinioes(env), limparFronteiras(env), limparCopia(env), limparSinais(env), limparAlertas(env), limparChamadas(env), limparFechados(env)])); },
+  async scheduled(ev, env, ctx) { if (env.DB) ctx.waitUntil(Promise.all([tabelas(env).then(() => fecharUso(env)).catch(() => { }), limpar(env), limparAmigos(env), limparPortoes(env), limparContas(env), limparPlacas(env), limparBloq(env), limparOpinioes(env), limparFronteiras(env), limparCopia(env), limparSinais(env), limparAlertas(env), limparChamadas(env), limparFechados(env), limparPedidos(env)])); },
 };

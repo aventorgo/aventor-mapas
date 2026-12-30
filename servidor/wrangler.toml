@@ -10,6 +10,11 @@ binding = "DB"
 database_name = "aventor"
 database_id = "4cc4334f-649d-478c-ab6d-07fb803bd4e4"
 
+# v56 (30/12): arquivos da página "Criar minha rota" (mapa, letras, logo). Grátis e fora da conta dos 100 mil pedidos por dia.
+# Só o que estiver nesta pasta fica público; o resto continua a passar pelo worker.js.
+[assets]
+directory = "./paginas"
+
 # limpeza diária dos dados antigos (04:10 UTC)
 [triggers]
 crons = ["10 4 * * *"]
