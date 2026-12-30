@@ -364,6 +364,16 @@ nav ul a:hover{color:var(--ink)}
 .tabs button.on{border-color:var(--cy);color:var(--cy)}
 .tabs button.on::after{content:"";position:absolute;left:0;bottom:0;height:3px;background:var(--cy);animation:bar 4s linear forwards}
 @keyframes bar{from{width:0}to{width:100%}}
+.tabs button.on::after{animation-duration:var(--td,4s)}
+.dn{display:inline-flex;gap:5px;margin-inline-start:9px;vertical-align:-3px}
+.dn svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;opacity:.4;transition:opacity .4s}
+.tabs .on:not(.nt) .dn svg:first-child,.tabs .on.nt .dn svg:last-child{opacity:1}
+#flip .fbs,#flip .fhd{position:absolute;inset:0;opacity:0;transition:opacity .7s;pointer-events:none}
+#flip .fbs>*{position:absolute;inset:0;display:block;width:100%;height:100%}#flip .fbs .n{opacity:0;transition:opacity .8s}
+#flip.bas .fbs,#flip.hud .fhd,#flip.bas.nt .fbs .n{opacity:1}
+#flip.v2d .mapw svg{transform:scale(.82)}
+#flip .fhd{background:#000}#flip .fhd svg{display:block;width:100%;height:100%;overflow:hidden;transition:transform 1s .1s cubic-bezier(.4,0,.2,1);transform:scaleX(-1)}
+#flip.hud.vid .fhd svg{transform:none}
 .desc{margin-top:18px;color:var(--mut);min-height:3em}
 @media(max-width:860px){.styles .w{grid-template-columns:1fr}}
 
@@ -782,11 +792,11 @@ html:not([lang=pt-BR]) :is(h1,h2,h3,figcaption,small,b,span){overflow-wrap:break
 </div></section>
 
 <section class="styles" id="mapas"><div class="w">
-  <div class="rv"><div class="flip"><div class="live" id="flip"><div class="mapw"><svg viewBox="0 0 1320 2868" role="img" aria-label="Mapa em movimento"><g class="mv"><image href="img/mapa-futurista-r.webp" x="-400" y="-400" width="2120" height="3668"/><image href="img/mapa-urbano-r.webp" x="-400" y="-400" width="2120" height="3668" opacity="0"/><image href="img/mapa-satelite2.webp" x="-400" y="-400" width="2120" height="3668" opacity="0"/><image href="img/mapa-cinema-r.webp" x="-400" y="-400" width="2120" height="3668" opacity="0"/><use href="#rt" class="rb"/><use href="#rt" class="rf"/></g></svg></div><img class="hudo" src="img/hud-app.webp" alt=""><svg class="hudo" viewBox="0 0 1320 2868" aria-hidden="true"><g class="tb" font-family="Inter,system-ui,sans-serif" text-anchor="middle"><text class="tt" x="304" y="129" font-size="56" font-weight="800" fill="#fff">04:46</text><text class="td" x="304" y="179" font-size="40" font-weight="600" fill="#d3e0ea">Sex, 11 Dez 2026</text><text class="tc" x="1015" y="129" font-size="56" font-weight="800" fill="#fff">Lyon</text><text class="tp" x="1015" y="179" font-size="40" font-weight="600" fill="#d3e0ea">França 🇫🇷</text></g></svg></div></div></div>
+  <div class="rv"><div class="flip"><div class="live" id="flip"><div class="mapw"><svg viewBox="0 0 1320 2868" role="img" aria-label="Mapa em movimento"><g class="mv"><image href="img/mapa-futurista-r.webp" x="-400" y="-400" width="2120" height="3668"/><image href="img/mapa-urbano-r.webp" x="-400" y="-400" width="2120" height="3668" opacity="0"/><image href="img/mapa-satelite2.webp" x="-400" y="-400" width="2120" height="3668" opacity="0"/><image href="img/mapa-cinema-r.webp" x="-400" y="-400" width="2120" height="3668" opacity="0"/><image href="img/mapa-urbano-noite-r.webp" x="-400" y="-400" width="2120" height="3668" opacity="0"/><image href="img/mapa-cinema-noite-r.webp" x="-400" y="-400" width="2120" height="3668" opacity="0"/><use href="#rt" class="rb"/><use href="#rt" class="rf"/></g></svg></div><img class="hudo" src="img/hud-app.webp" alt=""><svg class="hudo" viewBox="0 0 1320 2868" aria-hidden="true"><g class="tb" font-family="Inter,system-ui,sans-serif" text-anchor="middle"><text class="tt" x="304" y="129" font-size="56" font-weight="800" fill="#fff">04:46</text><text class="td" x="304" y="179" font-size="40" font-weight="600" fill="#d3e0ea">Sex, 11 Dez 2026</text><text class="tc" x="1015" y="129" font-size="56" font-weight="800" fill="#fff">Lyon</text><text class="tp" x="1015" y="179" font-size="40" font-weight="600" fill="#d3e0ea">França 🇫🇷</text></g></svg><div class="fbs" aria-hidden="true"><img src="img/basic-dia.webp" alt=""><img class="n" src="img/basic-noite.webp" alt=""><svg viewBox="0 0 1320 2868"><g class="tb" font-family="Inter,system-ui,sans-serif"><text class="tt" x="46" y="109" font-size="52" font-weight="700" fill="#fff">04:46</text><text class="td" x="46" y="152" font-size="35" font-weight="500" fill="#e3ebf2">Sex, 11 Dez 2026</text><text class="tc" x="1268" y="108" font-size="40" font-weight="700" fill="#fff" text-anchor="end">Lyon</text><text class="tp" x="1268" y="152" font-size="34" font-weight="500" fill="#e3ebf2" text-anchor="end">França 🇫🇷</text></g></svg></div><div class="fhd" aria-hidden="true"><svg viewBox="0 0 1320 2868" font-family="Inter,system-ui,sans-serif" font-weight="800" text-anchor="middle"><path d="M560 1180V850h300" fill="none" stroke="#fff" stroke-width="96" stroke-linecap="round" stroke-linejoin="round"/><path d="M830 700 1040 850 830 1000z" fill="#fff"/><text x="660" y="1470" font-size="300" fill="#8ff5ff" id="fhk" direction="ltr">1,3 km</text><text x="660" y="1810" font-size="280" fill="#fff">63</text></svg></div></div></div></div>
   <div class="rv" style="--rd:.15s">
-    <h2>5 <span class="c">mapas</span></h2>
+    <h2>7 <span class="c">mapas</span></h2>
     <div class="tabs" role="tablist">
-      <button class="on" id="t0" role="tab">Futurista</button><button id="t1" role="tab">Urbano 3D</button><button id="t2" role="tab">Satélite</button><button id="t3" role="tab">Cinema 4D</button><button id="t4" role="tab">Vista 3D</button>
+      <button class="on" id="t0" role="tab">Futurista</button><button id="t1" role="tab">Urbano 3D<i class="dn" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.4M12 19.600V22M2 12h2.400M19.600 12H22M4.900 4.900l1.700 1.700M17.400 17.400l1.700 1.700M4.900 19.100l1.700-1.700M17.400 6.600l1.700-1.700"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.500 14.200A8.600 8.600 0 0 1 9.800 3.500a8.600 8.600 0 1 0 10.700 10.700z"/></svg></i></button><button id="t2" role="tab">Satélite</button><button id="t3" role="tab">Cinema 4D<i class="dn" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.4M12 19.600V22M2 12h2.400M19.600 12H22M4.900 4.900l1.700 1.700M17.400 17.400l1.700 1.700M4.900 19.100l1.700-1.700M17.400 6.600l1.700-1.700"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.500 14.200A8.600 8.600 0 0 1 9.800 3.500a8.600 8.600 0 1 0 10.700 10.700z"/></svg></i></button><button id="t4" role="tab">Basic<i class="dn" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.4M12 19.600V22M2 12h2.400M19.600 12H22M4.900 4.900l1.700 1.700M17.400 17.400l1.700 1.700M4.900 19.100l1.700-1.700M17.400 6.600l1.700-1.700"/></svg><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20.500 14.200A8.600 8.600 0 0 1 9.800 3.500a8.600 8.600 0 1 0 10.700 10.700z"/></svg></i></button><button id="t5" role="tab">Vista 2D</button><button id="t6" role="tab">Vista 3D</button><button id="t7" role="tab"><b>HUD</b> <span>Para-brisa</span></button>
     </div>
   </div>
 </div></section>
@@ -1056,9 +1066,13 @@ if(R){q.textContent=W;st('p3')}else run();
 }
 
 // map styles
-const fl=$('#flip'),imgs=[...fl.querySelectorAll('.mv image')],btns=[0,1,2,3,4].map(i=>$('#t'+i));let cur=0,timer;
-const show=i=>{cur=i;const m=i===4?0:i;imgs.forEach((im,j)=>im.style.opacity=j===m?1:0);fl.classList.toggle('v3d',i===4);btns.forEach((b,j)=>{b.classList.toggle('on',j===i);b.setAttribute('aria-selected',j===i)});
-  const b=btns[i];b.classList.remove('on');void b.offsetWidth;b.classList.add('on');clearTimeout(timer);if(!R)timer=setTimeout(()=>show((cur+1)%5),4000)};
+const fl=$('#flip'),imgs=[...fl.querySelectorAll('.mv image')],btns=[0,1,2,3,4,5,6,7].map(i=>$('#t'+i));let cur=0,timer;
+let meio;$('#fhk').textContent=dec('1.3')+' km';
+// 0 Futurista, 1 Urbano 3D, 2 Satélite, 3 Cinema 4D, 4 Basic, 5 Vista 2D, 6 Vista 3D, 7 HUD. Urbano, Cinema e Basic passam do dia para a noite; o HUD vai do espelhado (tela) ao legível (vidro).
+const show=i=>{cur=i;const dn=i===1||i===3||i===4,dur=dn||i===7?5200:4000,ver=nt=>{const m=i>3?0:nt&&dn?(i===1?4:5):i;imgs.forEach((im,j)=>im.style.opacity=j===m?1:0);fl.classList.toggle('nt',nt&&dn);btns.forEach((b,j)=>b.classList.toggle('nt',nt&&dn&&j===i));fl.classList.toggle('vid',i===7&&nt)};
+  clearTimeout(meio);ver(R&&i===7);fl.classList.toggle('bas',i===4);fl.classList.toggle('v2d',i===5);fl.classList.toggle('v3d',i===6);fl.classList.toggle('hud',i===7);
+  btns.forEach((b,j)=>{b.classList.toggle('on',j===i);b.setAttribute('aria-selected',j===i)});
+  const b=btns[i];b.style.setProperty('--td',dur+'ms');b.classList.remove('on');void b.offsetWidth;b.classList.add('on');clearTimeout(timer);if(!R){if(dn||i===7)meio=setTimeout(()=>ver(true),i===7?1500:2500);timer=setTimeout(()=>show((cur+1)%btns.length),dur)}};
 btns.forEach((b,i)=>b.addEventListener('click',()=>show(i)));
 show(0);
 }
