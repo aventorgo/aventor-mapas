@@ -1,3 +1,12 @@
 /rota-link/*
   Cache-Control: public, max-age=86400
   X-Content-Type-Options: nosniff
+
+/img/*
+  Cache-Control: public, max-age=86400
+
+/fonts/*
+  Cache-Control: public, max-age=604800
+
+https://aventor-marcas.aventorgo.workers.dev/*
+  X-Robots-Tag: noindex
