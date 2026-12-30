@@ -13,6 +13,12 @@
 <meta property="og:url" content="https://aventorgo.com/"><meta property="og:image" content="https://aventorgo.com/img/partilha.jpg"><meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://aventorgo.com/">
 <script>
+/* Modo claro/escuro (Júlio, 30/12): segue o aparelho; o ícone no canto troca e a escolha fica guardada. Escolher o mesmo modo do aparelho volta ao automático. */
+var TEMA=(function(){var d=document.documentElement,m=matchMedia('(prefers-color-scheme: light)'),e=null,ap=function(){return m.matches?'claro':'escuro'};
+try{e=localStorage.getItem('tema')}catch(x){}if(e!=='claro'&&e!=='escuro')e=null;
+var T={atual:null,muda:null,poe:function(){T.atual=e||ap();d.classList.toggle('claro',T.atual==='claro');var c=document.querySelector('meta[name=theme-color]');if(c)c.content=T.atual==='claro'?'#ffffff':'#040b16';if(T.muda)T.muda()},
+troca:function(){var n=T.atual==='claro'?'escuro':'claro';e=n===ap()?null:n;try{if(e)localStorage.setItem('tema',e);else localStorage.removeItem('tema')}catch(x){}T.poe()}};
+if(m.addEventListener)m.addEventListener('change',T.poe);else if(m.addListener)m.addListener(T.poe);T.poe();return T})();
 /* Língua do site (Júlio, 30/12): a que a pessoa escolheu, senão a do aparelho, senão inglês. Textos em lang/<código>.js (gerados por linguas/gerar.py); o português do Brasil é o próprio HTML. */
 var L10N=null,LGS=[["pt-BR","Português (Brasil)"],["pt-PT","Português (Portugal)"],["en-GB","English (UK)"],["en-US","English (US)"],["es-ES","Español (España)"],["es-419","Español (Latinoamérica)"],["az-AZ","Azərbaycanca"],["id-ID","Bahasa Indonesia"],["bs-BA","Bosanski"],["ca-ES","Català"],["cs-CZ","Čeština"],["sr-ME","Crnogorski"],["cy-GB","Cymraeg"],["da-DK","Dansk"],["de-DE","Deutsch"],["et-EE","Eesti"],["eu-ES","Euskara"],["fr-FR","Français"],["ga-IE","Gaeilge"],["gl-ES","Galego"],["hr-HR","Hrvatski"],["is-IS","Íslenska"],["it-IT","Italiano"],["lv-LV","Latviešu"],["lb-LU","Lëtzebuergesch"],["lt-LT","Lietuvių"],["hu-HU","Magyar"],["mt-MT","Malti"],["nl-NL","Nederlands"],["nb-NO","Norsk"],["pl-PL","Polski"],["ro-RO","Română"],["sq-AL","Shqip"],["sk-SK","Slovenčina"],["sl-SI","Slovenščina"],["fi-FI","Suomi"],["sv-SE","Svenska"],["vi-VN","Tiếng Việt"],["tr-TR","Türkçe"],["el-GR","Ελληνικά"],["be-BY","Беларуская"],["bg-BG","Български"],["mk-MK","Македонски"],["ru-RU","Русский"],["sr-RS","Српски"],["uk-UA","Українська"],["ka-GE","ქართული"],["hy-AM","Հայերեն"],["he-IL","עברית"],["ar-SA","العربية"],["hi-IN","हिन्दी"],["ko-KR","한국어"],["zh-CN","中文（简体）"],["ja-JP","日本語"]],LG=(function(){
 var C=LGS.map(function(l){return l[0]}),tem=function(c){return C.indexOf(c)>=0},p=null;
@@ -552,6 +558,48 @@ html:not([lang=pt-BR]) :is(h1,h2,h3,figcaption,small,b,span){overflow-wrap:break
 [dir=rtl] :is(.facts b,.big b,.opt em,#dt){direction:ltr;unicode-bidi:isolate}
 [dir=rtl] :is(.stage,.fph,.rp,.vph,.demo,.mq,.road,.orbit,.dial,.flip,.devs,.mp,.halo){direction:ltr}
 [dir=rtl] :is(.sc .al,.chat,.sheet,.toast,.opt,.res,.acard,.mp .scr,.dial + *){direction:rtl}
+/* botão claro/escuro */
+.tm{flex:none;display:grid;place-items:center;width:44px;height:44px;margin-inline-end:-18px;padding:0;border:1px solid var(--line);border-radius:50%;background:rgba(120,200,240,.08);color:var(--ink);cursor:pointer}
+.tm:hover{background:rgba(120,200,240,.18)}
+.tm svg{width:21px;height:21px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tm .lua,.claro .tm .sol,.lgc,.claro .lge{display:none}.claro .tm .lua,.claro .lgc{display:block}
+@media(max-width:860px){.tm{position:absolute;inset-inline-start:16px;margin:0}}
+
+/* modo claro: fundo branco. As telas dos celulares e do tablet continuam como no app (cores escuras por dentro). */
+.claro{color-scheme:light;--bg:#fff;--bg2:#f4f8fc;--ink:#0b2036;--mut:#4d6275;--cy:#0878a4;--line:rgba(16,60,100,.16)}
+.claro :is(.ph,.demo,.fph,.rp,.vph,.mp,.flip,.tab){--bg:#040b16;--bg2:#071628;--ink:#eaf5fc;--mut:#9fb5c8;--cy:#3fd8f0;--line:rgba(120,200,240,.16);color:var(--ink)}
+.claro :is(.ph,.demo,.fph,.rp,.vph,.mp,.flip,.tab){box-shadow:0 26px 60px rgba(16,50,90,.26)}
+.claro nav{background:rgba(255,255,255,.97)}
+.claro .hero{background:radial-gradient(60% 60% at 72% 35%,rgba(63,160,240,.16),transparent 70%),radial-gradient(40% 40% at 15% 90%,rgba(63,216,240,.10),transparent 70%),var(--bg)}
+.claro .roads{opacity:.32}
+.claro .hero h1 .c{background-image:linear-gradient(90deg,#0878a4,#12a5cf,#0878a4)}
+.claro .hero .ph.l,.claro .hero .ph.r{filter:none}
+.claro .btn{background:#0878a4;color:#fff}.claro .btn:hover{box-shadow:0 10px 26px rgba(8,120,164,.3)}
+.claro :is(.fl,.mq img,.allm img,.orbit img,.bi img,.x .ic img,.fb img){filter:drop-shadow(0 10px 12px rgba(16,50,90,.24))}
+.claro .orbit .core{filter:drop-shadow(0 14px 24px rgba(16,80,130,.28))}
+.claro .orbit .ring::before{border-color:rgba(8,120,164,.35)}
+.claro .mark{background:radial-gradient(50% 50% at 30% 40%,rgba(250,200,40,.12),transparent 70%),var(--bg)}
+.claro .menu{background:radial-gradient(50% 50% at 70% 40%,rgba(120,80,255,.06),transparent 70%),var(--bg)}
+.claro .exc{background:radial-gradient(50% 40% at 50% 0%,rgba(63,160,240,.12),transparent 70%),var(--bg)}
+.claro .plat{background:radial-gradient(50% 60% at 60% 50%,rgba(63,160,240,.12),transparent 70%),var(--bg2)}
+.claro .fn{background:radial-gradient(45% 50% at 50% 50%,rgba(63,190,240,.13),transparent 70%),radial-gradient(30% 40% at 15% 30%,rgba(255,95,162,.07),transparent 70%),radial-gradient(30% 40% at 88% 70%,rgba(255,190,60,.10),transparent 70%),var(--bg)}
+.claro .end{background:radial-gradient(60% 80% at 50% 100%,rgba(63,160,240,.22),transparent 70%),var(--bg)}
+.claro .chips span,.claro .bx,.claro .x{background:#fff;box-shadow:0 6px 22px rgba(16,50,90,.07)}
+.claro .os span{background:#fff}
+.claro .bx:hover,.claro .x:hover{border-color:rgba(8,120,164,.5)}
+.claro .vg li i{background:#e2f1f8}.claro .vg li.on i{background:var(--cy);color:#fff}
+.claro .vg li.on,.claro .esteps li.on{background:rgba(8,120,164,.07)}
+.claro .fb button.on{background:rgba(8,120,164,.07);box-shadow:0 0 0 1.5px var(--cy),0 10px 34px rgba(8,120,164,.16)}
+.claro .road{background:linear-gradient(180deg,transparent 0 58%,#4a5b6c 58% 100%)}
+.claro .road::before{background:repeating-linear-gradient(90deg,#fff 0 50px,transparent 50px 100px);opacity:.9}
+.claro .conv img{filter:drop-shadow(0 10px 8px rgba(10,30,50,.4))}
+.claro .bubble{background:#fff;border-color:rgba(8,120,164,.35);box-shadow:0 8px 26px rgba(16,50,90,.09)}
+.claro .vt li{background:radial-gradient(70% 60% at 50% 60%,rgba(63,180,240,.12),transparent 75%),#fff}
+.claro .vt .v-mh{border-color:rgba(8,120,164,.45);box-shadow:0 10px 40px rgba(8,120,164,.12)}
+.claro .vi{border-bottom-color:rgba(8,120,164,.3)}
+.claro .halo img{filter:none}
+.claro .lgp{background:#fff;box-shadow:0 24px 60px rgba(16,50,90,.25)}.claro .lgp button[aria-current]{background:rgba(8,120,164,.1)}
+.claro .bd{box-shadow:0 0 0 1px rgba(16,60,100,.22)}
 </style>
 </head>
 <body>
@@ -559,7 +607,7 @@ html:not([lang=pt-BR]) :is(h1,h2,h3,figcaption,small,b,span){overflow-wrap:break
 
 
 <nav><div class="w">
-  <a class="logo" href="#topo" aria-label="Início"><img src="img/logo.png" alt="AVENTOR" width="600" height="102"></a>
+  <a class="logo" href="#topo" aria-label="Início"><img class="lge" src="img/logo.png" alt="AVENTOR" width="600" height="102"><img class="lgc" src="img/logo-claro.png" alt="AVENTOR" width="600" height="102"></a>
   <ul>
     <li><a href="#funcoes">Funções</a></li>
     <li><a href="#rota">Rota</a></li>
@@ -569,6 +617,7 @@ html:not([lang=pt-BR]) :is(h1,h2,h3,figcaption,small,b,span){overflow-wrap:break
     <li><a href="#mapas">Mapas</a></li>
     <li><a href="#menu">Menu</a></li>
   </ul>
+  <button class="tm" id="tm" type="button"><svg class="sol" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2v2.4M12 19.600V22M2 12h2.400M19.600 12H22M4.900 4.900l1.700 1.700M17.400 17.400l1.700 1.700M4.900 19.100l1.700-1.700M17.400 6.600l1.700-1.700"/></svg><svg class="lua" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.500 14.200A8.600 8.600 0 0 1 9.800 3.500a8.600 8.600 0 1 0 10.700 10.700z"/></svg></button>
   <div class="lg" id="lg"><button class="lgb" id="lgb" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="lgp"><i class="bd"></i><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4.2 6 8.2l4-4"/></svg></button><div class="lgp" id="lgp"></div></div>
 </div></nav>
 
@@ -822,7 +871,7 @@ html:not([lang=pt-BR]) :is(h1,h2,h3,figcaption,small,b,span){overflow-wrap:break
 </div></section>
 
 <footer><div class="w">
-  <img src="img/logo.png" alt="AVENTOR" width="600" height="102">
+  <img class="lge" src="img/logo.png" alt="AVENTOR" width="600" height="102"><img class="lgc" src="img/logo-claro.png" alt="AVENTOR" width="600" height="102">
   <span>© 2026</span>
   <div class="sp" style="display:flex;flex-wrap:wrap;gap:8px 18px"><a href="https://aventorgo.github.io/aventor-mapas/privacidade.html" target="_blank" rel="noopener">Privacidade</a><a href="https://aventorgo.github.io/aventor-mapas/termos.html" target="_blank" rel="noopener">Termos de uso</a><a href="https://aventorgo.github.io/aventor-mapas/apagar-conta.html" target="_blank" rel="noopener">Apagar conta</a><a href="mailto:aventorgo@gmail.com">Contato</a></div>
 </div></footer>
@@ -832,6 +881,7 @@ html:not([lang=pt-BR]) :is(h1,h2,h3,figcaption,small,b,span){overflow-wrap:break
 var LGN=LG+'-u-nu-latn-ca-gregory',tr=function(s,n){var v=L10N&&L10N[s]||s;return n==null?v:v.replace('{n}',n)},
 dec=function(s){try{return s.replace('.',(1.5).toLocaleString(LGN).replace(/\d/g,'')||',')}catch(e){return s.replace('.',',')}},
 pais=function(c,pt){try{return new Intl.DisplayNames([LG],{type:'region'}).of(c)||pt}catch(e){return pt}};
+(function(){var b=document.getElementById('tm');TEMA.muda=function(){var s=tr(TEMA.atual==='claro'?'Modo escuro':'Modo claro');b.setAttribute('aria-label',s);b.title=s};TEMA.muda();b.addEventListener('click',TEMA.troca)})();
 (function(){
 var d=document,b=d.getElementById('lg'),bt=d.getElementById('lgb'),pn=d.getElementById('lgp');
 var pos=function(el,i){el.style.backgroundPosition=(-26*(i%8))+'px '+(-19.5*(i/8|0))+'px'};
