@@ -12,10 +12,31 @@
 <meta property="og:title" content="Aventor"><meta property="og:description" content="GPS para caminhoneiros e para todos os veículos que pegam estrada: rota para o seu caminhão, tacógrafo no celular, radares, pontos de apoio e mapas sem internet.">
 <meta property="og:url" content="https://aventorgo.com/"><meta property="og:image" content="https://aventorgo.com/img/partilha.jpg"><meta name="twitter:card" content="summary_large_image">
 <link rel="canonical" href="https://aventorgo.com/">
+<script>
+/* Língua do site (Júlio, 30/12): a que a pessoa escolheu, senão a do aparelho, senão inglês. Textos em lang/<código>.js (gerados por linguas/gerar.py); o português do Brasil é o próprio HTML. */
+var L10N=null,LGS=[["pt-BR","Português (Brasil)"],["pt-PT","Português (Portugal)"],["en-GB","English (UK)"],["en-US","English (US)"],["es-ES","Español (España)"],["es-419","Español (Latinoamérica)"],["az-AZ","Azərbaycanca"],["id-ID","Bahasa Indonesia"],["bs-BA","Bosanski"],["ca-ES","Català"],["cs-CZ","Čeština"],["sr-ME","Crnogorski"],["cy-GB","Cymraeg"],["da-DK","Dansk"],["de-DE","Deutsch"],["et-EE","Eesti"],["eu-ES","Euskara"],["fr-FR","Français"],["ga-IE","Gaeilge"],["gl-ES","Galego"],["hr-HR","Hrvatski"],["is-IS","Íslenska"],["it-IT","Italiano"],["lv-LV","Latviešu"],["lb-LU","Lëtzebuergesch"],["lt-LT","Lietuvių"],["hu-HU","Magyar"],["mt-MT","Malti"],["nl-NL","Nederlands"],["nb-NO","Norsk"],["pl-PL","Polski"],["ro-RO","Română"],["sq-AL","Shqip"],["sk-SK","Slovenčina"],["sl-SI","Slovenščina"],["fi-FI","Suomi"],["sv-SE","Svenska"],["vi-VN","Tiếng Việt"],["tr-TR","Türkçe"],["el-GR","Ελληνικά"],["be-BY","Беларуская"],["bg-BG","Български"],["mk-MK","Македонски"],["ru-RU","Русский"],["sr-RS","Српски"],["uk-UA","Українська"],["ka-GE","ქართული"],["hy-AM","Հայերեն"],["he-IL","עברית"],["ar-SA","العربية"],["hi-IN","हिन्दी"],["ko-KR","한국어"],["zh-CN","中文（简体）"],["ja-JP","日本語"]],LG=(function(){
+var C=LGS.map(function(l){return l[0]}),tem=function(c){return C.indexOf(c)>=0},p=null;
+try{p=(location.search.match(/[?&]l=([\w-]+)/)||[])[1]||localStorage.getItem('lingua')}catch(e){}
+if(p&&tem(p))return p;
+var AM=/^(US|CA|MX|AR|BO|CL|CO|CR|CU|DO|EC|GT|HN|NI|PA|PE|PR|PY|SV|UY|VE|419)$/;
+var T=(navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||'']);
+for(var i=0;i<T.length;i++){var t=(T[i]||'').replace('_','-');if(!t)continue;var e=C.filter(function(c){return c.toLowerCase()===t.toLowerCase()})[0];if(e)return e;
+var q=t.split('-'),b=q[0].toLowerCase(),r=(q.slice(1).filter(function(x){return /^([a-z]{2}|\d{3})$/i.test(x)})[0]||'').toUpperCase();
+if(b==='pt')return !r||r==='BR'?'pt-BR':'pt-PT';if(b==='es')return AM.test(r)?'es-419':'es-ES';if(b==='en')return AM.test(r)?'en-US':'en-GB';
+if(b==='sr'||b==='sh')return r==='ME'?'sr-ME':'sr-RS';b={no:'nb',nn:'nb',cnr:'sr-ME',iw:'he','in':'id'}[b]||b;if(tem(b))return b;
+var o=C.filter(function(c){return c.split('-')[0]===b})[0];if(o)return o}
+return 'en-GB'})();
+(function(){var d=document.documentElement;d.lang=LG;if(/^(ar|he)/.test(LG))d.dir='rtl';if(LG==='pt-BR')return;
+d.style.visibility='hidden';setTimeout(function(){d.style.visibility=''},3000);document.write('<script src="lang/'+LG+'.js"><\/script>')})();
+</script>
 <style>
 /* fontes no próprio site: o visitante não manda o IP ao Google (28/12) */
 @font-face{font-family:Sora;font-weight:100 800;font-display:swap;src:url(fonts/sora-latin-ext-wght-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:Sora;font-weight:100 800;font-display:swap;src:url(fonts/sora-latin-wght-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Inter;font-weight:100 900;font-display:swap;src:url(fonts/inter-cyrillic-ext-wght-normal.woff2) format('woff2');unicode-range:U+0460-052F,U+1C80-1C8A,U+20B4,U+2DE0-2DFF,U+A640-A69F,U+FE2E-FE2F}
+@font-face{font-family:Inter;font-weight:100 900;font-display:swap;src:url(fonts/inter-cyrillic-wght-normal.woff2) format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+@font-face{font-family:Inter;font-weight:100 900;font-display:swap;src:url(fonts/inter-greek-wght-normal.woff2) format('woff2');unicode-range:U+0370-0377,U+037A-037F,U+0384-038A,U+038C,U+038E-03A1,U+03A3-03FF}
+@font-face{font-family:Inter;font-weight:100 900;font-display:swap;src:url(fonts/inter-vietnamese-wght-normal.woff2) format('woff2');unicode-range:U+0102-0103,U+0110-0111,U+0128-0129,U+0168-0169,U+01A0-01A1,U+01AF-01B0,U+0300-0301,U+0303-0304,U+0308-0309,U+0323,U+0329,U+1EA0-1EF9,U+20AB}
 @font-face{font-family:Inter;font-weight:100 900;font-display:swap;src:url(fonts/inter-latin-ext-wght-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
 @font-face{font-family:Inter;font-weight:100 900;font-display:swap;src:url(fonts/inter-latin-wght-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
 :root{color-scheme:dark;--bg:#040b16;--bg2:#071628;--ink:#eaf5fc;--mut:#9fb5c8;--cy:#3fd8f0;--bl:#1e6fd9;--line:rgba(120,200,240,.16)}
@@ -510,6 +531,27 @@ footer .sp{margin-left:auto;display:flex;gap:20px}
 @media(max-width:600px){.grid{gap:12px}.x{flex-basis:calc((100% - 12px)/2);display:block;padding:20px 10px}.x .ic{width:104px;height:104px;margin:0 auto 10px}.x h3{font-size:16px}.vg{gap:14px}}
 @media(max-width:520px){.vg{grid-template-columns:repeat(2,minmax(0,1fr))}.vg ul{gap:10px}.vg li{padding:12px 10px}.vg li b{font-size:14.5px;gap:7px}}
 @media(prefers-reduced-motion:reduce){.hand{display:none}}
+
+.x .ic img[src*=drive-app]{padding:4px 12px 20px}
+/* língua do site */
+.lg{position:relative;flex:none}
+.lgb{display:flex;align-items:center;gap:7px;height:44px;padding:0 11px;border:1px solid var(--line);border-radius:999px;background:rgba(120,200,240,.08);color:var(--ink);cursor:pointer;font:inherit}
+.lgb:hover{background:rgba(120,200,240,.18)}
+.lgb svg{width:12px;height:12px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:transform .2s}
+.lg.ab .lgb svg{transform:rotate(180deg)}
+.bd{display:block;flex:none;width:26px;height:19.5px;border-radius:4px;background:url(img/bandeiras.webp) 0 0/208px 136.5px;box-shadow:0 0 0 1px rgba(255,255,255,.22)}
+.lgp{position:absolute;top:calc(100% + 10px);inset-inline-end:0;width:min(560px,calc(100vw - 32px));max-height:min(70vh,560px);overflow-y:auto;overscroll-behavior:contain;display:none;grid-template-columns:1fr 1fr;gap:2px;padding:10px;border:1px solid var(--line);border-radius:18px;background:#0a1c30;box-shadow:0 24px 60px rgba(0,0,0,.6)}
+.lg.ab .lgp{display:grid}
+.lgp button{display:flex;align-items:center;gap:11px;min-height:46px;padding:4px 10px;border:0;border-radius:11px;background:none;color:var(--ink);font:500 15px/1.25 Inter,system-ui,sans-serif;text-align:start;cursor:pointer}
+.lgp button:hover{background:rgba(120,200,240,.13)}
+.lgp button[aria-current]{background:rgba(63,216,240,.18);color:var(--cy);font-weight:700}
+@media(max-width:860px){nav .w{position:relative}.lg{position:absolute;inset-inline-end:16px}}
+@media(min-width:861px){nav ul{flex-wrap:wrap;height:26px;overflow:hidden;justify-content:flex-end}nav ul a{white-space:nowrap}.logo{flex:none}}
+@media(max-width:860px){html:not([lang=pt-BR]) .fb button{padding-inline:4px;font-size:1em}html:not([lang=pt-BR]) .fb button b{max-width:100%;hyphens:auto}}
+html:not([lang=pt-BR]) :is(h1,h2,h3,figcaption,small,b,span){overflow-wrap:break-word}
+[dir=rtl] :is(.facts b,.big b,.opt em,#dt){direction:ltr;unicode-bidi:isolate}
+[dir=rtl] :is(.stage,.fph,.rp,.vph,.demo,.mq,.road,.orbit,.dial,.flip,.devs,.mp,.halo){direction:ltr}
+[dir=rtl] :is(.sc .al,.chat,.sheet,.toast,.opt,.res,.acard,.mp .scr,.dial + *){direction:rtl}
 </style>
 </head>
 <body>
@@ -527,6 +569,7 @@ footer .sp{margin-left:auto;display:flex;gap:20px}
     <li><a href="#mapas">Mapas</a></li>
     <li><a href="#menu">Menu</a></li>
   </ul>
+  <div class="lg" id="lg"><button class="lgb" id="lgb" type="button" aria-haspopup="true" aria-expanded="false" aria-controls="lgp"><i class="bd"></i><svg viewBox="0 0 12 12" aria-hidden="true"><path d="M2 4.2 6 8.2l4-4"/></svg></button><div class="lgp" id="lgp"></div></div>
 </div></nav>
 
 <header class="hero" id="topo">
@@ -785,6 +828,54 @@ footer .sp{margin-left:auto;display:flex;gap:20px}
 </div></footer>
 
 <script>
+/* troca os textos do HTML pelos da língua escolhida; tr() faz o mesmo nos textos que o código escreve */
+var LGN=LG+'-u-nu-latn-ca-gregory',tr=function(s,n){var v=L10N&&L10N[s]||s;return n==null?v:v.replace('{n}',n)},
+dec=function(s){try{return s.replace('.',(1.5).toLocaleString(LGN).replace(/\d/g,'')||',')}catch(e){return s.replace('.',',')}},
+pais=function(c,pt){try{return new Intl.DisplayNames([LG],{type:'region'}).of(c)||pt}catch(e){return pt}};
+(function(){
+var d=document,b=d.getElementById('lg'),bt=d.getElementById('lgb'),pn=d.getElementById('lgp');
+var pos=function(el,i){el.style.backgroundPosition=(-26*(i%8))+'px '+(-19.5*(i/8|0))+'px'};
+var at=LGS.findIndex(function(l){return l[0]===LG});pos(bt.firstChild,at);bt.setAttribute('aria-label',LGS[at][1]);
+var abre=function(v){b.classList.toggle('ab',v);bt.setAttribute('aria-expanded',v);if(v&&!pn.firstChild){
+  LGS.map(function(l,i){return[l,i]}).sort(function(x,y){return(y[1]===at)-(x[1]===at)||x[1]-y[1]}).forEach(function(x){var o=d.createElement('button'),f=d.createElement('i');o.type='button';f.className='bd';pos(f,x[1]);o.append(f,x[0][1]);o.lang=x[0][0];if(x[1]===at)o.setAttribute('aria-current','true');
+    o.addEventListener('click',function(){abre(false);if(x[1]===at)return;try{localStorage.setItem('lingua',x[0][0])}catch(e){}var u=new URL(location.href);u.searchParams.delete('l');try{if(localStorage.getItem('lingua')!==x[0][0])throw 0}catch(e){u.searchParams.set('l',x[0][0])}if(u.href.split('#')[0]===location.href.split('#')[0])location.reload();else location.replace(u.href)});pn.append(o)})}};
+bt.addEventListener('click',function(e){e.stopPropagation();abre(!b.classList.contains('ab'))});
+d.addEventListener('click',function(e){if(!b.contains(e.target))abre(false)});
+d.addEventListener('keydown',function(e){if(e.key==='Escape'&&b.classList.contains('ab')){abre(false);bt.focus()}});
+if(LG==='pt-BR')return;
+try{
+if(L10N){
+var IG={'Objeto na pista':'Objeto na via','Trabalhadores na pista':'Trabalhadores na via','Animal na pista':'Animal na via','Tacógrafo do caminhão':'Tacógrafo','Mapa em movimento':'Mapas'},
+nm=function(s){s=s.replace(/\u00ad/g,'').replace(/\s+/g,' ').trim();return IG[s]||s},q=function(k){return L10N[k]};
+// frases com um pedaço dentro de <span> (títulos coloridos e números que mudam)
+[].forEach.call(d.querySelectorAll('h1>.c,h2>.c,#rkm,#fkm'),function(c){var p=c.parentNode,num=!!c.id,k=nm([].map.call(p.childNodes,function(n){return n===c?(num?'{n}':'['+c.textContent+']'):n.textContent}).join('')),v=q(k);if(!v)return;
+  var m=num?v.split('{n}'):v.split(/[\[\]]/);if(!num)c.textContent=m[1];p.replaceChildren(m[0],c,num?m[1]:m[2]||'');c.x=1});
+var w=d.createTreeWalker(d.body,4),n,a=[];while(n=w.nextNode())a.push(n);
+a.forEach(function(n){var p=n.parentNode;if(/^(SCRIPT|STYLE)$/.test(p.nodeName)||p.closest('#lg'))return;var s=nm(n.data);if(!s)return;var v=q(s);
+  if(v)n.data=n.data.replace(/^(\s*)[\s\S]*?(\s*)$/,function(_,x,y){return x+v+y});else if(/, França$/.test(s))n.data=s.replace('França',pais('FR','France'));
+  else if(/^Marcado: /.test(s))n.data=tr('Marcado: {n}',tr(s.slice(9)))});
+d.getElementById('rkm').textContent=dec('1.2');
+[].forEach.call(d.querySelectorAll('[alt],[aria-label]'),function(e){['alt','aria-label'].forEach(function(t){var s=e.getAttribute(t);if(!s||/^(AVENTOR|Instagram|Facebook|TikTok|YouTube)/.test(s)||e.closest('#lg'))return;e.setAttribute(t,q(nm(s))||(/AVENTOR|Início/.test(s)?'AVENTOR':'App'))})});
+}
+if(L10N&&LG!=='pt-PT'){
+// textos que estão dentro das imagens das telas: imagem sem o texto + o texto por cima
+var N='http://www.w3.org/2000/svg',txt=function(g,x,y,s,z,f,mx,o){var t=d.createElementNS(N,'text');t.setAttribute('x',x);t.setAttribute('y',y);t.setAttribute('font-size',z);t.setAttribute('font-family','Inter,system-ui,sans-serif');t.setAttribute('font-weight',o&&o.w||700);t.setAttribute('fill',f);t.setAttribute('direction','ltr');if(o&&o.a)t.setAttribute('text-anchor',o.a);if(o&&o.g)t.style.filter='drop-shadow(0 0 3px rgba(255,255,255,.55))';if(o&&o.c)t.setAttribute('class',o.c);t.textContent=s;t.mx=mx;t.z=z;g.append(t);return t},T=[],
+im=function(h,f){[].forEach.call(d.querySelectorAll('image[href="img/'+h+'.webp"]'),function(i){i.setAttribute('href','img/'+h+'-s.webp');var g=d.createElementNS(N,'g');i.after(g);f(g)})},
+hi=function(h,W,H,f){[].forEach.call(d.querySelectorAll('img[src="img/'+h+'.webp"]'),function(i){var s=d.createElementNS(N,'svg'),m=d.createElementNS(N,'image');s.setAttribute('viewBox','0 0 '+W+' '+H);s.setAttribute('class',i.className);s.setAttribute('role','img');s.setAttribute('aria-label',i.alt);s.style.cssText='display:block;width:100%;height:auto';m.setAttribute('href','img/'+h+'-s.webp');m.setAttribute('width',W);m.setAttribute('height',H);s.append(m);i.replaceWith(s);f(s)})};
+im('hud-app-fronteira',function(g){T.push(txt(g,44,787,tr('Fronteira').toLocaleUpperCase(LG),34,'#ffcf7d',250),txt(g,44,840,pais('BE','Belgium'),48,'#fff',250,{w:800}),txt(g,724,400,'Tournai / Bruxelles',49,'#fff',500))});
+im('hud-app-musica',function(g){T.push(txt(g,79,589,tr('Abrir Música'),32,'#6fe3a0',660),txt(g,847,589,tr('Apps de música'),27,'#fff',206))});
+hi('tacho-app',1040,444,function(g){T.push(txt(g,594,220,tr('Pausa em 1:22'),31,'#fff',222,{w:800,g:1}))});
+hi('tablet-app',1280,760,function(g){var k=new Date(2026,11,28);T.push(txt(g,740,70.5,k.toLocaleDateString(LGN,{weekday:'short',day:'numeric',month:'short',year:'numeric'}),10.5,'#d3e0ea',104,{w:600}),txt(g,959.5,76,pais('FR','France'),10.5,'#d3e0ea',95,{w:600,a:'end'}))});
+var aj=function(){T.forEach(function(t){try{t.setAttribute('font-size',t.z);var l=t.getComputedTextLength();if(l>t.mx)t.setAttribute('font-size',t.z*t.mx/l)}catch(e){}})};aj();if(d.fonts&&d.fonts.ready)d.fonts.ready.then(aj)}
+// palavra comprida que não cabe: letra um pouco menor em vez de partir a palavra
+var cabe=function(){[].forEach.call(d.querySelectorAll('.bi figcaption,.allm figcaption,.sheet small,.fb b,#vg li b,.vt b,.x h3,.stats span'),function(e){e.style.fontSize='';e.style.overflowWrap='normal';e.style.hyphens='manual';var z=parseFloat(getComputedStyle(e).fontSize),z0=z,cs=getComputedStyle(e.parentNode),mx=e.parentNode.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight),r=d.createRange();r.selectNodeContents(e);
+  while(z>z0*.7&&(e.scrollWidth>e.clientWidth||r.getBoundingClientRect().width>mx)){z-=.5;e.style.fontSize=z+'px'}e.style.overflowWrap='';e.style.hyphens=''})};
+addEventListener('load',cabe);var lw=innerWidth;addEventListener('resize',function(){if(innerWidth!==lw){lw=innerWidth;cabe()}});
+}catch(e){console.error(e)}
+d.documentElement.style.visibility='';
+})();
+</script>
+<script>
 {
 const R=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $=s=>document.querySelector(s);
@@ -803,7 +894,7 @@ const X=[
  ['p/tunel-adr','Rotas ADR'],['i/cartao-visita','Cartão de visita traduzido'],['ferry3d','Ferry e Eurotúnel'],
  ['i/troca','Troca de caminhão'],['i/route','Rota que aprende'],['i/clock','Chegada no seu ritmo'],['drive-app','Drive na tela do GPS'],
 ];
-$('#grid').innerHTML=X.map((x,i)=>`<article class="x rv${x[3]?' big':''}" style="--rd:${(i%4)*.08}s"><div class="ic"><img src="img/${x[0]}.webp" alt="" loading="lazy" style="--bd:${-i*.7}s"></div><div><h3>${x[1]}</h3></div></article>`).join('');
+$('#grid').innerHTML=X.map((x,i)=>`<article class="x rv${x[3]?' big':''}" style="--rd:${(i%4)*.08}s"><div class="ic"><img src="img/${x[0]}.webp" alt="" loading="lazy" style="--bd:${-i*.7}s"></div><div><h3>${tr(x[1])}</h3></div></article>`).join('');
 
 // tilt cards
 if(!R&&matchMedia('(hover:hover)').matches)document.querySelectorAll('.x').forEach(c=>{
@@ -832,7 +923,7 @@ const dial=()=>{if(dialDone)return;dialDone=true;const mins=188,full=270,arc=v=>
   const s=performance.now();const f=n=>{const p=Math.min(1,(n-s)/2400),e=1-(1-p)**3,v=mins*e;arc(v/full);$('#dt').textContent=Math.floor(v/60)+':'+String(Math.floor(v%60)).padStart(2,'0');if(p<1)requestAnimationFrame(f)};requestAnimationFrame(f)};
 
 // robot typing
-const lines=['Onde faço a pausa de 45 minutos?','Parking com chuveiro a 12 km.','Este túnel aceita ADR?','Não. A rota já desvia.'];
+const lines=['Onde faço a pausa de 45 minutos?','Parking com chuveiro a 12 km.','Este túnel aceita ADR?','Não. A rota já desvia.'].map(s=>tr(s));
 let botOn=false;
 const type=()=>{if(botOn)return;botOn=true;const b=$('#bub');if(R){b.textContent=lines[0];return}let li=0,ci=0;const step=()=>{const L=lines[li];b.textContent=L.slice(0,++ci);if(ci<L.length)setTimeout(step,38);else setTimeout(()=>{li=(li+1)%lines.length;ci=0;step()},2600)};step()};
 
@@ -854,19 +945,19 @@ const mkHand=box=>{const h=document.createElement('div');h.className='hand';h.in
 // functions working: one phone, six scenes
 {
 const p=$('#fph'),box=p.querySelector('.scr'),bs=[...document.querySelectorAll('.fb button')],K=['musica','radar','parking','amigos','fronteira','sos'],H=mkHand(box);
-const T1=['Estrada aberta','Noite na pista'];let ts=[],iv,cur=0,vis=false;
+const T1=['Estrada aberta','Noite na pista'].map(s=>tr(s));let ts=[],iv,cur=0,vis=false;
 const at=(ms,f)=>ts.push(setTimeout(f,ms));
 const touch=(ms,q,f)=>{at(ms-1000,()=>H.to($(q)));at(ms,()=>{H.tap();f()})};
 let off=0;const pau=v=>{off=v;$('#mpl').style.display=v?'':'none'};const mm=t=>(t/60|0)+':'+String(t%60).padStart(2,'0'),song=(n,t,len)=>{clearInterval(iv);pau(0);$('#mtt').textContent=T1[n];$('#mcv2').style.display=n?'':'none';$('#mtb').textContent=mm(len);const f=()=>{const w=1031*t/len;$('#mbar').setAttribute('width',w);$('#mkn').setAttribute('cx',44+w);$('#mta').textContent=mm(t)};f();iv=setInterval(()=>{if(!off){t++;f()}},1000)};
-const down=(id,from,to,d,ms)=>{const n=Math.round((from-to)*10**d),e=$(id),f=v=>v.toFixed(d).replace('.',',');let i=0;e.textContent=f(from);iv=setInterval(()=>{if(++i>n)return clearInterval(iv);e.textContent=f(from-i/10**d)},ms/n)};
+const down=(id,from,to,d,ms)=>{const n=Math.round((from-to)*10**d),e=$(id),f=v=>dec(v.toFixed(d));let i=0;e.textContent=f(from);iv=setInterval(()=>{if(++i>n)return clearInterval(iv);e.textContent=f(from-i/10**d)},ms/n)};
 const S={
  musica(){song(0,54,226);touch(1300,'.mbt',()=>p.classList.add('open'));touch(3700,'#mpp',()=>pau(1));touch(5500,'#mpp',()=>pau(0));touch(8000,'#mnx',()=>song(1,0,252));at(9000,()=>H.off());return 12500},
  radar(){at(400,()=>{p.classList.add('open');down('#rkm',1.2,.4,1,6000)});touch(3600,'#rok',()=>$('#rok').classList.add('hit'));at(4600,()=>H.off());return 7000},
- parking(){at(400,()=>p.classList.add('open'));touch(3400,'#pgo',()=>{$('#pgo').classList.add('hit');$('#pgo').textContent='A caminho'});at(4400,()=>H.off());return 6600},
+ parking(){at(400,()=>p.classList.add('open'));touch(3400,'#pgo',()=>{$('#pgo').classList.add('hit');$('#pgo').textContent=tr('A caminho')});at(4400,()=>H.off());return 6600},
  amigos(){touch(2000,'#fmk',()=>p.classList.add('open'));at(2700,()=>H.off());[...p.querySelectorAll('.chat p')].forEach((m,i)=>at(2900+i*1100,()=>m.classList.add('v')));return 9400},
  fronteira(){at(400,()=>{p.classList.add('open');down('#fkm',18,14,0,5000)});return 6200},
- sos(){at(400,()=>p.classList.add('open'));touch(3200,'#sgo',()=>{$('#sgo').classList.add('hit');$('#sgo').textContent='A caminho'});at(4200,()=>H.off());return 6400}};
-const reset=()=>{ts.forEach(clearTimeout);ts=[];clearInterval(iv);H.off();p.querySelectorAll('.hit').forEach(e=>e.classList.remove('hit'));p.querySelectorAll('.v').forEach(e=>e.classList.remove('v'));$('#pgo').textContent='Ir ao parking';$('#sgo').textContent='Ir até Ana'};
+ sos(){at(400,()=>p.classList.add('open'));touch(3200,'#sgo',()=>{$('#sgo').classList.add('hit');$('#sgo').textContent=tr('A caminho')});at(4200,()=>H.off());return 6400}};
+const reset=()=>{ts.forEach(clearTimeout);ts=[];clearInterval(iv);H.off();p.querySelectorAll('.hit').forEach(e=>e.classList.remove('hit'));p.querySelectorAll('.v').forEach(e=>e.classList.remove('v'));$('#pgo').textContent=tr('Ir ao parking');$('#sgo').textContent=tr('Ir até Ana')};
 const play=i=>{reset();cur=i;p.className='fph '+K[i];bs.forEach(b=>b.classList.toggle('on',b.dataset.k===K[i]));
   if(R){p.classList.add('open');p.querySelectorAll('.chat p').forEach(m=>m.classList.add('v'));return}
   const d=S[K[i]]();at(d,()=>play((i+1)%6))};
@@ -894,7 +985,7 @@ const run=()=>{const [k,lab,p]=seq[n++%seq.length];
   setTimeout(()=>H.to(d.querySelector('.tap')),100);setTimeout(()=>{H.tap();d.classList.add('s1')},1000);
   setTimeout(()=>d.className='demo s2',1400);setTimeout(()=>H.to(cells.find(c=>c.dataset.k===k)),2000);
   setTimeout(()=>{H.tap();d.className='demo s3';cells.find(c=>c.dataset.k===k)?.classList.add('hit')},3000);
-  setTimeout(()=>{$('#dpin').src='img/p/'+p+'.webp';$('#dti').src='img/m/'+k+'.webp';$('#dtt').textContent='Marcado: '+lab+'';H.off();d.className='demo s4'},3800);
+  setTimeout(()=>{$('#dpin').src='img/p/'+p+'.webp';$('#dti').src='img/m/'+k+'.webp';$('#dtt').textContent=tr('Marcado: {n}',tr(lab));H.off();d.className='demo s4'},3800);
   setTimeout(run,7300)};
 if(R){d.className='demo s2';cells[10].classList.add('hit')}else run();
 }
@@ -956,18 +1047,19 @@ frame(performance.now());if(!R)requestAnimationFrame(frame);
 const TZ={"Europe/Andorra":"AD","Asia/Dubai":"AE","Asia/Kabul":"AF","America/Antigua":"AG","America/Anguilla":"AI","Europe/Tirane":"AL","Asia/Yerevan":"AM","Africa/Luanda":"AO","Antarctica/McMurdo":"AQ","Antarctica/Casey":"AQ","Antarctica/Davis":"AQ","Antarctica/DumontDUrville":"AQ","Antarctica/Mawson":"AQ","Antarctica/Palmer":"AQ","Antarctica/Rothera":"AQ","Antarctica/Syowa":"AQ","Antarctica/Troll":"AQ","Antarctica/Vostok":"AQ","America/Argentina/Buenos_Aires":"AR","America/Argentina/Cordoba":"AR","America/Argentina/Salta":"AR","America/Argentina/Jujuy":"AR","America/Argentina/Tucuman":"AR","America/Argentina/Catamarca":"AR","America/Argentina/La_Rioja":"AR","America/Argentina/San_Juan":"AR","America/Argentina/Mendoza":"AR","America/Argentina/San_Luis":"AR","America/Argentina/Rio_Gallegos":"AR","America/Argentina/Ushuaia":"AR","Pacific/Pago_Pago":"AS","Europe/Vienna":"AT","Australia/Lord_Howe":"AU","Antarctica/Macquarie":"AU","Australia/Hobart":"AU","Australia/Melbourne":"AU","Australia/Sydney":"AU","Australia/Broken_Hill":"AU","Australia/Brisbane":"AU","Australia/Lindeman":"AU","Australia/Adelaide":"AU","Australia/Darwin":"AU","Australia/Perth":"AU","Australia/Eucla":"AU","America/Aruba":"AW","Europe/Mariehamn":"AX","Asia/Baku":"AZ","Europe/Sarajevo":"BA","America/Barbados":"BB","Asia/Dhaka":"BD","Europe/Brussels":"BE","Africa/Ouagadougou":"BF","Europe/Sofia":"BG","Asia/Bahrain":"BH","Africa/Bujumbura":"BI","Africa/Porto-Novo":"BJ","America/St_Barthelemy":"BL","Atlantic/Bermuda":"BM","Asia/Brunei":"BN","America/La_Paz":"BO","America/Kralendijk":"BQ","America/Noronha":"BR","America/Belem":"BR","America/Fortaleza":"BR","America/Recife":"BR","America/Araguaina":"BR","America/Maceio":"BR","America/Bahia":"BR","America/Sao_Paulo":"BR","America/Campo_Grande":"BR","America/Cuiaba":"BR","America/Santarem":"BR","America/Porto_Velho":"BR","America/Boa_Vista":"BR","America/Manaus":"BR","America/Eirunepe":"BR","America/Rio_Branco":"BR","America/Nassau":"BS","Asia/Thimphu":"BT","Africa/Gaborone":"BW","Europe/Minsk":"BY","America/Belize":"BZ","America/St_Johns":"CA","America/Halifax":"CA","America/Glace_Bay":"CA","America/Moncton":"CA","America/Goose_Bay":"CA","America/Blanc-Sablon":"CA","America/Toronto":"CA","America/Iqaluit":"CA","America/Atikokan":"CA","America/Winnipeg":"CA","America/Resolute":"CA","America/Rankin_Inlet":"CA","America/Regina":"CA","America/Swift_Current":"CA","America/Edmonton":"CA","America/Cambridge_Bay":"CA","America/Inuvik":"CA","America/Vancouver":"CA","America/Creston":"CA","America/Dawson_Creek":"CA","America/Fort_Nelson":"CA","America/Whitehorse":"CA","America/Dawson":"CA","Indian/Cocos":"CC","Africa/Kinshasa":"CD","Africa/Lubumbashi":"CD","Africa/Bangui":"CF","Africa/Brazzaville":"CG","Europe/Zurich":"CH","Africa/Abidjan":"CI","Pacific/Rarotonga":"CK","America/Santiago":"CL","America/Coyhaique":"CL","America/Punta_Arenas":"CL","Pacific/Easter":"CL","Africa/Douala":"CM","Asia/Shanghai":"CN","Asia/Urumqi":"CN","America/Bogota":"CO","America/Costa_Rica":"CR","America/Havana":"CU","Atlantic/Cape_Verde":"CV","America/Curacao":"CW","Indian/Christmas":"CX","Asia/Nicosia":"CY","Asia/Famagusta":"CY","Europe/Prague":"CZ","Europe/Berlin":"DE","Europe/Busingen":"DE","Africa/Djibouti":"DJ","Europe/Copenhagen":"DK","America/Dominica":"DM","America/Santo_Domingo":"DO","Africa/Algiers":"DZ","America/Guayaquil":"EC","Pacific/Galapagos":"EC","Europe/Tallinn":"EE","Africa/Cairo":"EG","Africa/El_Aaiun":"EH","Africa/Asmara":"ER","Europe/Madrid":"ES","Africa/Ceuta":"ES","Atlantic/Canary":"ES","Africa/Addis_Ababa":"ET","Europe/Helsinki":"FI","Pacific/Fiji":"FJ","Atlantic/Stanley":"FK","Pacific/Chuuk":"FM","Pacific/Pohnpei":"FM","Pacific/Kosrae":"FM","Atlantic/Faroe":"FO","Europe/Paris":"FR","Africa/Libreville":"GA","Europe/London":"GB","America/Grenada":"GD","Asia/Tbilisi":"GE","America/Cayenne":"GF","Europe/Guernsey":"GG","Africa/Accra":"GH","Europe/Gibraltar":"GI","America/Nuuk":"GL","America/Danmarkshavn":"GL","America/Scoresbysund":"GL","America/Thule":"GL","Africa/Banjul":"GM","Africa/Conakry":"GN","America/Guadeloupe":"GP","Africa/Malabo":"GQ","Europe/Athens":"GR","Atlantic/South_Georgia":"GS","America/Guatemala":"GT","Pacific/Guam":"GU","Africa/Bissau":"GW","America/Guyana":"GY","Asia/Hong_Kong":"HK","America/Tegucigalpa":"HN","Europe/Zagreb":"HR","America/Port-au-Prince":"HT","Europe/Budapest":"HU","Asia/Jakarta":"ID","Asia/Pontianak":"ID","Asia/Makassar":"ID","Asia/Jayapura":"ID","Europe/Dublin":"IE","Asia/Jerusalem":"IL","Europe/Isle_of_Man":"IM","Asia/Kolkata":"IN","Indian/Chagos":"IO","Asia/Baghdad":"IQ","Asia/Tehran":"IR","Atlantic/Reykjavik":"IS","Europe/Rome":"IT","Europe/Jersey":"JE","America/Jamaica":"JM","Asia/Amman":"JO","Asia/Tokyo":"JP","Africa/Nairobi":"KE","Asia/Bishkek":"KG","Asia/Phnom_Penh":"KH","Pacific/Tarawa":"KI","Pacific/Kanton":"KI","Pacific/Kiritimati":"KI","Indian/Comoro":"KM","America/St_Kitts":"KN","Asia/Pyongyang":"KP","Asia/Seoul":"KR","Asia/Kuwait":"KW","America/Cayman":"KY","Asia/Almaty":"KZ","Asia/Qyzylorda":"KZ","Asia/Qostanay":"KZ","Asia/Aqtobe":"KZ","Asia/Aqtau":"KZ","Asia/Atyrau":"KZ","Asia/Oral":"KZ","Asia/Vientiane":"LA","Asia/Beirut":"LB","America/St_Lucia":"LC","Europe/Vaduz":"LI","Asia/Colombo":"LK","Africa/Monrovia":"LR","Africa/Maseru":"LS","Europe/Vilnius":"LT","Europe/Luxembourg":"LU","Europe/Riga":"LV","Africa/Tripoli":"LY","Africa/Casablanca":"MA","Europe/Monaco":"MC","Europe/Chisinau":"MD","Europe/Podgorica":"ME","America/Marigot":"MF","Indian/Antananarivo":"MG","Pacific/Majuro":"MH","Pacific/Kwajalein":"MH","Europe/Skopje":"MK","Africa/Bamako":"ML","Asia/Yangon":"MM","Asia/Ulaanbaatar":"MN","Asia/Hovd":"MN","Asia/Macau":"MO","Pacific/Saipan":"MP","America/Martinique":"MQ","Africa/Nouakchott":"MR","America/Montserrat":"MS","Europe/Malta":"MT","Indian/Mauritius":"MU","Indian/Maldives":"MV","Africa/Blantyre":"MW","America/Mexico_City":"MX","America/Cancun":"MX","America/Merida":"MX","America/Monterrey":"MX","America/Matamoros":"MX","America/Chihuahua":"MX","America/Ciudad_Juarez":"MX","America/Ojinaga":"MX","America/Mazatlan":"MX","America/Bahia_Banderas":"MX","America/Hermosillo":"MX","America/Tijuana":"MX","Asia/Kuala_Lumpur":"MY","Asia/Kuching":"MY","Africa/Maputo":"MZ","Africa/Windhoek":"NA","Pacific/Noumea":"NC","Africa/Niamey":"NE","Pacific/Norfolk":"NF","Africa/Lagos":"NG","America/Managua":"NI","Europe/Amsterdam":"NL","Europe/Oslo":"NO","Asia/Kathmandu":"NP","Pacific/Nauru":"NR","Pacific/Niue":"NU","Pacific/Auckland":"NZ","Pacific/Chatham":"NZ","Asia/Muscat":"OM","America/Panama":"PA","America/Lima":"PE","Pacific/Tahiti":"PF","Pacific/Marquesas":"PF","Pacific/Gambier":"PF","Pacific/Port_Moresby":"PG","Pacific/Bougainville":"PG","Asia/Manila":"PH","Asia/Karachi":"PK","Europe/Warsaw":"PL","America/Miquelon":"PM","Pacific/Pitcairn":"PN","America/Puerto_Rico":"PR","Asia/Gaza":"PS","Asia/Hebron":"PS","Europe/Lisbon":"PT","Atlantic/Madeira":"PT","Atlantic/Azores":"PT","Pacific/Palau":"PW","America/Asuncion":"PY","Asia/Qatar":"QA","Indian/Reunion":"RE","Europe/Bucharest":"RO","Europe/Belgrade":"RS","Europe/Kaliningrad":"RU","Europe/Moscow":"RU","Europe/Simferopol":"UA","Europe/Kirov":"RU","Europe/Volgograd":"RU","Europe/Astrakhan":"RU","Europe/Saratov":"RU","Europe/Ulyanovsk":"RU","Europe/Samara":"RU","Asia/Yekaterinburg":"RU","Asia/Omsk":"RU","Asia/Novosibirsk":"RU","Asia/Barnaul":"RU","Asia/Tomsk":"RU","Asia/Novokuznetsk":"RU","Asia/Krasnoyarsk":"RU","Asia/Irkutsk":"RU","Asia/Chita":"RU","Asia/Yakutsk":"RU","Asia/Khandyga":"RU","Asia/Vladivostok":"RU","Asia/Ust-Nera":"RU","Asia/Magadan":"RU","Asia/Sakhalin":"RU","Asia/Srednekolymsk":"RU","Asia/Kamchatka":"RU","Asia/Anadyr":"RU","Africa/Kigali":"RW","Asia/Riyadh":"SA","Pacific/Guadalcanal":"SB","Indian/Mahe":"SC","Africa/Khartoum":"SD","Europe/Stockholm":"SE","Asia/Singapore":"SG","Atlantic/St_Helena":"SH","Europe/Ljubljana":"SI","Arctic/Longyearbyen":"SJ","Europe/Bratislava":"SK","Africa/Freetown":"SL","Europe/San_Marino":"SM","Africa/Dakar":"SN","Africa/Mogadishu":"SO","America/Paramaribo":"SR","Africa/Juba":"SS","Africa/Sao_Tome":"ST","America/El_Salvador":"SV","America/Lower_Princes":"SX","Asia/Damascus":"SY","Africa/Mbabane":"SZ","America/Grand_Turk":"TC","Africa/Ndjamena":"TD","Indian/Kerguelen":"TF","Africa/Lome":"TG","Asia/Bangkok":"TH","Asia/Dushanbe":"TJ","Pacific/Fakaofo":"TK","Asia/Dili":"TL","Asia/Ashgabat":"TM","Africa/Tunis":"TN","Pacific/Tongatapu":"TO","Europe/Istanbul":"TR","America/Port_of_Spain":"TT","Pacific/Funafuti":"TV","Asia/Taipei":"TW","Africa/Dar_es_Salaam":"TZ","Europe/Kyiv":"UA","Africa/Kampala":"UG","Pacific/Midway":"UM","Pacific/Wake":"UM","America/New_York":"US","America/Detroit":"US","America/Kentucky/Louisville":"US","America/Kentucky/Monticello":"US","America/Indiana/Indianapolis":"US","America/Indiana/Vincennes":"US","America/Indiana/Winamac":"US","America/Indiana/Marengo":"US","America/Indiana/Petersburg":"US","America/Indiana/Vevay":"US","America/Chicago":"US","America/Indiana/Tell_City":"US","America/Indiana/Knox":"US","America/Menominee":"US","America/North_Dakota/Center":"US","America/North_Dakota/New_Salem":"US","America/North_Dakota/Beulah":"US","America/Denver":"US","America/Boise":"US","America/Phoenix":"US","America/Los_Angeles":"US","America/Anchorage":"US","America/Juneau":"US","America/Sitka":"US","America/Metlakatla":"US","America/Yakutat":"US","America/Nome":"US","America/Adak":"US","Pacific/Honolulu":"US","America/Montevideo":"UY","Asia/Samarkand":"UZ","Asia/Tashkent":"UZ","Europe/Vatican":"VA","America/St_Vincent":"VC","America/Caracas":"VE","America/Tortola":"VG","America/St_Thomas":"VI","Asia/Ho_Chi_Minh":"VN","Pacific/Efate":"VU","Pacific/Wallis":"WF","Pacific/Apia":"WS","Asia/Aden":"YE","Indian/Mayotte":"YT","Africa/Johannesburg":"ZA","Africa/Lusaka":"ZM","Africa/Harare":"ZW","Europe/Kiev":"UA","Asia/Calcutta":"IN","Asia/Saigon":"VN","Asia/Katmandu":"NP","America/Buenos_Aires":"AR","Asia/Rangoon":"MM"};
 const PT={'Lisbon':'Lisboa','London':'Londres','Brussels':'Bruxelas','Berlin':'Berlim','Rome':'Roma','Warsaw':'Varsóvia','Prague':'Praga','Vienna':'Viena','Copenhagen':'Copenhague','Stockholm':'Estocolmo','Zurich':'Zurique','Luxembourg':'Luxemburgo','Bucharest':'Bucareste','Athens':'Atenas','Sao_Paulo':'São Paulo','Belem':'Belém','Maceio':'Maceió','Cuiaba':'Cuiabá','Araguaina':'Araguaína','Porto_Velho':'Porto Velho','Campo_Grande':'Campo Grande','Rio_Branco':'Rio Branco','Noronha':'Fernando de Noronha','Moscow':'Moscou','Kiev':'Kiev','Kyiv':'Kiev','Budapest':'Budapeste','Bratislava':'Bratislava','Ljubljana':'Liubliana','Zagreb':'Zagreb','Belgrade':'Belgrado','Sofia':'Sófia','Vilnius':'Vilnius','Riga':'Riga','Tallinn':'Tallinn','Helsinki':'Helsinque','Oslo':'Oslo','Dublin':'Dublin','Madrid':'Madri','Paris':'Paris','Amsterdam':'Amsterdã','Monaco':'Mônaco','Andorra':'Andorra','Istanbul':'Istambul','Canary':'Canárias','Madeira':'Madeira','Azores':'Açores','New_York':'Nova York','Mexico_City':'Cidade do México'};
 let cc='',city='';
-try{const z=Intl.DateTimeFormat().resolvedOptions().timeZone||'';cc=TZ[z]||'';const c=z.split('/').pop();city=PT[c]||c.replace(/_/g,' ')}catch(e){}
+try{const z=Intl.DateTimeFormat().resolvedOptions().timeZone||'';cc=TZ[z]||'';const c=z.split('/').pop();city=LG.startsWith('pt')&&PT[c]||c.replace(/_/g,' ')}catch(e){}
 let country='';
-try{if(cc)country=new Intl.DisplayNames(['pt-BR'],{type:'region'}).of(cc)}catch(e){}
-if(!cc||!country||!city){cc='FR';country='França';city='Lyon'}
+try{if(cc)country=new Intl.DisplayNames([LG],{type:'region'}).of(cc)}catch(e){}
+if(!cc||!country||!city){cc='FR';country=pais('FR','França');city='Lyon'}
 const flag=String.fromCodePoint(...[...cc].map(ch=>127397+ch.charCodeAt(0)));
 const cap=s=>s.replace('.','').replace(/^./,m=>m.toUpperCase());
 const tick=()=>{const d=new Date();
   const t=d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
   const w=cap(d.toLocaleDateString('pt-BR',{weekday:'short'})),m=cap(d.toLocaleDateString('pt-BR',{month:'short'}));
-  const ds=w+', '+d.getDate()+' '+m+' '+d.getFullYear();
+  const ds=LG.startsWith('pt')?w+', '+d.getDate()+' '+m+' '+d.getFullYear():d.toLocaleDateString(LGN,{weekday:'short',day:'numeric',month:'short',year:'numeric'});
   document.querySelectorAll('.tb').forEach(g=>{g.querySelector('.tt').textContent=t;g.querySelector('.td').textContent=ds;if(!('fixo' in g.dataset)){g.querySelector('.tc').textContent=city;g.querySelector('.tp').textContent=country+'  '+flag}
-    const tc=g.querySelector('.tc');tc.removeAttribute('textLength');try{if(tc.getComputedTextLength()>500){tc.setAttribute('textLength',500);tc.setAttribute('lengthAdjust','spacingAndGlyphs')}}catch(e){}})};
+    if(LG!=='pt-BR'&&'fixo' in g.dataset)g.querySelector('.tp').textContent=pais('FR','França')+'  🇫🇷';
+    g.querySelectorAll('.tc,.td,.tp').forEach(tc=>{tc.removeAttribute('textLength');try{if(tc.getComputedTextLength()>500){tc.setAttribute('textLength',500);tc.setAttribute('lengthAdjust','spacingAndGlyphs')}}catch(e){}})})};
 tick();setInterval(tick,20000);
 }
 </script>
