@@ -32,3 +32,11 @@ class_name = "Toque"
 [[migrations]]
 tag = "v1"
 new_sqlite_classes = ["Toque"]
+
+# endereço próprio do site (grátis; o domínio é pago por ano na Cloudflare)
+[[routes]]
+pattern = "aventorgo.com"
+custom_domain = true
+[[routes]]
+pattern = "www.aventorgo.com"
+custom_domain = true
