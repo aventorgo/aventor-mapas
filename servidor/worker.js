@@ -42,6 +42,7 @@ import { postBloq, getBloq, limparBloq } from './bloqueios.js';
 import { tratarOpinioes, limparOpinioes } from './opinioes.js';
 import { postFronteiras, getFronteiras, limparFronteiras } from './fronteiras.js';
 import { postSinais, getSinais, limparSinais } from './sinais.js';
+import { postBalancas, getBalancas, limparBalancas } from './balancas.js';
 import { postAlertas, getAlertas, limparAlertas } from './alertas.js';
 import { postFechados, getFechados, limparFechados } from './fechados.js';
 import { abrirChamadas, fechouApp, limparChamadas } from './chamadas.js';
@@ -249,6 +250,12 @@ export default {
         const [o, st] = req.method === 'POST' ? await postFechados(req, env) : req.method === 'GET' ? await getFechados(url, env) : [{ erro: 'método não suportado' }, 405];
         return json(o, st || 200, req.method === 'GET' ? { 'Cache-Control': 'public, max-age=60' } : {});
       }
+      // v57 (31/12): balança aberta ou fechada, ver balancas.js
+      if (url.pathname === '/v1/balancas') {
+        if (!env.DB) return json({ erro: 'base de dados DB não ligada' }, 500);
+        const [o, st] = req.method === 'POST' ? await postBalancas(req, env) : req.method === 'GET' ? await getBalancas(url, env) : [{ erro: 'método não suportado' }, 405];
+        return json(o, st || 200, req.method === 'GET' ? { 'Cache-Control': 'public, max-age=60' } : {});
+      }
       // v12 (21/12): placas fixas marcadas pelos motoristas, ver sinais.js
       if (url.pathname === '/v1/sinais') {
         if (!env.DB) return json({ erro: 'base de dados DB não ligada' }, 500);
@@ -288,5 +295,5 @@ export default {
       return json({ erro: 'não encontrado' }, 404);
     } catch (e) { return json({ erro: 'erro interno' }, 500); }
   },
-  async scheduled(ev, env, ctx) { if (env.DB) ctx.waitUntil(Promise.all([tabelas(env).then(() => fecharUso(env)).catch(() => { }), limpar(env), limparAmigos(env), limparPortoes(env), limparContas(env), limparPlacas(env), limparBloq(env), limparOpinioes(env), limparFronteiras(env), limparCopia(env), limparSinais(env), limparAlertas(env), limparChamadas(env), limparFechados(env), limparPedidos(env)])); },
+  async scheduled(ev, env, ctx) { if (env.DB) ctx.waitUntil(Promise.all([tabelas(env).then(() => fecharUso(env)).catch(() => { }), limpar(env), limparAmigos(env), limparPortoes(env), limparContas(env), limparPlacas(env), limparBloq(env), limparOpinioes(env), limparFronteiras(env), limparCopia(env), limparSinais(env), limparAlertas(env), limparChamadas(env), limparFechados(env), limparBalancas(env), limparPedidos(env)])); },
 };
