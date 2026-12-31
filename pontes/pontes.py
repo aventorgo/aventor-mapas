@@ -3,7 +3,7 @@
 import sys, json, re, math, collections, osmium
 VIA = re.compile(r'^(motorway|trunk|primary|secondary)(_link)?$')
 PONTE = re.compile(r'(\bponte\b|\bpuente\b|\bpont\b|\bpontão\b|bridge|br[uü]cke|\bbrug\b|brug$|bruggen?$|\bbro$|bron$|broen$|bru$|brua$|\bmost\b|\bpod\b|\bpodul\b|h[ií]d$|h[ií]dja|silta|sild$|\btilts\b|\btiltas\b|tiltas|\bура\b|\bura\b|мост|γέφυρα|k[öo]pr[üu]|zubia|\bpontas\b|\bpónt)', re.I)
-FORA = re.compile(r'viad|wiadukt|wiadukt|t[aá]lbr[uü]cke|overpass|flyover|passagem|paso (superior|elevado)|échangeur|passerelle|pasarela|talbr', re.I)
+FORA = re.compile(r'viad|wiadukt|wiadukt|t[aá]lbr[uü]cke|overpass|flyover|passagem|paso (superior|elevado)|échangeur|passerelle|pasarela|talbr|^(avenida|rua|calle|rue|avenue|via|carrer|estrada|carretera|route|circular|ronda)\b|^r[ií]o\b|tunnel|t[uú]nel', re.I)
 lin, areas, rel, partes = [], [], [], {}
 class H(osmium.SimpleHandler):
     def way(self, w):
