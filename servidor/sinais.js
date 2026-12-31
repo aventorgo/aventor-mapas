@@ -1,15 +1,16 @@
 /* AVENTOR – placas fixas marcadas pelos motoristas (21/12/2026, utilizador na A31: proibido ultrapassar das 7 às 20 h, não existe na OSM).
    Não expiram: a placa fica até os motoristas dizerem que já não existe.
-   POST /v1/sinais { dev, k:'ovt'|'lim'|'sos'|'ani'|'len'|'adr'|'alt', v?, h?, a:[lon,lat], b?:[lon,lat], hdg?:0-359, f? }  -> { ok, id, estado:'novo'|'confirmado' }
+   POST /v1/sinais { dev, k:'ovt'|'lim'|'sos'|'ani'|'len'|'adr'|'alt'|'bal', v?, h?, a:[lon,lat], b?:[lon,lat], hdg?:0-359, f? }  -> { ok, id, estado:'novo'|'confirmado' }
         k='ovt' proibido ultrapassar para camiões; k='lim' limite para camiões (v = 30…100 km/h); k='sos' poste SOS e k='ani' placa de animais (v opcional = km do painel "próximos 13 km", 1…50), k='len' veículos lentos à direita, k='adr' proibido produtos perigosos (só o ponto a; h, b e v ignorados, menos o v de 'ani')
         k='alt' altura máxima de uma ponte por cima da via (só o ponto a; v = metros, 1,5…7; 23/12/2026)
+        k='bal' balança rodoviária (só o ponto a; 31/12/2026)
         f = alturas por faixa, da esquerda para a direita, null = não lida: [4.97,null,4.57] (a placa espanhola traz uma por faixa). v é sempre a menor conhecida; sem f não se sabe de que faixa é. Guardado na coluna h
         h = horário "07:00-20:00" ou "Mo-Fr 07:00-20:00" (vazio = sempre); a = início, b = fim, hdg = sentido no início
    POST /v1/sinais { dev, id, nao:1 }   -> já não existe: quem marcou retira logo; de outros, 2 avisos (e mais avisos do que confirmações)
-   GET  /v1/sinais?bbox=lon1,lat1,lon2,lat2 [&alt=1] (máx. 1°)  -> { s:[{ id, k, v, h, a, b, hdg, n, f? }] }
+   GET  /v1/sinais?bbox=lon1,lat1,lon2,lat2 [&alt=1][&bal=1] (máx. 1°)  -> { s:[{ id, k, v, h, a, b, hdg, n, f? }] }
         n = motoristas que confirmam. O app usa 'ovt' com n>=1 e 'lim' só com n>=2 (ou se for do próprio).
    Sem identidade: só dev (aleatório do telemóvel). */
-const PONTO = ['sos', 'ani', 'len', 'adr', 'alt'], PERTO = 0.003, okLL = ll => Array.isArray(ll) && ll.length === 2 && ll.every(x => typeof x === 'number' && isFinite(x)) && Math.abs(ll[0]) <= 180 && Math.abs(ll[1]) <= 90;
+const PONTO = ['sos', 'ani', 'len', 'adr', 'alt', 'bal'], PERTO = 0.003, okLL = ll => Array.isArray(ll) && ll.length === 2 && ll.every(x => typeof x === 'number' && isFinite(x)) && Math.abs(ll[0]) <= 180 && Math.abs(ll[1]) <= 90;
 const r6 = x => +(+x).toFixed(6), dif = (a, b) => Math.abs(((a - b + 540) % 360) - 180);
 const altOk = x => typeof x === 'number' && x >= 1.5 && x <= 7, r2 = x => Math.round(x * 100) / 100;
 const faixas = f => (Array.isArray(f) && f.length >= 2 && f.length <= 8 && f.every(x => x === null || altOk(x)) && f.some(altOk) ? f.map(x => (x === null ? null : r2(x))) : null);
@@ -47,7 +48,7 @@ export async function postSinais(req, env) {
     return [{ ok: true, id: s.id, estado: fecha ? 'retirada' : 'aviso' }];
   }
 
-  const k = ['ovt', 'lim', 'sos', 'ani', 'len', 'adr', 'alt'].includes(b.k) ? b.k : ''; if (!k) return [{ erro: 'k inválido' }, 400];
+  const k = ['ovt', 'lim', 'sos', 'ani', 'len', 'adr', 'alt', 'bal'].includes(b.k) ? b.k : ''; if (!k) return [{ erro: 'k inválido' }, 400];
   const f = k === 'alt' ? faixas(b.f) : null; if (k === 'alt' && b.f != null && !f) return [{ erro: 'f inválido' }, 400];
   const v = k === 'lim' ? +b.v : k === 'alt' ? (f ? Math.min(...f.filter(altOk), ...(altOk(b.v) ? [r2(b.v)] : [])) : r2(+b.v)) : k === 'ani' && b.v >= 1 && b.v <= 50 ? Math.round(+b.v * 10) / 10 : null; if (k === 'alt' && !(v >= 1.5 && v <= 7)) return [{ erro: 'v inválido' }, 400];
   if (k === 'lim' && !(v >= 30 && v <= 100 && v % 5 === 0)) return [{ erro: 'v inválido' }, 400];
@@ -79,7 +80,8 @@ export async function getSinais(url, env) {
   const rs = (await env.DB.prepare('SELECT id, k, v, h, alo, ala, blo, bla, hdg, sim FROM sinal WHERE fim = 0 AND ala BETWEEN ?1 AND ?2 AND alo BETWEEN ?3 AND ?4 LIMIT 1000')
     .bind(b[1], b[3], b[0], b[2]).all()).results || [];
   const alt = url.searchParams.get('alt') === '1';   // apps até à v0.90 não conhecem 'alt' e mostravam-na como limite de velocidade: só vai a quem a pede
-  return [{ s: rs.filter(r => r.k !== 'alt' || alt).map(r => ({ id: r.id, k: r.k, v: r.v, h: r.k === 'alt' ? '' : r.h || '', a: [r.alo, r.ala], b: r.blo != null ? [r.blo, r.bla] : null, hdg: r.hdg, n: r.sim, ...(r.k === 'alt' && lerF(r.h) ? { f: lerF(r.h) } : {}) })) }];
+  const bal = url.searchParams.get('bal') === '1';   // o mesmo com 'bal' (apps até à v0.115)
+  return [{ s: rs.filter(r => (r.k !== 'alt' || alt) && (r.k !== 'bal' || bal)).map(r => ({ id: r.id, k: r.k, v: r.v, h: r.k === 'alt' ? '' : r.h || '', a: [r.alo, r.ala], b: r.blo != null ? [r.blo, r.bla] : null, hdg: r.hdg, n: r.sim, ...(r.k === 'alt' && lerF(r.h) ? { f: lerF(r.h) } : {}) })) }];
 }
 
 /* só as retiradas saem (90 dias depois) */
