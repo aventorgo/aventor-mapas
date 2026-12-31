@@ -21,14 +21,14 @@ jobs:
     needs: lista
     runs-on: ubuntu-latest
     timeout-minutes: 60
-    strategy: { fail-fast: false, max-parallel: 8, matrix: { f: '${{ fromJson(needs.lista.outputs.m) }}' } }
+    strategy: { fail-fast: false, max-parallel: 4, matrix: { f: '${{ fromJson(needs.lista.outputs.m) }}' } }
     steps:
       - uses: actions/checkout@v4
       - run: |
           sudo apt-get update -qq && sudo apt-get install -y -qq osmium-tool aria2 && pip install --quiet osmium
           sudo mkdir -p /mnt/w/out && sudo chown -R $USER /mnt/w
           U=https://download.geofabrik.de/${{ matrix.f.s }}-latest.osm.pbf
-          aria2c --console-log-level=warn --summary-interval=120 -x 4 -s 4 -k 50M --max-tries=5 --retry-wait=20 -d /mnt/w -o p.osm.pbf $U || { rm -f /mnt/w/p.osm.pbf*; sleep 40; curl -sSfL --retry 8 --retry-all-errors --retry-delay 30 -o /mnt/w/p.osm.pbf $U; }
+          aria2c --console-log-level=warn --summary-interval=120 -x 1 -s 1 --max-tries=6 --retry-wait=30 -d /mnt/w -o p.osm.pbf $U || { rm -f /mnt/w/p.osm.pbf*; sleep 90; curl -sSfL --retry 12 --retry-all-errors --retry-delay 60 -o /mnt/w/p.osm.pbf $U; }
           osmium tags-filter /mnt/w/p.osm.pbf w/bridge wr/man_made=bridge r/type=bridge w/waterway=river,canal,tidal_channel,fairway -o /mnt/w/f.osm.pbf --overwrite
           rm /mnt/w/p.osm.pbf; python3 pontes/pontes.py /mnt/w/f.osm.pbf /mnt/w/out/${{ matrix.f.n }}.json
       - uses: actions/upload-artifact@v4
