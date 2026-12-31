@@ -1,9 +1,9 @@
 # AVENTOR Teste (Android)
 
-Versão de teste do AVENTOR GPS, sem chaves pessoais. Versão atual: **0.116**.
+Versão de teste do AVENTOR GPS, sem chaves pessoais. Versão atual: **0.117**.
 
 Baixar (sempre a mais recente): https://aventor-marcas.aventorgo.workers.dev/teste
-Versão específica: https://aventor-marcas.aventorgo.workers.dev/teste/v0.116
+Versão específica: https://aventor-marcas.aventorgo.workers.dev/teste/v0.117
 
 Ficheiros: Aventor-vX.YY.apk (o nome que a pessoa baixa, desde a 0.114) e AVENTOR.teste.vX.YY.apk (o mesmo ficheiro, nome antigo: o app instalado e os links antigos ainda o usam, não apagar). Nova versão: juntar os dois e subir `version` em versao.json no mesmo commit.
 
