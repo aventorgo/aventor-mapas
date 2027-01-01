@@ -69,8 +69,8 @@ nav{position:sticky;top:0;z-index:20;background:rgba(4,11,22,.97);border-bottom:
 nav .w{display:flex;align-items:center;gap:28px;height:64px}
 .logo{position:relative;overflow:hidden;display:block}
 .logo img{height:26px;width:auto}
-.logo::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.75) 50%,transparent 65%);transform:translateX(-120%);animation:shine 5s 1.6s infinite}
-@keyframes shine{0%,70%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
+.logo::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.75) 50%,transparent 65%);transform:translateX(-120%);animation:shine 10s 1.6s linear infinite}
+@keyframes shine{0%,55%{transform:translateX(-120%)}100%{transform:translateX(120%)}}
 nav ul{display:flex;gap:24px;list-style:none;margin:0 0 0 auto;padding:0}
 nav ul a{color:var(--mut);text-decoration:none;font-size:15px}
 nav ul a:hover{color:var(--ink)}
