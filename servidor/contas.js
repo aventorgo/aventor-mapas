@@ -17,16 +17,18 @@
    POST /v1/conta/listas   { tok }                   -> { v, listas: [{ file, tipo, text }] }
    POST /v1/conta/sair     { tok }                   -> { ok }
    POST /v1/conta/apagar   { tok, h }                -> { ok }   (RGPD: apaga conta e sessões)
+   POST /v1/conta/uso e /v1/conta/painel/…: tempo de uso e painel do dono, ver painel.js
    POST /v1/conta/admin    { segredo, email, acao: 'apagar'|'ver' }
         Só funciona se o dono puser a variável secreta ADMIN no Cloudflare (Configurações → Variáveis e segredos). */
 import { versaoListas, abrirListas } from './listas.js';
 import { usarConvite, tabelasConvites } from './convites.js';
+import { ROTAS_PAINEL, tabelasPainel, instalou, apagarPainel } from './painel.js';
 const DIA = 86400000;
 const CORREIO = /^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,24}$/;
 const hex = b => [...new Uint8Array(b)].map(x => x.toString(16).padStart(2, '0')).join('');
-const sha = async t => hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)));
-const aleat = n => hex(crypto.getRandomValues(new Uint8Array(n)));
-const igual = (a, b) => { if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0; };
+export const sha = async t => hex(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)));
+export const aleat = n => hex(crypto.getRandomValues(new Uint8Array(n)));
+export const igual = (a, b) => { if (typeof a !== 'string' || typeof b !== 'string' || a.length !== b.length) return false; let d = 0; for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i); return d === 0; };
 const s = (x, n) => (typeof x === 'string' ? x.trim().slice(0, n) : '');
 
 let pronto = false;
@@ -43,7 +45,7 @@ export async function tabelasContas(env) {
 }
 
 // Sal do hash dos e-mails em listas.js. O repositório é público: nunca escrever aqui um e-mail.
-const VIT_SAL = 'f1a9ecb830f907998fe49fb2b8fed025';
+export const VIT_SAL = 'f1a9ecb830f907998fe49fb2b8fed025';
 const LIVRE = { ate: 0, uso: false, valeu: 0, promo: 0 };   // sem prazo nem prémios (ver o topo)
 const listasDe = async email => { const v = versaoListas(await sha(VIT_SAL + email)); return v ? { listas: v } : {}; };
 const TIPOS = ['iphone', 'celular', 'tablet', 'ipad'];
@@ -64,6 +66,7 @@ async function ocupar(env, email, dev, tipo, t) {
 }
 async function sessao(env, email, dev, tipo) {
   const tok = aleat(32), t = Date.now();
+  await instalou(env, dev);   // v57: aparelhos novos, ver painel.js
   await env.DB.prepare('INSERT INTO sessao(tok,email,dev,t) VALUES(?1,?2,?3,?4)').bind(await sha(tok), email, dev, t).run();
   return { tok, trocou: (await ocupar(env, email, dev, tipo, t)) === 'trocou' };
 }
@@ -71,7 +74,7 @@ async function acabou(env, tok) {   // porque é que a sessão deixou de valer
   const f = /^[0-9a-f]{64}$/.test(tok) ? await env.DB.prepare('SELECT tipo FROM fora WHERE tok=?1').bind(await sha(tok)).first() : null;
   return [f ? { erro: 'A conta foi aberta noutro aparelho.', motivo: 'outro', tipo: f.tipo } : { erro: 'Sessão terminada. Entre de novo.' }, 401];
 }
-async function quem(env, tok) {
+export async function quem(env, tok) {
   if (!/^[0-9a-f]{64}$/.test(tok || '')) return null;
   const r = await env.DB.prepare('SELECT s.email AS email, s.dev AS dev, s.t AS t FROM sessao s JOIN conta c ON c.email=s.email WHERE s.tok=?1').bind(await sha(tok)).first();
   return r || null;
@@ -140,7 +143,7 @@ async function apagar(env, b) {
   const c = await env.DB.prepare('SELECT sal, hash FROM conta WHERE email=?1').bind(q.email).first();
   if (!c || !igual(await sha(c.sal + s(b.h, 64)), c.hash)) return [{ erro: 'Palavra-passe errada' }, 401];
   await tabelasConvites(env);   // o convite guarda nome e e-mail: sai com a conta
-  await env.DB.batch([env.DB.prepare('DELETE FROM sessao WHERE email=?1').bind(q.email), env.DB.prepare('DELETE FROM vaga WHERE email=?1').bind(q.email), env.DB.prepare('DELETE FROM conta WHERE email=?1').bind(q.email), env.DB.prepare('DELETE FROM convite WHERE email=?1').bind(q.email), env.DB.prepare('DELETE FROM aceite WHERE email=?1').bind(q.email)]);
+  await env.DB.batch([env.DB.prepare('DELETE FROM sessao WHERE email=?1').bind(q.email), env.DB.prepare('DELETE FROM vaga WHERE email=?1').bind(q.email), env.DB.prepare('DELETE FROM conta WHERE email=?1').bind(q.email), env.DB.prepare('DELETE FROM convite WHERE email=?1').bind(q.email), env.DB.prepare('DELETE FROM aceite WHERE email=?1').bind(q.email), ...apagarPainel(env, q.email)]);
   return [{ ok: true }];
 }
 
@@ -149,18 +152,18 @@ async function admin(env, b) {
   if (!igual(await sha(s(b.segredo, 200)), await sha(env.ADMIN))) return [{ erro: 'proibido' }, 403];
   const email = s(b.email, 254).toLowerCase(), c = await env.DB.prepare('SELECT email, nome, criado, ult FROM conta WHERE email=?1').bind(email).first();
   if (!c) return [{ erro: 'sem conta' }, 404];
-  if (b.acao === 'apagar') { await tabelasConvites(env); await env.DB.batch([env.DB.prepare('DELETE FROM sessao WHERE email=?1').bind(email), env.DB.prepare('DELETE FROM vaga WHERE email=?1').bind(email), env.DB.prepare('DELETE FROM conta WHERE email=?1').bind(email), env.DB.prepare('DELETE FROM convite WHERE email=?1').bind(email), env.DB.prepare('DELETE FROM aceite WHERE email=?1').bind(email)]); return [{ ok: true }]; }
+  if (b.acao === 'apagar') { await tabelasConvites(env); await env.DB.batch([env.DB.prepare('DELETE FROM sessao WHERE email=?1').bind(email), env.DB.prepare('DELETE FROM vaga WHERE email=?1').bind(email), env.DB.prepare('DELETE FROM conta WHERE email=?1').bind(email), env.DB.prepare('DELETE FROM convite WHERE email=?1').bind(email), env.DB.prepare('DELETE FROM aceite WHERE email=?1').bind(email), ...apagarPainel(env, email)]); return [{ ok: true }]; }
   return [c];
 }
 
 const ROTAS = { '/v1/conta/registar': registar, '/v1/conta/entrar': entrar, '/v1/conta/estado': estado, '/v1/conta/listas': listas, '/v1/conta/sair': sair, '/v1/conta/aceite': aceite, '/v1/conta/apagar': apagar, '/v1/conta/admin': admin };
-export const rotaContas = p => ROTAS[p];
+export const rotaContas = p => ROTAS[p] || ROTAS_PAINEL[p];
 export async function tratarContas(fn, req, env) {
   if (req.method !== 'POST') return [{ erro: 'método não suportado' }, 405];
   const txt = await req.text(); if (txt.length > 4000) return [{ erro: 'demasiado grande' }, 413];
   let b; try { b = JSON.parse(txt); } catch (e) { return [{ erro: 'JSON inválido' }, 400]; }
   if (!b || typeof b !== 'object') return [{ erro: 'JSON inválido' }, 400];
-  await tabelasContas(env);
+  await tabelasContas(env); await tabelasPainel(env);
   return await fn(env, b);
 }
 export async function limparContas(env) {

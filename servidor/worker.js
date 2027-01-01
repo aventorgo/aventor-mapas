@@ -28,6 +28,7 @@
    --- v45 (26/12) GET /p/<lat>,<lng>?n=<nome>: página de um ponto partilhado, não grava nada: ver pontos.js ---
    --- v56 (30/12) "Criar minha rota": link /r/<código> para outra pessoa marcar a rota: ver pedidorota.js ---
    --- v49 (28/12) App 100% gratuito: contas sem prazo, convite sem dias nem prémios: ver contas.js ---
+   --- v57 (1/1/2027) Painel do dono: tempo de uso por conta, downloads e aparelhos novos: ver painel.js ---
    --- v40 (25/12) Parking e área fechados ou abertos (/v1/fechados): ver fechados.js ---
    Precisa de uma base D1 ligada com o nome DB (ver LEIA-ME.md). As tabelas criam-se sozinhas no 1.º pedido. */
 import { rotaAmigos, tratarAmigos, limparAmigos, paginaConvite } from './amigos.js';
@@ -48,6 +49,7 @@ import { postFechados, getFechados, limparFechados } from './fechados.js';
 import { abrirChamadas, fechouApp, limparChamadas } from './chamadas.js';
 export { Toque } from './chamadas.js';
 import { contaPedido, fecharUso, verUso } from './uso.js';
+import { baixou, limparPainel } from './painel.js';
 import { rotaCopia, tratarCopia, limparCopia } from './copia.js';
 const KEYS = new Set(['toilets', 'shower', 'parking', 'gate', 'rest', 'cafe', 'shop', 'laundry', 'water', 'wifi', 'wash']);   // laundry: lavandaria; water: água para o galão; wifi; wash: lavagem de veículos (28/12)
 const VALS = new Set(['free', 'paid', 'tag', 'no', 'yes', 'car', 'truck']);   // car|truck: para quem serve a lavagem
@@ -201,6 +203,7 @@ export default {
         let v = url.pathname.replace(/^\/teste\/?/, '').replace(/\/$/, '').replace(/^v/i, '');
         if (!v) { const r = await fetch(RAW + 'versao.json', { cf: { cacheTtl: 300 } }); const j = r.ok ? await r.json().catch(() => null) : null; v = j && j.version; }
         if (!/^\d+(\.\d+)*$/.test(v || '')) return new Response('Versão não encontrada', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8' } });
+        baixou(req, env, ctx);   // v57: conta os toques no link, ver painel.js
         return new Response(null, { status: 302, headers: { Location: RAW + nomeApk(v), 'Cache-Control': 'no-store' } });
       }
       if (/^\/convite\/?$/.test(url.pathname)) return paginaPreLancamento(req);   // convite de pré-lançamento, só marca AVENTOR (22/12)
@@ -208,7 +211,7 @@ export default {
       if (url.pathname.startsWith('/c/') && env.DB) return await paginaConviteApp(url.pathname, req, env);   // v26: convite de cada perfil
       if (url.pathname.startsWith('/p/')) return paginaPonto(url, req);   // v45: ponto partilhado, sem base de dados
       if (url.pathname.startsWith('/r/') && env.DB) return await paginaPedido(url, req, env);   // v56: outra pessoa marca a rota do motorista
-      if (url.pathname === '/v1/saude') { if (env.DB) await tabelas(env); return json({ ok: true, servico: 'aventor-marcas', versao: 56, base: !!env.DB }); }
+      if (url.pathname === '/v1/saude') { if (env.DB) await tabelas(env); return json({ ok: true, servico: 'aventor-marcas', versao: 57, base: !!env.DB }); }
       // v8: configuração que o app lê sozinho (zero configuração): endereço do servidor de rotas próprio (wrangler.toml ROTAS_URL; vazio = desligado)
       if (url.pathname === '/v1/config') return json({ rotas: String(env.ROTAS_URL || '') }, 200, { 'Cache-Control': 'public, max-age=600' });
       // v50 (28/12): totais de uso, sem dados pessoais, para avisar antes dos limites grátis, ver uso.js
@@ -295,5 +298,5 @@ export default {
       return json({ erro: 'não encontrado' }, 404);
     } catch (e) { return json({ erro: 'erro interno' }, 500); }
   },
-  async scheduled(ev, env, ctx) { if (env.DB) ctx.waitUntil(Promise.all([tabelas(env).then(() => fecharUso(env)).catch(() => { }), limpar(env), limparAmigos(env), limparPortoes(env), limparContas(env), limparPlacas(env), limparBloq(env), limparOpinioes(env), limparFronteiras(env), limparCopia(env), limparSinais(env), limparAlertas(env), limparChamadas(env), limparFechados(env), limparBalancas(env), limparPedidos(env)])); },
+  async scheduled(ev, env, ctx) { if (env.DB) ctx.waitUntil(Promise.all([tabelas(env).then(() => fecharUso(env)).catch(() => { }), limpar(env), limparAmigos(env), limparPortoes(env), limparPlacas(env), limparBloq(env), limparOpinioes(env), limparFronteiras(env), limparCopia(env), limparSinais(env), limparAlertas(env), limparChamadas(env), limparFechados(env), limparBalancas(env), limparPedidos(env), limparContas(env).then(() => limparPainel(env))])); },
 };
