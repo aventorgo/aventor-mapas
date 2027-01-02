@@ -1,5 +1,5 @@
 {
- "version": "0.120",
+ "version": "0.121",
  "url": "https://aventor-marcas.aventorgo.workers.dev/teste",
  "notes": "📢 Buzina pro seu Amigo!!! 🚛 Veja as novidades! E tem mais coisa nova esperando por você.",
  "destaque": {
@@ -18,7 +18,7 @@
    "ro-RO": "Claxonează-ți prietenul!!!"
   }
  },
- "sha256": "eb37808ee025329cf0e1e35764f45b8939230c8fd855c2b8e9ce366fa4bdc86f",
- "tamanho": 64240488,
- "apk": "https://raw.githubusercontent.com/aventorgo/aventor-mapas/apk-teste/AVENTOR.teste.v0.120.apk"
+ "sha256": "043fb9f05284b6aa35bc84be22d1ab3d0a99517169f48dd165498a762ede5e85",
+ "tamanho": 64269138,
+ "apk": "https://raw.githubusercontent.com/aventorgo/aventor-mapas/apk-teste/AVENTOR.teste.v0.121.apk"
 }
