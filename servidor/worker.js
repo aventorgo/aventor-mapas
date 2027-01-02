@@ -211,7 +211,7 @@ export default {
       if (url.pathname.startsWith('/c/') && env.DB) return await paginaConviteApp(url.pathname, req, env);   // v26: convite de cada perfil
       if (url.pathname.startsWith('/p/')) return paginaPonto(url, req);   // v45: ponto partilhado, sem base de dados
       if (url.pathname.startsWith('/r/') && env.DB) return await paginaPedido(url, req, env);   // v56: outra pessoa marca a rota do motorista
-      if (url.pathname === '/v1/saude') { if (env.DB) await tabelas(env); return json({ ok: true, servico: 'aventor-marcas', versao: 57, base: !!env.DB }); }
+      if (url.pathname === '/v1/saude') { if (env.DB) await tabelas(env); return json({ ok: true, servico: 'aventor-marcas', versao: 58, base: !!env.DB }); }
       // v8: configuração que o app lê sozinho (zero configuração): endereço do servidor de rotas próprio (wrangler.toml ROTAS_URL; vazio = desligado)
       if (url.pathname === '/v1/config') return json({ rotas: String(env.ROTAS_URL || '') }, 200, { 'Cache-Control': 'public, max-age=600' });
       // v50 (28/12): totais de uso, sem dados pessoais, para avisar antes dos limites grátis, ver uso.js
